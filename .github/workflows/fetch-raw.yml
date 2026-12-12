@@ -1,28 +1,39 @@
-name: Fetch raw source data
+name: Refresh trail data
+# Downloads OpenStreetMap ski data and terrain for every resort in
+# tools/resorts.json, rebuilds data/, and commits it. Free sources, no keys.
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths: ['tools/fetch_raw.py', 'tools/resorts.json', '.github/workflows/fetch-raw.yml']
+  schedule:
+    - cron: '17 10 * * 1'   # Mondays 10:17 UTC
 permissions:
   contents: write
-concurrency: fetch-raw
+concurrency: refresh-data
 jobs:
-  fetch:
+  refresh:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - name: Download OpenStreetMap, terrain and station data
         run: python3 tools/fetch_raw.py
-      - name: Publish to the raw branch
+      - name: Build per-resort files
         run: |
-          mv raw /tmp/raw
+          pip install --quiet numpy pillow
+          python3 tools/build_data.py
+      - name: Save one sample from each weather source
+        run: python3 tools/sample_weather.py || true
+      - name: Commit data to main
+        run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git checkout --orphan raw
+          git add data
+          git commit -qm "Refresh trail data from OpenStreetMap" || echo "no data changes"
+          git push origin HEAD:main
+      - name: Publish raw inputs to the raw branch
+        run: |
+          mv raw /tmp/raw
+          git checkout -q --orphan raw-tmp
           git rm -rfq . || true
-          rm -rf ./* .github
           mv /tmp/raw ./raw
-          git add raw
+          git add -f raw
           git commit -qm "Raw source data"
-          git push -f origin raw
+          git push -f origin HEAD:raw
