@@ -44,6 +44,7 @@ def main():
     base = "https://wcc.sc.egov.usda.gov/awdbRestApi/services/v1/data?stationTriplets=%s&elements=SNWD" % trip
     save("snotel-daily.json", base + "&duration=DAILY&beginDate=-3&endDate=0")
     save("snotel-hourly.json", base + "&duration=HOURLY&beginDate=-1&endDate=0")
+    save("snotel-hourly-170.json", base + "&duration=HOURLY&beginDate=-170&endDate=0")
     for r in idx:
         lon, lat = r["summit"]["at"]
         p = save("nws-points-%s.json" % r["id"], "https://api.weather.gov/points/%.4f,%.4f" % (lat, lon))
