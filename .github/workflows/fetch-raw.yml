@@ -1,0 +1,28 @@
+name: Fetch raw source data
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['tools/fetch_raw.py', 'tools/resorts.json', '.github/workflows/fetch-raw.yml']
+permissions:
+  contents: write
+concurrency: fetch-raw
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download OpenStreetMap, terrain and station data
+        run: python3 tools/fetch_raw.py
+      - name: Publish to the raw branch
+        run: |
+          mv raw /tmp/raw
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan raw
+          git rm -rfq . || true
+          rm -rf ./* .github
+          mv /tmp/raw ./raw
+          git add raw
+          git commit -qm "Raw source data"
+          git push -f origin raw
