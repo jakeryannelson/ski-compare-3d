@@ -1,0 +1,5619 @@
+{
+  "version": 0.6,
+  "generator": "Overpass API 0.7.62.11 87bfad18",
+  "osm3s": {
+    "timestamp_osm_base": "2026-12-12T16:18:04Z",
+    "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
+  },
+  "elements": [
+
+{
+  "type": "way",
+  "id": 17037801,
+  "center": {
+    "lat": 39.6269820,
+    "lon": -106.3709615
+  },
+  "tags": {
+    "aerialway": "gondola",
+    "aerialway:bicycle": "summer",
+    "aerialway:capacity": "3600",
+    "aerialway:duration": "9",
+    "aerialway:heating": "yes",
+    "aerialway:occupancy": "10",
+    "name": "Gondola One",
+    "oneway": "no",
+    "ref": "1",
+    "seasonal:summer": "yes",
+    "seasonal:winter": "yes",
+    "tiger:cfcc": "C31",
+    "tiger:county": "Eagle, CO"
+  }
+},
+{
+  "type": "way",
+  "id": 17038066,
+  "center": {
+    "lat": 39.6304840,
+    "lon": -106.3872434
+  },
+  "tags": {
+    "aerialway": "gondola",
+    "aerialway:bicycle": "summer",
+    "aerialway:capacity": "3000",
+    "aerialway:duration": "8",
+    "aerialway:heating": "no",
+    "aerialway:occupancy": "12",
+    "check_date": "2024-11-24",
+    "layer": "1",
+    "name": "Eagle Bahn Gondola",
+    "oneway": "no",
+    "ref": "19",
+    "seasonal:summer": "yes",
+    "seasonal:winter": "yes",
+    "tiger:cfcc": "C31",
+    "tiger:county": "Eagle, CO"
+  }
+},
+{
+  "type": "way",
+  "id": 17038308,
+  "center": {
+    "lat": 39.6291228,
+    "lon": -106.3590039
+  },
+  "tags": {
+    "aerialway": "chair_lift",
+    "aerialway:capacity": "2400",
+    "aerialway:detachable": "yes",
+    "aerialway:duration": "9",
+    "aerialway:occupancy": "4",
+    "name": "Riva Bahn Express Lift",
+    "oneway": "no",
+    "ref": "6",
+    "tiger:cfcc": "C31",
+    "tiger:county": "Eagle, CO"
+  }
+},
+{
+  "type": "way",
+  "id": 17038607,
+  "center": {
+    "lat": 39.6124316,
+    "lon": -106.3533113
+  },
+  "tags": {
+    "aerialway": "chair_lift",
+    "aerialway:capacity": "3000",
+    "aerialway:duration": "6",
+    "aerialway:occupancy": "6",
+    "name": "Northwoods Express Lift",
+    "ref": "11",
+    "tiger:cfcc": "C31",
+    "tiger:county": "Eagle, CO"
+  }
+},
+{
+  "type": "way",
+  "id": 17039235,
+  "center": {
+    "lat": 39.6184868,
+    "lon": -106.3439800
+  },
+  "tags": {
+    "aerialway": "chair_lift",
+    "aerialway:capacity": "2400",
+    "aerialway:duration": "7",
+    "aerialway:occupancy": "4",
+    "name": "Highline Express Lift",
+    "ref": "10",
+    "tiger:cfcc": "C31",
+    "tiger:county": "Eagle, CO"
+  }
+},
+{
+  "type": "way",
+  "id": 17039297,
+  "center": {
+    "lat": 39.6098585,
+    "lon": -106.3683013
+  },
+  "tags": {
+    "aerialway": "chair_lift",
+    "aerialway:capacity": "2400",
+    "aerialway:duration": "5",
+    "aerialway:occupancy": "4",
+    "name": "Wildwood Express Lift",
+    "ref": "3",
+    "tiger:cfcc": "C31",
+    "tiger:county": "Eagle, CO"
+  }
+},
+{
+  "type": "way",
+  "id": 17039316,
+  "center": {
+    "lat": 39.6136776,
+    "lon": -106.3845501
+  },
+  "tags": {
+    "highway": "track",
+    "piste:difficulty": "easy",
+    "piste:name": "Game Trail",
+    "piste:snowmaking": "yes",
+    "piste:type": "downhill",
+    "surface": "compacted",
+    "tiger:cfcc": "A41",
+    "tiger:county": "Eagle, CO",
+    "tiger:reviewed": "no",
+    "tracktype": "grade4"
+  }
+},
+{
+  "type": "way",
+  "id": 17039658,
+  "center": {
+    "lat": 39.6364274,
+    "lon": -106.3723369
+  },
+  "tags": {
+    "highway": "track",
+    "piste:difficulty": "easy",
+    "piste:name": "Windisch Way",
+    "piste:snowmaking": "yes",
+    "piste:type": "downhill",
+    "tiger:cfcc": "A41",
+    "tiger:county": "Eagle, CO",
+    "tiger:reviewed": "no"
+  }
+},
+{
+  "type": "way",
+  "id": 17041385,
+  "center": {
+    "lat": 39.6390845,
+    "lon": -106.3766659
+  },
+  "tags": {
+    "alt_name": "Vail Village Catwalk - Lower",
+    "highway": "track",
+    "name": "Mill Creek Road",
+    "piste:difficulty": "easy",
+    "piste:name": "Vail Village Catwalk",
+    "piste:type": "downhill",
+    "tiger:cfcc": "A41",
+    "tiger:county": "Eagle, CO",
+    "tiger:name_base": "Mill Creek",
+    "tiger:name_type": "Rd",
+    "tiger:reviewed": "no"
+  }
+},
+{
+  "type": "way",
+  "id": 17041391,
+  "center": {
+    "lat": 39.6347915,
+    "lon": -106.3724600
+  },
+  "tags": {
+    "access": "permit",
+    "highway": "track",
+    "name": "Mill Creek Road",
+    "piste:difficulty": "easy",
+    "piste:type": "downhill",
+    "ref": "FR 710.1"
+  }
+},
+{
+  "type": "way",
+  "id": 17041793,
+  "center": {
+    "lat": 39.5975605,
+    "lon": -106.3588360
+  },
+  "tags": {
+    "aerialway": "chair_lift",
+    "aerialway:capacity": "2400",
+    "aerialway:duration": "6",
+    "aerialway:occupancy": "4",
+    "name": "High Noon Express Lift",
+    "ref": "5",
+    "tiger:cfcc": "C31",
+    "tiger:county": "Eagle, CO",
+    "tiger:name_base": "Ski Lift"
+  }
+},
+{
+  "type": "way",
+  "id": 17041795,
+  "center": {
+    "lat": 39.6066866,
+    "lon": -106.3781858
+  },
+  "tags": {
+    "aerialway": "chair_lift",
+    "aerialway:capacity": "3200",
+    "aerialway:duration": "4",
+    "aerialway:occupancy": "6",
+    "name": "Game Creek Express Lift",
+    "ref": "7",
+    "tiger:cfcc": "C31",
+    "tiger:county": "Eagle, CO",
+    "tiger:name_base": "Ski Lift",
+    "tiger:reviewed": "no"
+  }
+},
+{
+  "type": "way",
+  "id": 17042016,
+  "center": {
+    "lat": 39.6200911,
+    "lon": -106.3567447
+  },
+  "tags": {
+    "highway": "track",
+    "name": "Mill Creek Road",
+    "piste:difficulty": "easy",
+    "piste:name": "Trans Montane",
+    "piste:type": "downhill",
+    "ref": "FR 710.1"
+  }
+},
+{
+  "type": "way",
+  "id": 17042017,
+  "center": {
+    "lat": 39.6359910,
+    "lon": -106.3767440
+  },
+  "tags": {
+    "alt_name": "Gitalong Road - Lower",
+    "highway": "track",
+    "name": "Gitalong Road",
+    "piste:difficulty": "easy",
+    "piste:name": "Gitalong Road",
+    "piste:type": "downhill",
+    "tiger:cfcc": "A41",
+    "tiger:county": "Eagle, CO",
+    "tiger:name_base": "Main Vail",
+    "tiger:reviewed": "no"
+  }
+},
+{
+  "type": "way",
+  "id": 17043369,
+  "center": {
+    "lat": 39.6303204,
+    "lon": -106.3876580
+  },
+  "tags": {
+    "alt_name": "Top Lift 8 Road",
+    "highway": "track",
+    "name": "Post Road",
+    "piste:difficulty": "easy",
+    "piste:type": "downhill",
+    "ref": "FR 739.1",
+    "smoothness": "very_bad",
+    "surface": "compacted",
+    "tracktype": "grade2"
+  }
+},
+{
+  "type": "way",
+  "id": 17046531,
+  "center": {
+    "lat": 39.6255622,
+    "lon": -106.3580985
+  },
+  "tags": {
+    "highway": "track",
+    "name": "South 6 Escape Road",
+    "piste:difficulty": "easy",
+    "piste:name": "Brisk Walk",
+    "piste:type": "downhill",
+    "tiger:cfcc": "A41",
+    "tiger:county": "Eagle, CO",
+    "tiger:name_base": "Lift 6",
+    "tiger:reviewed": "no"
+  }
+},
+{
+  "type": "way",
+  "id": 17047612,
+  "center": {
+    "lat": 39.6345085,
+    "lon": -106.3796995
+  },
+  "tags": {
+    "alt_name": "Gitalong Road - Lower",
+    "highway": "track",
+    "name": "Top Lift 8 Road",
+    "piste:difficulty": "easy",
+    "piste:name": "Gitalong Road",
+    "piste:type": "downhill",
+    "ref": "FR 739.1",
+    "smoothness": "very_bad"
+  }
+},
+{
+  "type": "way",
+  "id": 17047615,
+  "center": {
+    "lat": 39.6184795,
+    "lon": -106.3661960
+  },
+  "tags": {
+    "alt_name": "Gitalong Road - Upper",
+    "highway": "track",
+    "name": "Main Vail Road",
+    "piste:difficulty": "easy",
+    "piste:name": "Gitalong Road",
+    "piste:type": "downhill",
+    "ref": "FR 711.1"
+  }
+},
+{
+  "type": "way",
+  "id": 17047626,
+  "center": {
+    "lat": 39.6322286,
+    "lon": -106.3781374
+  },
+  "tags": {
+    "alt_name": "Gitalong Road - Middle",
+    "highway": "track",
+    "name": "Gitalong Road",
+    "piste:difficulty": "easy",
+    "piste:snowmaking": "yes",
+    "piste:type": "downhill",
+    "tiger:cfcc": "A41",
+    "tiger:county": "Eagle, CO",
+    "tiger:name_base": "Main Vail",
+    "tiger:reviewed": "no"
+  }
+},
+{
+  "type": "way",
+  "id": 89630012,
+  "center": {
+    "lat": 39.6253273,
+    "lon": -106.3889873
+  },
+  "tags": {
+    "aerialway": "chair_lift",
+    "aerialway:capacity": "2400",
+    "aerialway:duration": "6",
+    "aerialway:occupancy": "4",
+    "name": "Pride Express Lift",
+    "ref": "26"
+  }
+},
+{
+  "type": "way",
+  "id": 94197335,
+  "center": {
+    "lat": 39.5933657,
+    "lon": -106.3380538
+  },
+  "tags": {
+    "aerialway": "chair_lift",
+    "aerialway:capacity": "2400",
+    "aerialway:duration": "6",
+    "aerialway:occupancy": "4",
+    "name": "Tea Cup Express Lift",
+    "ref": "36"
+  }
+},
+{
+  "type": "way",
+  "id": 94197338,
+  "center": {
+    "lat": 39.5955417,
+    "lon": -106.3270706
+  },
+  "tags": {
+    "aerialway": "chair_lift",
+    "aerialway:capacity": "2400",
+    "aerialway:duration": "7",
+    "aerialway:occupancy": "4",
+    "name": "Orient Express Lift",
+    "ref": "21"
+  }
+},
+{
+  "type": "way",
+  "id": 94197339,
+  "center": {
+    "lat": 39.5738996,
+    "lon": -106.3347422
+  },
+  "tags": {
+    "aerialway": "chair_lift",
+    "aerialway:capacity": "2400",
+    "aerialway:duration": "7",
+    "aerialway:occupancy": "4",
+    "name": "Skyline Express Lift",
+    "ref": "37"
+  }
+},
+{
+  "type": "way",
+  "id": 94197344,
+  "center": {
+    "lat": 39.5770182,
+    "lon": -106.3182185
+  },
+  "tags": {
+    "aerialway": "chair_lift",
+    "aerialway:capacity": "1800",
+    "aerialway:duration": "7",
+    "aerialway:occupancy": "4",
+    "name": "Pete's Express Lift",
+    "ref": "39"
+  }
+},
+{
+  "type": "way",
+  "id": 94197347,
+  "center": {
+    "lat": 39.5999001,
+    "lon": -106.3126471
+  },
+  "tags": {
+    "aerialway": "platter",
+    "aerialway:capacity": "600",
+    "aerialway:duration": "4",
+    "name": "Mongolia",
+    "ref": "22"
+  }
+},
+{
+  "type": "way",
+  "id": 94197349,
+  "center": {
+    "lat": 39.5996516,
+    "lon": -106.3425687
+  },
+  "tags": {
+    "aerialway": "chair_lift",
+    "aerialway:capacity": "2400",
+    "aerialway:duration": "4",
+    "aerialway:occupancy": "4",
+    "name": "Sun Up Express Lift",
+    "ref": "9"
+  }
+},
+{
+  "type": "way",
+  "id": 95396490,
+  "center": {
+    "lat": 39.6280117,
+    "lon": -106.3913029
+  },
+  "tags": {
+    "name": "Simba",
+    "piste:difficulty": "intermediate",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 95398938,
+  "center": {
+    "lat": 39.6295940,
+    "lon": -106.3887731
+  },
+  "tags": {
+    "name": "Bwana",
+    "piste:difficulty": "intermediate",
+    "piste:snowmaking": "yes",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 95401207,
+  "center": {
+    "lat": 39.6231320,
+    "lon": -106.3858197
+  },
+  "tags": {
+    "name": "Born Free",
+    "piste:difficulty": "intermediate",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 95401573,
+  "center": {
+    "lat": 39.6405162,
+    "lon": -106.3873154
+  },
+  "tags": {
+    "name": "Born Free",
+    "piste:difficulty": "easy",
+    "piste:snowmaking": "yes",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 95401574,
+  "center": {
+    "lat": 39.6335190,
+    "lon": -106.3841300
+  },
+  "tags": {
+    "name": "Born Free",
+    "piste:difficulty": "easy",
+    "piste:grooming": "classic",
+    "piste:snowmaking": "yes",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 95403813,
+  "center": {
+    "lat": 39.6063732,
+    "lon": -106.3767832
+  },
+  "tags": {
+    "name": "Showboat",
+    "piste:difficulty": "intermediate",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 95403816,
+  "center": {
+    "lat": 39.6091532,
+    "lon": -106.3764360
+  },
+  "tags": {
+    "name": "Faro",
+    "piste:difficulty": "advanced",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 95403818,
+  "center": {
+    "lat": 39.6112476,
+    "lon": -106.3789857
+  },
+  "tags": {
+    "name": "Ouzo",
+    "piste:difficulty": "advanced",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 95403823,
+  "center": {
+    "lat": 39.6074003,
+    "lon": -106.3742142
+  },
+  "tags": {
+    "name": "Deuces Wild",
+    "piste:difficulty": "advanced",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 95403830,
+  "center": {
+    "lat": 39.6051691,
+    "lon": -106.3839673
+  },
+  "tags": {
+    "name": "Lost Boy",
+    "piste:difficulty": "easy",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 95407541,
+  "center": {
+    "lat": 39.6005825,
+    "lon": -106.3612104
+  },
+  "tags": {
+    "name": "Wow",
+    "piste:difficulty": "advanced",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 95407543,
+  "center": {
+    "lat": 39.6098490,
+    "lon": -106.3614038
+  },
+  "tags": {
+    "aerialway": "chair_lift",
+    "aerialway:bubble": "no",
+    "aerialway:capacity": "3600",
+    "aerialway:detachable": "yes",
+    "aerialway:duration": "4",
+    "aerialway:heating": "no",
+    "aerialway:occupancy": "6",
+    "name": "Mountain Top Express Lift",
+    "ref": "4"
+  }
+},
+{
+  "type": "way",
+  "id": 95407544,
+  "center": {
+    "lat": 39.5981738,
+    "lon": -106.3732868
+  },
+  "tags": {
+    "name": "Ptarmigan Ridge",
+    "piste:difficulty": "advanced",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 95407547,
+  "center": {
+    "lat": 39.5913516,
+    "lon": -106.3668885
+  },
+  "tags": {
+    "name": "O.S.",
+    "piste:difficulty": "advanced",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 95407548,
+  "center": {
+    "lat": 39.6197428,
+    "lon": -106.3744171
+  },
+  "tags": {
+    "aerialway": "chair_lift",
+    "aerialway:bubble": "no",
+    "aerialway:capacity": "3600",
+    "aerialway:detachable": "yes",
+    "aerialway:duration": "7",
+    "aerialway:heating": "no",
+    "aerialway:occupancy": "6",
+    "check_date": "2024-11-24",
+    "name": "Avanti Express Lift",
+    "ref": "2"
+  }
+},
+{
+  "type": "way",
+  "id": 95469496,
+  "center": {
+    "lat": 39.6057711,
+    "lon": -106.3298290
+  },
+  "tags": {
+    "aerialway": "platter",
+    "aerialway:capacity": "600",
+    "aerialway:duration": "2",
+    "name": "Wapiti",
+    "ref": "24"
+  }
+},
+{
+  "type": "way",
+  "id": 96250661,
+  "center": {
+    "lat": 39.6069522,
+    "lon": -106.3376078
+  },
+  "tags": {
+    "aerialway": "chair_lift",
+    "aerialway:capacity": "2400",
+    "aerialway:duration": "2",
+    "aerialway:occupancy": "4",
+    "name": "Sourdough Express Lift",
+    "ref": "14"
+  }
+},
+{
+  "type": "way",
+  "id": 97557211,
+  "center": {
+    "lat": 39.6013049,
+    "lon": -106.3693674
+  },
+  "tags": {
+    "name": "Morning Side Ridge",
+    "piste:difficulty": "advanced",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 97562395,
+  "center": {
+    "lat": 39.6140024,
+    "lon": -106.3700719
+  },
+  "tags": {
+    "name": "Overeasy",
+    "piste:difficulty": "easy",
+    "piste:grooming": "classic",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 97562613,
+  "center": {
+    "lat": 39.6153803,
+    "lon": -106.3751066
+  },
+  "tags": {
+    "name": "Avanti",
+    "piste:difficulty": "intermediate",
+    "piste:snowmaking": "yes",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 97563538,
+  "center": {
+    "lat": 39.6326402,
+    "lon": -106.3687225
+  },
+  "tags": {
+    "name": "Riva Catwalk",
+    "piste:difficulty": "intermediate",
+    "piste:snowmaking": "yes",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 97563539,
+  "center": {
+    "lat": 39.6213423,
+    "lon": -106.3658210
+  },
+  "tags": {
+    "name": "Riva Ridge - Tourist Trap",
+    "piste:difficulty": "advanced",
+    "piste:snowmaking": "yes",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 97563540,
+  "center": {
+    "lat": 39.6258284,
+    "lon": -106.3667304
+  },
+  "tags": {
+    "alt_name": "Riva Ridge - Lower",
+    "name": "Riva Ridge",
+    "piste:difficulty": "intermediate",
+    "piste:snowmaking": "yes",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 97563542,
+  "center": {
+    "lat": 39.6195490,
+    "lon": -106.3635232
+  },
+  "tags": {
+    "alt_name": "Riva Ridge - Middle",
+    "name": "Riva Ridge",
+    "piste:difficulty": "intermediate",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 97565354,
+  "center": {
+    "lat": 39.5669112,
+    "lon": -106.3355789
+  },
+  "tags": {
+    "aerialway": "chair_lift",
+    "aerialway:capacity": "1200",
+    "aerialway:duration": "5",
+    "aerialway:occupancy": "4",
+    "name": "Earl's Express Lift",
+    "ref": "38"
+  }
+},
+{
+  "type": "way",
+  "id": 97567845,
+  "center": {
+    "lat": 39.5756951,
+    "lon": -106.3303833
+  },
+  "tags": {
+    "name": "Little Ollie",
+    "piste:difficulty": "advanced",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 97567847,
+  "center": {
+    "lat": 39.5739568,
+    "lon": -106.3338495
+  },
+  "tags": {
+    "name": "The Divide",
+    "piste:difficulty": "advanced",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 97569124,
+  "center": {
+    "lat": 39.6059009,
+    "lon": -106.3390759
+  },
+  "tags": {
+    "name": "Whiskey Jack",
+    "piste:difficulty": "intermediate",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 102020349,
+  "center": {
+    "lat": 39.6345472,
+    "lon": -106.3872597
+  },
+  "tags": {
+    "aerialway": "chair_lift",
+    "aerialway:capacity": "2800",
+    "aerialway:duration": "7",
+    "aerialway:occupancy": "4",
+    "name": "Born Free Express Lift",
+    "oneway": "no",
+    "ref": "8"
+  }
+},
+{
+  "type": "way",
+  "id": 137921997,
+  "center": {
+    "lat": 39.6343973,
+    "lon": -106.3758382
+  },
+  "tags": {
+    "name": "Lindsey's",
+    "piste:difficulty": "advanced",
+    "piste:snowmaking": "yes",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 137922001,
+  "center": {
+    "lat": 39.6366422,
+    "lon": -106.3741456
+  },
+  "tags": {
+    "name": "Head First",
+    "piste:difficulty": "advanced",
+    "piste:snowmaking": "yes",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 137922004,
+  "center": {
+    "lat": 39.6357431,
+    "lon": -106.3789972
+  },
+  "tags": {
+    "name": "Bear Tree",
+    "piste:difficulty": "intermediate",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 137922009,
+  "center": {
+    "lat": 39.6370249,
+    "lon": -106.3728268
+  },
+  "tags": {
+    "name": "38",
+    "piste:difficulty": "advanced",
+    "piste:snowmaking": "yes",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 137922012,
+  "center": {
+    "lat": 39.6323138,
+    "lon": -106.3743743
+  },
+  "tags": {
+    "name": "Giant Steps",
+    "piste:difficulty": "advanced",
+    "piste:snowmaking": "yes",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 137922015,
+  "center": {
+    "lat": 39.6177538,
+    "lon": -106.3711861
+  },
+  "tags": {
+    "alt_name": "Lionsway - Upper",
+    "name": "Upper Lion's Way",
+    "piste:difficulty": "easy",
+    "piste:grooming": "classic",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 186005970,
+  "center": {
+    "lat": 39.6157779,
+    "lon": -106.3595868
+  },
+  "tags": {
+    "alt_name": "Riva Ridge - Upper",
+    "name": "Riva Ridge",
+    "piste:difficulty": "advanced",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 186005981,
+  "center": {
+    "lat": 39.6127647,
+    "lon": -106.3612209
+  },
+  "tags": {
+    "name": "Christmas",
+    "piste:difficulty": "intermediate",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 186005987,
+  "center": {
+    "lat": 39.6196121,
+    "lon": -106.3549633
+  },
+  "tags": {
+    "name": "Prima - Middle",
+    "piste:difficulty": "expert",
+    "piste:grooming": "mogul",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 186006004,
+  "center": {
+    "lat": 39.6129000,
+    "lon": -106.3614939
+  },
+  "tags": {
+    "name": "Swingsville",
+    "piste:difficulty": "easy",
+    "piste:grooming": "classic",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 186006006,
+  "center": {
+    "lat": 39.6183720,
+    "lon": -106.3524155
+  },
+  "tags": {
+    "name": "Pronto",
+    "piste:difficulty": "expert",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 190560472,
+  "center": {
+    "lat": 39.6347081,
+    "lon": -106.3979359
+  },
+  "tags": {
+    "aerialway": "chair_lift",
+    "aerialway:capacity": "1800",
+    "aerialway:detachable": "no",
+    "aerialway:duration": "10",
+    "aerialway:occupancy": "4",
+    "name": "Cascade Village Lift",
+    "oneway": "no",
+    "ref": "20"
+  }
+},
+{
+  "type": "way",
+  "id": 190560473,
+  "center": {
+    "lat": 39.6389373,
+    "lon": -106.3960706
+  },
+  "tags": {
+    "name": "Cascade Way",
+    "piste:difficulty": "intermediate",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 190568973,
+  "center": {
+    "lat": 39.6066982,
+    "lon": -106.3488962
+  },
+  "tags": {
+    "name": "Timberline Catwalk",
+    "piste:difficulty": "easy",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 190568974,
+  "center": {
+    "lat": 39.6185909,
+    "lon": -106.3437547
+  },
+  "tags": {
+    "name": "Highline",
+    "piste:difficulty": "expert",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 190568975,
+  "center": {
+    "lat": 39.6072763,
+    "lon": -106.3349461
+  },
+  "tags": {
+    "name": "Boomer",
+    "piste:difficulty": "easy",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 190568976,
+  "center": {
+    "lat": 39.6073327,
+    "lon": -106.3372247
+  },
+  "tags": {
+    "name": "Boomer",
+    "piste:difficulty": "easy",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 190568978,
+  "center": {
+    "lat": 39.6071916,
+    "lon": -106.3372685
+  },
+  "tags": {
+    "name": "Sourdough",
+    "piste:difficulty": "easy",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 190568980,
+  "center": {
+    "lat": 39.6107250,
+    "lon": -106.3362483
+  },
+  "tags": {
+    "name": "Tin Pants",
+    "piste:difficulty": "easy",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 190568981,
+  "center": {
+    "lat": 39.6172637,
+    "lon": -106.3444401
+  },
+  "tags": {
+    "name": "Roger's Run",
+    "piste:difficulty": "advanced",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 190568982,
+  "center": {
+    "lat": 39.6092922,
+    "lon": -106.3374400
+  },
+  "tags": {
+    "name": "Tin Pants",
+    "piste:difficulty": "easy",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 190568983,
+  "center": {
+    "lat": 39.6175193,
+    "lon": -106.3417181
+  },
+  "tags": {
+    "name": "Blue Ox",
+    "piste:difficulty": "advanced",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 190598909,
+  "center": {
+    "lat": 39.6383891,
+    "lon": -106.3901080
+  },
+  "tags": {
+    "name": "Simba",
+    "piste:difficulty": "intermediate",
+    "piste:snowmaking": "yes",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 190598910,
+  "center": {
+    "lat": 39.6378936,
+    "lon": -106.3901860
+  },
+  "tags": {
+    "name": "Safari",
+    "piste:difficulty": "advanced",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 190598911,
+  "center": {
+    "lat": 39.6357603,
+    "lon": -106.3915256
+  },
+  "tags": {
+    "name": "Cheetah",
+    "piste:difficulty": "intermediate",
+    "piste:grooming": "classic",
+    "piste:snowmaking": "yes",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 190598912,
+  "center": {
+    "lat": 39.6273453,
+    "lon": -106.3917263
+  },
+  "tags": {
+    "name": "Safari - East",
+    "piste:difficulty": "advanced",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 190598913,
+  "center": {
+    "lat": 39.6357603,
+    "lon": -106.3925246
+  },
+  "tags": {
+    "name": "Simba",
+    "piste:difficulty": "advanced",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 190598914,
+  "center": {
+    "lat": 39.6339709,
+    "lon": -106.3906441
+  },
+  "tags": {
+    "name": "Safari",
+    "piste:difficulty": "intermediate",
+    "piste:snowmaking": "yes",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 190601947,
+  "center": {
+    "lat": 39.6373648,
+    "lon": -106.3857404
+  },
+  "tags": {
+    "name": "Bwana Loop",
+    "piste:difficulty": "easy",
+    "piste:grooming": "classic",
+    "piste:snowmaking": "yes",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 190601949,
+  "center": {
+    "lat": 39.6275216,
+    "lon": -106.3894413
+  },
+  "tags": {
+    "name": "Pride",
+    "piste:difficulty": "intermediate",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 190601951,
+  "center": {
+    "lat": 39.6340822,
+    "lon": -106.3865134
+  },
+  "tags": {
+    "name": "The Preserve",
+    "piste:difficulty": "intermediate",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 190601952,
+  "center": {
+    "lat": 39.6384817,
+    "lon": -106.3877184
+  },
+  "tags": {
+    "name": "Bwana",
+    "piste:difficulty": "advanced",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 190601953,
+  "center": {
+    "lat": 39.6380268,
+    "lon": -106.3869034
+  },
+  "tags": {
+    "name": "The Preserve - Lower",
+    "piste:difficulty": "advanced",
+    "piste:snowmaking": "yes",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 190601954,
+  "center": {
+    "lat": 39.6378523,
+    "lon": -106.3850678
+  },
+  "tags": {
+    "name": "Born Free",
+    "piste:difficulty": "intermediate",
+    "piste:snowmaking": "yes",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 190601955,
+  "center": {
+    "lat": 39.6224157,
+    "lon": -106.3869103
+  },
+  "tags": {
+    "name": "Cub's Way",
+    "piste:difficulty": "easy",
+    "piste:grooming": "classic",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 190609322,
+  "center": {
+    "lat": 39.6199632,
+    "lon": -106.3752577
+  },
+  "tags": {
+    "name": "Avanti",
+    "piste:difficulty": "advanced",
+    "piste:snowmaking": "yes",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 190609323,
+  "center": {
+    "lat": 39.6159318,
+    "lon": -106.3766202
+  },
+  "tags": {
+    "name": "Pickeroon",
+    "piste:difficulty": "intermediate",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 190609324,
+  "center": {
+    "lat": 39.6169132,
+    "lon": -106.3784489
+  },
+  "tags": {
+    "name": "Berries",
+    "piste:difficulty": "intermediate",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 190609325,
+  "center": {
+    "lat": 39.6370173,
+    "lon": -106.3812745
+  },
+  "tags": {
+    "alt_name": "Vail Village Catwalk - Middle",
+    "name": "Vail Village Catwalk",
+    "piste:difficulty": "easy",
+    "piste:grooming": "classic",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 190609329,
+  "center": {
+    "lat": 39.6118994,
+    "lon": -106.3786813
+  },
+  "tags": {
+    "name": "Eagle's Nest Ridge",
+    "piste:difficulty": "easy",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 190609332,
+  "center": {
+    "lat": 39.6201326,
+    "lon": -106.3759407
+  },
+  "tags": {
+    "name": "Cookshack",
+    "piste:difficulty": "advanced",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 190609334,
+  "center": {
+    "lat": 39.6250321,
+    "lon": -106.3746144
+  },
+  "tags": {
+    "name": "Avanti - Lower",
+    "piste:difficulty": "intermediate",
+    "piste:snowmaking": "yes",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 190609336,
+  "center": {
+    "lat": 39.6204583,
+    "lon": -106.3766312
+  },
+  "tags": {
+    "name": "Pickeroon",
+    "piste:difficulty": "advanced",
+    "piste:snowmaking": "yes",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 190609338,
+  "center": {
+    "lat": 39.6184741,
+    "lon": -106.3739141
+  },
+  "tags": {
+    "name": "Cold Feet",
+    "piste:difficulty": "easy",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 190613827,
+  "center": {
+    "lat": 39.6186575,
+    "lon": -106.3816187
+  },
+  "tags": {
+    "name": "Ledges",
+    "piste:difficulty": "intermediate",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 190613828,
+  "center": {
+    "lat": 39.6292684,
+    "lon": -106.3824902
+  },
+  "tags": {
+    "name": "Old 9 Line",
+    "piste:difficulty": "advanced",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 190613829,
+  "center": {
+    "lat": 39.6195126,
+    "lon": -106.3786952
+  },
+  "tags": {
+    "name": "Lodgepole",
+    "piste:difficulty": "intermediate",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 190613830,
+  "center": {
+    "lat": 39.6291964,
+    "lon": -106.3818045
+  },
+  "tags": {
+    "name": "Ledges",
+    "piste:difficulty": "advanced",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 190613831,
+  "center": {
+    "lat": 39.6293551,
+    "lon": -106.3842647
+  },
+  "tags": {
+    "name": "Minnie's - Lower",
+    "piste:difficulty": "advanced",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 191547018,
+  "center": {
+    "lat": 39.6322783,
+    "lon": -106.3640962
+  },
+  "tags": {
+    "name": "Ruder's Run",
+    "piste:difficulty": "intermediate",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 191547019,
+  "center": {
+    "lat": 39.6373928,
+    "lon": -106.3705479
+  },
+  "tags": {
+    "aerialway": "magic_carpet",
+    "aerialway:capacity": "1000",
+    "aerialway:duration": "4",
+    "name": "Elvis Bahn",
+    "ref": "25"
+  }
+},
+{
+  "type": "way",
+  "id": 191547020,
+  "center": {
+    "lat": 39.6213539,
+    "lon": -106.3614062
+  },
+  "tags": {
+    "name": "Skid Road",
+    "piste:difficulty": "intermediate",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 191547022,
+  "center": {
+    "lat": 39.6236296,
+    "lon": -106.3554790
+  },
+  "tags": {
+    "name": "Prima - Lower",
+    "piste:difficulty": "intermediate",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 191547023,
+  "center": {
+    "lat": 39.6221535,
+    "lon": -106.3650720
+  },
+  "tags": {
+    "name": "Compromise",
+    "piste:difficulty": "intermediate",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 191547025,
+  "center": {
+    "lat": 39.6374007,
+    "lon": -106.3697040
+  },
+  "tags": {
+    "name": "Gopher Hill",
+    "piste:difficulty": "easy",
+    "piste:grooming": "classic",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 191547026,
+  "center": {
+    "lat": 39.6283053,
+    "lon": -106.3611486
+  },
+  "tags": {
+    "name": "Whippersnapper",
+    "piste:difficulty": "intermediate",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 191547027,
+  "center": {
+    "lat": 39.6331787,
+    "lon": -106.3644464
+  },
+  "tags": {
+    "name": "Golden Peak Terrain Park",
+    "patrolled": "yes",
+    "piste:difficulty": "intermediate",
+    "piste:snowmaking": "yes",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 191547028,
+  "center": {
+    "lat": 39.6305694,
+    "lon": -106.3645898
+  },
+  "tags": {
+    "alt_name": "Pony Express - Lower",
+    "name": "Pony Express",
+    "piste:difficulty": "intermediate",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 191547029,
+  "center": {
+    "lat": 39.6374376,
+    "lon": -106.3698649
+  },
+  "tags": {
+    "abandoned": "yes",
+    "aerialway": "chair_lift",
+    "aerialway:capacity": "1000",
+    "aerialway:detachable": "no",
+    "aerialway:duration": "3",
+    "aerialway:occupancy": "3",
+    "name": "Gopher Hill Lift",
+    "ref": "12"
+  }
+},
+{
+  "type": "way",
+  "id": 191547030,
+  "center": {
+    "lat": 39.6298371,
+    "lon": -106.3631069
+  },
+  "tags": {
+    "name": "Ranger Racoon's Escape",
+    "piste:difficulty": "intermediate",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 191547031,
+  "center": {
+    "lat": 39.6324604,
+    "lon": -106.3596794
+  },
+  "tags": {
+    "name": "Golden Peak Race",
+    "piste:difficulty": "advanced",
+    "piste:snowmaking": "yes",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 191548845,
+  "center": {
+    "lat": 39.6231705,
+    "lon": -106.3529328
+  },
+  "tags": {
+    "name": "Klickity Klack",
+    "piste:difficulty": "advanced",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 191548846,
+  "center": {
+    "lat": 39.6237042,
+    "lon": -106.3622319
+  },
+  "tags": {
+    "name": "Northface Catwalk",
+    "piste:difficulty": "intermediate",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 191548850,
+  "center": {
+    "lat": 39.6213882,
+    "lon": -106.3484505
+  },
+  "tags": {
+    "name": "Choker Cut Off",
+    "piste:difficulty": "intermediate",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 191548852,
+  "center": {
+    "lat": 39.6212985,
+    "lon": -106.3708800
+  },
+  "tags": {
+    "alt_name": "Gitalong Road - Upper",
+    "name": "Gitalong Road",
+    "piste:difficulty": "easy",
+    "piste:grooming": "classic",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 191548855,
+  "center": {
+    "lat": 39.6233705,
+    "lon": -106.3517880
+  },
+  "tags": {
+    "name": "Log Chute",
+    "piste:difficulty": "advanced",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 191553127,
+  "center": {
+    "lat": 39.6060859,
+    "lon": -106.3547728
+  },
+  "tags": {
+    "name": "South Rim",
+    "piste:difficulty": "advanced",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 191553128,
+  "center": {
+    "lat": 39.6123516,
+    "lon": -106.3544419
+  },
+  "tags": {
+    "name": "Gandy Dancer",
+    "piste:difficulty": "advanced",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 191553129,
+  "center": {
+    "lat": 39.6079819,
+    "lon": -106.3485591
+  },
+  "tags": {
+    "name": "Snag Park",
+    "piste:difficulty": "intermediate",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 191553130,
+  "center": {
+    "lat": 39.6145036,
+    "lon": -106.3538793
+  },
+  "tags": {
+    "name": "Prima Cornice",
+    "piste:difficulty": "expert",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 191553131,
+  "center": {
+    "lat": 39.6059457,
+    "lon": -106.3536598
+  },
+  "tags": {
+    "name": "First Step",
+    "piste:difficulty": "advanced",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 191553132,
+  "center": {
+    "lat": 39.6116532,
+    "lon": -106.3661147
+  },
+  "tags": {
+    "alt_name": "Ramshorn - Lower",
+    "name": "Ramshorn",
+    "piste:difficulty": "intermediate",
+    "piste:snowmaking": "yes",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 191553133,
+  "center": {
+    "lat": 39.6092553,
+    "lon": -106.3499324
+  },
+  "tags": {
+    "name": "Northwoods",
+    "piste:difficulty": "intermediate",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 191557297,
+  "center": {
+    "lat": 39.6116422,
+    "lon": -106.3671007
+  },
+  "tags": {
+    "name": "South Look Ma",
+    "piste:difficulty": "advanced",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 191557299,
+  "center": {
+    "lat": 39.6121043,
+    "lon": -106.3678229
+  },
+  "tags": {
+    "name": "Look Ma",
+    "piste:difficulty": "advanced",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 191557300,
+  "center": {
+    "lat": 39.6182836,
+    "lon": -106.3849506
+  },
+  "tags": {
+    "aerialway": "magic_carpet",
+    "name": "Surface Lift",
+    "ref": "35"
+  }
+},
+{
+  "type": "way",
+  "id": 191557301,
+  "center": {
+    "lat": 39.6068095,
+    "lon": -106.3615668
+  },
+  "tags": {
+    "gladed": "yes",
+    "name": "Powerline Glade",
+    "piste:difficulty": "advanced",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 191557302,
+  "center": {
+    "lat": 39.6123735,
+    "lon": -106.3711992
+  },
+  "tags": {
+    "name": "Challenge",
+    "piste:difficulty": "advanced",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 191557303,
+  "center": {
+    "lat": 39.6192526,
+    "lon": -106.3849218
+  },
+  "tags": {
+    "aerialway": "magic_carpet",
+    "name": "Surface Lift",
+    "ref": "18"
+  }
+},
+{
+  "type": "way",
+  "id": 191557304,
+  "center": {
+    "lat": 39.6106309,
+    "lon": -106.3697629
+  },
+  "tags": {
+    "alt_name": "Meadows - Upper",
+    "name": "Meadows",
+    "piste:difficulty": "easy",
+    "piste:grooming": "classic",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 191557306,
+  "center": {
+    "lat": 39.6058313,
+    "lon": -106.3641726
+  },
+  "tags": {
+    "name": "Windows Road",
+    "piste:difficulty": "advanced",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 191557307,
+  "center": {
+    "lat": 39.6190529,
+    "lon": -106.3843258
+  },
+  "tags": {
+    "aerialway": "chair_lift",
+    "aerialway:capacity": "1200",
+    "aerialway:detachable": "no",
+    "aerialway:duration": "3",
+    "aerialway:occupancy": "3",
+    "name": "Little Eagle",
+    "ref": "15"
+  }
+},
+{
+  "type": "way",
+  "id": 191557308,
+  "center": {
+    "lat": 39.6082183,
+    "lon": -106.3694415
+  },
+  "tags": {
+    "name": "Hunky Dory",
+    "piste:difficulty": "intermediate",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 191557311,
+  "center": {
+    "lat": 39.6126618,
+    "lon": -106.3713976
+  },
+  "tags": {
+    "name": "Mid Vail Express",
+    "piste:difficulty": "intermediate",
+    "piste:snowmaking": "yes",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 191557312,
+  "center": {
+    "lat": 39.6073357,
+    "lon": -106.3658792
+  },
+  "tags": {
+    "name": "The Skipper",
+    "piste:difficulty": "advanced",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 191557313,
+  "center": {
+    "lat": 39.6058424,
+    "lon": -106.3588344
+  },
+  "tags": {
+    "alt_name": "Ramshorn - Upper",
+    "name": "Ramshorn",
+    "piste:difficulty": "intermediate",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 191557314,
+  "center": {
+    "lat": 39.6116115,
+    "lon": -106.3819869
+  },
+  "tags": {
+    "gladed": "yes",
+    "name": "Ouzo Glade",
+    "piste:difficulty": "advanced",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 191567781,
+  "center": {
+    "lat": 39.5976173,
+    "lon": -106.3526144
+  },
+  "tags": {
+    "name": "Cow's Face",
+    "piste:difficulty": "advanced",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 191567782,
+  "center": {
+    "lat": 39.6009599,
+    "lon": -106.3520505
+  },
+  "tags": {
+    "name": "The Slot",
+    "piste:difficulty": "intermediate",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 191567783,
+  "center": {
+    "lat": 39.5990795,
+    "lon": -106.3701234
+  },
+  "tags": {
+    "name": "Ricky's Ridge",
+    "piste:difficulty": "advanced",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 191567784,
+  "center": {
+    "lat": 39.6018773,
+    "lon": -106.3655572
+  },
+  "tags": {
+    "name": "Windows",
+    "piste:difficulty": "advanced",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 191567785,
+  "center": {
+    "lat": 39.5975466,
+    "lon": -106.3662870
+  },
+  "tags": {
+    "name": "Sundown Catwalk",
+    "piste:difficulty": "advanced",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 191567786,
+  "center": {
+    "lat": 39.5993299,
+    "lon": -106.3601627
+  },
+  "tags": {
+    "name": "Forever",
+    "piste:difficulty": "advanced",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 191567787,
+  "center": {
+    "lat": 39.5928986,
+    "lon": -106.3667027
+  },
+  "tags": {
+    "name": "Never",
+    "piste:difficulty": "advanced",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 191567788,
+  "center": {
+    "lat": 39.5905597,
+    "lon": -106.3598384
+  },
+  "tags": {
+    "name": "Sun Up Catwalk",
+    "piste:difficulty": "intermediate",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 191567789,
+  "center": {
+    "lat": 39.6001575,
+    "lon": -106.3519561
+  },
+  "tags": {
+    "name": "Campbell's",
+    "piste:difficulty": "advanced",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 191567790,
+  "center": {
+    "lat": 39.5978796,
+    "lon": -106.3705359
+  },
+  "tags": {
+    "name": "Widge's",
+    "piste:difficulty": "advanced",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 191567791,
+  "center": {
+    "lat": 39.6018928,
+    "lon": -106.3683481
+  },
+  "tags": {
+    "name": "Straight Shot",
+    "piste:difficulty": "advanced",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 191567792,
+  "center": {
+    "lat": 39.5986112,
+    "lon": -106.3540176
+  },
+  "tags": {
+    "name": "Apres Vous",
+    "piste:difficulty": "advanced",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 191567793,
+  "center": {
+    "lat": 39.5952851,
+    "lon": -106.3553597
+  },
+  "tags": {
+    "name": "Chicken Yard",
+    "piste:difficulty": "advanced",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 191567794,
+  "center": {
+    "lat": 39.5954078,
+    "lon": -106.3689081
+  },
+  "tags": {
+    "name": "Seldom",
+    "piste:difficulty": "advanced",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 191567795,
+  "center": {
+    "lat": 39.6021385,
+    "lon": -106.3534118
+  },
+  "tags": {
+    "name": "Milt's Face",
+    "piste:difficulty": "advanced",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 191569235,
+  "center": {
+    "lat": 39.5863313,
+    "lon": -106.3326782
+  },
+  "tags": {
+    "piste:difficulty": "intermediate",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 191569236,
+  "center": {
+    "lat": 39.5995949,
+    "lon": -106.3455566
+  },
+  "tags": {
+    "name": "Yonder Gully",
+    "piste:difficulty": "advanced",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 191569237,
+  "center": {
+    "lat": 39.5855770,
+    "lon": -106.3313821
+  },
+  "tags": {
+    "highway": "track",
+    "name": "China Bridge Access Road",
+    "piste:difficulty": "intermediate",
+    "piste:type": "downhill",
+    "ref:usfs": "FR 711.5J"
+  }
+},
+{
+  "type": "way",
+  "id": 191569240,
+  "center": {
+    "lat": 39.6012075,
+    "lon": -106.3495611
+  },
+  "tags": {
+    "name": "Headwall",
+    "piste:difficulty": "advanced",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 191569242,
+  "center": {
+    "lat": 39.5952501,
+    "lon": -106.3428959
+  },
+  "tags": {
+    "highway": "track",
+    "name": "Sleepytime Road",
+    "piste:difficulty": "intermediate",
+    "piste:type": "downhill",
+    "ref:usfs": "FR 711.5D"
+  }
+},
+{
+  "type": "way",
+  "id": 191569249,
+  "center": {
+    "lat": 39.5922735,
+    "lon": -106.3122326
+  },
+  "tags": {
+    "name": "Silk Road - East",
+    "piste:difficulty": "intermediate",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 191569251,
+  "center": {
+    "lat": 39.6001348,
+    "lon": -106.3428085
+  },
+  "tags": {
+    "name": "Yonder",
+    "piste:difficulty": "advanced",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 191574150,
+  "center": {
+    "lat": 39.5953988,
+    "lon": -106.3397999
+  },
+  "tags": {
+    "name": "Emperor's Choice",
+    "piste:difficulty": "advanced",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 191574151,
+  "center": {
+    "lat": 39.5938678,
+    "lon": -106.3424471
+  },
+  "tags": {
+    "name": "Morning Thunder",
+    "piste:difficulty": "advanced",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 191574152,
+  "center": {
+    "lat": 39.5876126,
+    "lon": -106.3403771
+  },
+  "tags": {
+    "name": "Marmot Valley",
+    "piste:difficulty": "advanced",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 191574153,
+  "center": {
+    "lat": 39.5967534,
+    "lon": -106.3392853
+  },
+  "tags": {
+    "name": "Red Zinger",
+    "piste:difficulty": "intermediate",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 191575325,
+  "center": {
+    "lat": 39.6026069,
+    "lon": -106.3257511
+  },
+  "tags": {
+    "name": "Gillett's Dream",
+    "piste:difficulty": "intermediate",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 191575327,
+  "center": {
+    "lat": 39.6028419,
+    "lon": -106.3311355
+  },
+  "tags": {
+    "name": "Poppyfields West",
+    "piste:difficulty": "intermediate",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 191575328,
+  "center": {
+    "lat": 39.6010263,
+    "lon": -106.3244579
+  },
+  "tags": {
+    "name": "Poppyfields East",
+    "piste:difficulty": "intermediate",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 191575522,
+  "center": {
+    "lat": 39.5972104,
+    "lon": -106.3348573
+  },
+  "tags": {
+    "name": "Genghis Kahn",
+    "piste:difficulty": "advanced",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 191575523,
+  "center": {
+    "lat": 39.6002137,
+    "lon": -106.3341513
+  },
+  "tags": {
+    "name": "Jade Glade",
+    "piste:difficulty": "advanced",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 191575524,
+  "center": {
+    "lat": 39.5907521,
+    "lon": -106.3361204
+  },
+  "tags": {
+    "name": "Sweet N Sour",
+    "piste:difficulty": "advanced",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 191575527,
+  "center": {
+    "lat": 39.6022023,
+    "lon": -106.3315458
+  },
+  "tags": {
+    "name": "Dragon's Teeth",
+    "piste:difficulty": "advanced",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 191579338,
+  "center": {
+    "lat": 39.6108967,
+    "lon": -106.3615962
+  },
+  "tags": {
+    "name": "Whistle Pig",
+    "piste:difficulty": "intermediate",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 191579339,
+  "center": {
+    "lat": 39.6110566,
+    "lon": -106.3600008
+  },
+  "tags": {
+    "name": "Slifer Express",
+    "piste:difficulty": "intermediate",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 191579340,
+  "center": {
+    "lat": 39.6086411,
+    "lon": -106.3593635
+  },
+  "tags": {
+    "name": "Zot",
+    "piste:difficulty": "advanced",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 191579341,
+  "center": {
+    "lat": 39.6119613,
+    "lon": -106.3605425
+  },
+  "tags": {
+    "name": "Cappuccino",
+    "piste:difficulty": "intermediate",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 191580147,
+  "center": {
+    "lat": 39.5941758,
+    "lon": -106.3038259
+  },
+  "tags": {
+    "name": "Outer Mongolia Bowl",
+    "piste:difficulty": "advanced",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 191580149,
+  "center": {
+    "lat": 39.5952716,
+    "lon": -106.3115999
+  },
+  "tags": {
+    "name": "Inner Mongolia Bowl",
+    "piste:difficulty": "advanced",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 191580150,
+  "center": {
+    "lat": 39.5960021,
+    "lon": -106.3179157
+  },
+  "tags": {
+    "name": "Gorky Park",
+    "piste:difficulty": "advanced",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 191580152,
+  "center": {
+    "lat": 39.5973174,
+    "lon": -106.3084970
+  },
+  "tags": {
+    "name": "Inner Mongolia Bowl",
+    "piste:difficulty": "advanced",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 191581378,
+  "center": {
+    "lat": 39.5966533,
+    "lon": -106.3197095
+  },
+  "tags": {
+    "name": "Red Square",
+    "piste:difficulty": "advanced",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 191581379,
+  "center": {
+    "lat": 39.5933208,
+    "lon": -106.3293838
+  },
+  "tags": {
+    "gladed": "yes",
+    "name": "Shangri-La Glade",
+    "piste:difficulty": "advanced",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 191581380,
+  "center": {
+    "lat": 39.5944966,
+    "lon": -106.3222976
+  },
+  "tags": {
+    "name": "Orient Express",
+    "piste:difficulty": "advanced",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 191581381,
+  "center": {
+    "lat": 39.5978841,
+    "lon": -106.3124984
+  },
+  "tags": {
+    "name": "Bolshoi Ballroom",
+    "piste:difficulty": "advanced",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 191581382,
+  "center": {
+    "lat": 39.5975903,
+    "lon": -106.3267394
+  },
+  "tags": {
+    "name": "Shangri-La",
+    "piste:difficulty": "advanced",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 191581383,
+  "center": {
+    "lat": 39.5927622,
+    "lon": -106.3220786
+  },
+  "tags": {
+    "name": "Rasputin's Revenge",
+    "piste:difficulty": "advanced",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 191581384,
+  "center": {
+    "lat": 39.5956396,
+    "lon": -106.3169661
+  },
+  "tags": {
+    "name": "Bolshoi Ballroom",
+    "piste:difficulty": "advanced",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 191582138,
+  "center": {
+    "lat": 39.5800328,
+    "lon": -106.3375884
+  },
+  "tags": {
+    "name": "Encore",
+    "piste:difficulty": "advanced",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 191582139,
+  "center": {
+    "lat": 39.5774071,
+    "lon": -106.3431157
+  },
+  "tags": {
+    "highway": "track",
+    "name": "Kelly's Toll Road",
+    "piste:difficulty": "intermediate",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 191582140,
+  "center": {
+    "lat": 39.5680829,
+    "lon": -106.3360906
+  },
+  "tags": {
+    "gladed": "yes",
+    "name": "In The Wuides",
+    "piste:difficulty": "intermediate",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 191585287,
+  "center": {
+    "lat": 39.5847295,
+    "lon": -106.3260276
+  },
+  "tags": {
+    "highway": "track",
+    "name": "China Spur",
+    "piste:difficulty": "intermediate",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 191585288,
+  "center": {
+    "lat": 39.5693916,
+    "lon": -106.3238635
+  },
+  "tags": {
+    "gladed": "yes",
+    "name": "Skree Field",
+    "piste:difficulty": "advanced",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 191585289,
+  "center": {
+    "lat": 39.5734187,
+    "lon": -106.3223454
+  },
+  "tags": {
+    "alt_name": "West Earl Skiway Road",
+    "highway": "track",
+    "name": "Pete'S Bowl Skiway Road",
+    "piste:difficulty": "intermediate",
+    "piste:name": "Cloud 9 - Upper",
+    "piste:type": "downhill",
+    "ref:usfs": "FR 711.5K"
+  }
+},
+{
+  "type": "way",
+  "id": 191585290,
+  "center": {
+    "lat": 39.5728595,
+    "lon": -106.3292405
+  },
+  "tags": {
+    "name": "Iron Mask",
+    "piste:difficulty": "advanced",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 191585291,
+  "center": {
+    "lat": 39.5761354,
+    "lon": -106.3307402
+  },
+  "tags": {
+    "name": "Heavy Metal",
+    "piste:difficulty": "advanced",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 191585292,
+  "center": {
+    "lat": 39.5710372,
+    "lon": -106.3276168
+  },
+  "tags": {
+    "name": "Lover's Leap",
+    "piste:difficulty": "advanced",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 191585293,
+  "center": {
+    "lat": 39.5768863,
+    "lon": -106.3248880
+  },
+  "tags": {
+    "name": "Big Rock Park - West",
+    "piste:difficulty": "intermediate",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 191587644,
+  "center": {
+    "lat": 39.5721035,
+    "lon": -106.3378084
+  },
+  "tags": {
+    "gladed": "yes",
+    "name": "CJ's Glades",
+    "piste:difficulty": "advanced",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 191587646,
+  "center": {
+    "lat": 39.5791956,
+    "lon": -106.3209452
+  },
+  "tags": {
+    "name": "Grand Review - Lower",
+    "piste:difficulty": "intermediate",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 191587650,
+  "center": {
+    "lat": 39.5749364,
+    "lon": -106.3174948
+  },
+  "tags": {
+    "name": "Hornsilver",
+    "piste:difficulty": "advanced",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 191587653,
+  "center": {
+    "lat": 39.5722538,
+    "lon": -106.3167804
+  },
+  "tags": {
+    "name": "Resolution",
+    "piste:difficulty": "advanced",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 191587654,
+  "center": {
+    "lat": 39.5780291,
+    "lon": -106.3198131
+  },
+  "tags": {
+    "name": "The Star",
+    "piste:difficulty": "intermediate",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 191588529,
+  "center": {
+    "lat": 39.5978494,
+    "lon": -106.3455700
+  },
+  "tags": {
+    "name": "Over Yonder",
+    "piste:difficulty": "advanced",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 191591156,
+  "center": {
+    "lat": 39.6159164,
+    "lon": -106.3595870
+  },
+  "tags": {
+    "gladed": "yes",
+    "name": "Riva Glade",
+    "piste:difficulty": "advanced",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 191594111,
+  "center": {
+    "lat": 39.6309957,
+    "lon": -106.3801490
+  },
+  "tags": {
+    "alt_name": "Lionsway - Lower",
+    "name": "Lower Lion's Way",
+    "piste:difficulty": "easy",
+    "piste:grooming": "classic",
+    "piste:snowmaking": "yes",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 191594112,
+  "center": {
+    "lat": 39.6384432,
+    "lon": -106.3814392
+  },
+  "tags": {
+    "name": "Lionshead Catwalk",
+    "piste:difficulty": "easy",
+    "piste:grooming": "classic",
+    "piste:snowmaking": "yes",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 191679854,
+  "center": {
+    "lat": 39.5669082,
+    "lon": -106.3356227
+  },
+  "tags": {
+    "gladed": "yes",
+    "name": "Champagne Glade",
+    "piste:difficulty": "advanced",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 191683207,
+  "center": {
+    "lat": 39.6044610,
+    "lon": -106.3783192
+  },
+  "tags": {
+    "name": "The Woods",
+    "piste:difficulty": "intermediate",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 191683210,
+  "center": {
+    "lat": 39.6052584,
+    "lon": -106.3780946
+  },
+  "tags": {
+    "name": "Wildcard",
+    "piste:difficulty": "advanced",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 191683212,
+  "center": {
+    "lat": 39.6059050,
+    "lon": -106.3830645
+  },
+  "tags": {
+    "name": "Dealer's Choice",
+    "piste:difficulty": "intermediate",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 191683213,
+  "center": {
+    "lat": 39.6046837,
+    "lon": -106.3815677
+  },
+  "tags": {
+    "name": "Baccarat",
+    "piste:difficulty": "intermediate",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 191683832,
+  "center": {
+    "lat": 39.6212970,
+    "lon": -106.3776692
+  },
+  "tags": {
+    "name": "Berries",
+    "piste:difficulty": "advanced",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 191684511,
+  "center": {
+    "lat": 39.6388031,
+    "lon": -106.3819678
+  },
+  "tags": {
+    "alt_name": "Vail Village Catwalk - Lower",
+    "name": "Vail Village Catwalk",
+    "piste:difficulty": "easy",
+    "piste:grooming": "classic",
+    "piste:snowmaking": "yes",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 191932422,
+  "center": {
+    "lat": 39.6067345,
+    "lon": -106.3312827
+  },
+  "tags": {
+    "name": "China Bowl to Two Elk",
+    "piste:difficulty": "intermediate",
+    "piste:type": "downhill",
+    "ref:usfs": "FR 711.6A"
+  }
+},
+{
+  "type": "way",
+  "id": 191940886,
+  "center": {
+    "lat": 39.6197435,
+    "lon": -106.3845723
+  },
+  "tags": {
+    "name": "Coyote Crossing",
+    "piste:difficulty": "easy",
+    "piste:grooming": "classic",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 191940887,
+  "center": {
+    "lat": 39.6207276,
+    "lon": -106.3830229
+  },
+  "tags": {
+    "name": "Practice Parkway",
+    "piste:difficulty": "easy",
+    "piste:grooming": "classic",
+    "piste:snowmaking": "yes",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 191940889,
+  "center": {
+    "lat": 39.6216843,
+    "lon": -106.3823475
+  },
+  "tags": {
+    "name": "Minnie's - Upper",
+    "piste:difficulty": "advanced",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 191940890,
+  "center": {
+    "lat": 39.6189368,
+    "lon": -106.3802174
+  },
+  "tags": {
+    "name": "Pika",
+    "piste:difficulty": "easy",
+    "piste:grooming": "classic",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 191944212,
+  "center": {
+    "lat": 39.6157007,
+    "lon": -106.3668156
+  },
+  "tags": {
+    "name": "Cady's Cafe",
+    "piste:difficulty": "advanced",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 191944213,
+  "center": {
+    "lat": 39.6203789,
+    "lon": -106.3721077
+  },
+  "tags": {
+    "name": "Chaos Canyon",
+    "piste:difficulty": "intermediate",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 191944214,
+  "center": {
+    "lat": 39.6207523,
+    "lon": -106.3683207
+  },
+  "tags": {
+    "name": "The Pump House",
+    "piste:difficulty": "expert",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 191944215,
+  "center": {
+    "lat": 39.6173712,
+    "lon": -106.3680404
+  },
+  "tags": {
+    "name": "Spruce Face",
+    "piste:difficulty": "intermediate",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 208190101,
+  "center": {
+    "lat": 39.6420827,
+    "lon": -106.3884122
+  },
+  "tags": {
+    "bridge": "yes",
+    "layer": "1",
+    "name": "Born Free",
+    "piste:difficulty": "easy",
+    "piste:type": "downhill",
+    "sidewalk": "right",
+    "surface": "concrete"
+  }
+},
+{
+  "type": "way",
+  "id": 258694653,
+  "center": {
+    "lat": 39.6426000,
+    "lon": -106.3875850
+  },
+  "tags": {
+    "aerialway": "magic_carpet",
+    "incline": "up",
+    "surface": "rubber"
+  }
+},
+{
+  "type": "way",
+  "id": 258695749,
+  "center": {
+    "lat": 39.6258973,
+    "lon": -106.3737772
+  },
+  "tags": {
+    "aerialway": "platter",
+    "aerialway:capacity": "600",
+    "aerialway:duration": "3",
+    "name": "Black Forest",
+    "ref": "27"
+  }
+},
+{
+  "type": "way",
+  "id": 329875694,
+  "center": {
+    "lat": 39.6126294,
+    "lon": -106.3418319
+  },
+  "tags": {
+    "name": "Flap Jack",
+    "piste:difficulty": "easy",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 354412710,
+  "center": {
+    "lat": 39.6372667,
+    "lon": -106.3745942
+  },
+  "tags": {
+    "highway": "path",
+    "oneway": "no",
+    "piste:difficulty": "easy",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 444723454,
+  "center": {
+    "lat": 39.6376808,
+    "lon": -106.3676675
+  },
+  "tags": {
+    "aerialway": "magic_carpet",
+    "aerialway:capacity": "1000",
+    "aerialway:duration": "3",
+    "name": "Rip's Ride Carpet",
+    "ref": "29"
+  }
+},
+{
+  "type": "way",
+  "id": 444862297,
+  "center": {
+    "lat": 39.5682359,
+    "lon": -106.3268611
+  },
+  "tags": {
+    "name": "Steep And Deep",
+    "piste:difficulty": "expert",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 444876021,
+  "center": {
+    "lat": 39.6185230,
+    "lon": -106.3694536
+  },
+  "tags": {
+    "name": "Ben's Face",
+    "piste:difficulty": "intermediate",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 444879005,
+  "center": {
+    "lat": 39.6176241,
+    "lon": -106.3834334
+  },
+  "tags": {
+    "aerialway": "magic_carpet",
+    "name": "Tubing Hill Lift",
+    "ref": "28",
+    "seasonal": "winter"
+  }
+},
+{
+  "type": "way",
+  "id": 531009607,
+  "center": {
+    "lat": 39.6002827,
+    "lon": -106.3471630
+  },
+  "tags": {
+    "alt_name": "Vail Ski Resort",
+    "landuse": "winter_sports",
+    "name": "Vail",
+    "operator": "Vail Resorts",
+    "website": "https://www.vail.com",
+    "wikidata": "Q14685139",
+    "wikipedia": "en:Vail Ski Resort"
+  }
+},
+{
+  "type": "way",
+  "id": 772494514,
+  "center": {
+    "lat": 39.6292856,
+    "lon": -106.3550425
+  },
+  "tags": {
+    "aerialway": "t-bar",
+    "name": "Golden Peak",
+    "ref": "16"
+  }
+},
+{
+  "type": "way",
+  "id": 772494516,
+  "center": {
+    "lat": 39.6297716,
+    "lon": -106.3563173
+  },
+  "tags": {
+    "name": "Fall Line",
+    "piste:difficulty": "advanced",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 772494517,
+  "center": {
+    "lat": 39.6290224,
+    "lon": -106.3555710
+  },
+  "tags": {
+    "name": "Slalom Alley",
+    "piste:difficulty": "advanced",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 776382410,
+  "center": {
+    "lat": 39.6319264,
+    "lon": -106.3728532
+  },
+  "tags": {
+    "name": "Front Side Chutes",
+    "piste:difficulty": "expert",
+    "piste:grooming": "backcountry",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 776382412,
+  "center": {
+    "lat": 39.6299806,
+    "lon": -106.3702883
+  },
+  "tags": {
+    "name": "Mudslide",
+    "piste:difficulty": "expert",
+    "piste:grooming": "backcountry",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 776382413,
+  "center": {
+    "lat": 39.6251507,
+    "lon": -106.3735789
+  },
+  "tags": {
+    "name": "Black Forest Racing",
+    "piste:difficulty": "intermediate",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 776382414,
+  "center": {
+    "lat": 39.6260233,
+    "lon": -106.3732841
+  },
+  "tags": {
+    "name": "Black Forest",
+    "piste:difficulty": "intermediate",
+    "piste:snowmaking": "yes",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 776382415,
+  "center": {
+    "lat": 39.6257243,
+    "lon": -106.3825532
+  },
+  "tags": {
+    "name": "Minnie Haha",
+    "piste:difficulty": "easy",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 776382420,
+  "center": {
+    "lat": 39.6190786,
+    "lon": -106.3840113
+  },
+  "tags": {
+    "name": "Chair 15",
+    "piste:difficulty": "easy",
+    "piste:grooming": "classic",
+    "piste:snowmaking": "yes",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 838565257,
+  "center": {
+    "lat": 39.6381417,
+    "lon": -106.3748346
+  },
+  "tags": {
+    "name": "Pepi's Face",
+    "piste:difficulty": "advanced",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 983374946,
+  "center": {
+    "lat": 39.5897172,
+    "lon": -106.3540198
+  },
+  "tags": {
+    "name": "WFO",
+    "piste:difficulty": "advanced",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 985178659,
+  "center": {
+    "lat": 39.6088363,
+    "lon": -106.3834934
+  },
+  "tags": {
+    "highway": "track",
+    "piste:difficulty": "easy",
+    "piste:name": "Game Trail",
+    "piste:snowmaking": "yes",
+    "piste:type": "downhill",
+    "tiger:cfcc": "A41",
+    "tiger:county": "Eagle, CO",
+    "tiger:reviewed": "no"
+  }
+},
+{
+  "type": "way",
+  "id": 985184726,
+  "center": {
+    "lat": 39.6145737,
+    "lon": -106.3480276
+  },
+  "tags": {
+    "name": "Hairbag Alley",
+    "piste:difficulty": "advanced",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 985196609,
+  "center": {
+    "lat": 39.6270440,
+    "lon": -106.3814760
+  },
+  "tags": {
+    "highway": "track",
+    "name": "Cub's Way",
+    "piste:difficulty": "easy",
+    "piste:grooming": "classic",
+    "piste:snowmaking": "yes",
+    "piste:type": "downhill",
+    "tiger:cfcc": "A41",
+    "tiger:county": "Eagle, CO",
+    "tiger:name_base": "Main Vail Spur C",
+    "tiger:reviewed": "no"
+  }
+},
+{
+  "type": "way",
+  "id": 985196610,
+  "center": {
+    "lat": 39.6240657,
+    "lon": -106.3834638
+  },
+  "tags": {
+    "name": "Practice Parkway",
+    "piste:difficulty": "easy",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 986481549,
+  "center": {
+    "lat": 39.5976234,
+    "lon": -106.3658963
+  },
+  "tags": {
+    "aerialway": "chair_lift",
+    "aerialway:capacity": "2400",
+    "aerialway:duration": "6",
+    "aerialway:occupancy": "4",
+    "name": "Sun Down Express",
+    "ref": "17"
+  }
+},
+{
+  "type": "way",
+  "id": 1047961228,
+  "center": {
+    "lat": 39.6047213,
+    "lon": -106.3736749
+  },
+  "tags": {
+    "name": "Wildcard",
+    "piste:difficulty": "advanced",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 1047961237,
+  "center": {
+    "lat": 39.6353114,
+    "lon": -106.3887902
+  },
+  "tags": {
+    "name": "Cheetah Gulley",
+    "piste:difficulty": "advanced",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 1047961238,
+  "center": {
+    "lat": 39.6072078,
+    "lon": -106.3554574
+  },
+  "tags": {
+    "name": "North Rim",
+    "piste:difficulty": "advanced",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 1047961239,
+  "center": {
+    "lat": 39.6035524,
+    "lon": -106.3733798
+  },
+  "tags": {
+    "name": "Wildcard",
+    "piste:difficulty": "advanced",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 1047961240,
+  "center": {
+    "lat": 39.6117985,
+    "lon": -106.3761950
+  },
+  "tags": {
+    "name": "Ridge Route",
+    "piste:difficulty": "easy",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 1047961243,
+  "center": {
+    "lat": 39.6105426,
+    "lon": -106.3520751
+  },
+  "tags": {
+    "name": "Northstar",
+    "piste:difficulty": "advanced",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 1345259396,
+  "center": {
+    "lat": 39.5712463,
+    "lon": -106.3203551
+  },
+  "tags": {
+    "name": "Big Rock Park - East",
+    "piste:difficulty": "intermediate",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 1345259397,
+  "center": {
+    "lat": 39.5829910,
+    "lon": -106.3308296
+  },
+  "tags": {
+    "name": "Cloud 9 - Middle",
+    "piste:difficulty": "intermediate",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 1345259398,
+  "center": {
+    "lat": 39.5844383,
+    "lon": -106.3364170
+  },
+  "tags": {
+    "highway": "track",
+    "name": "Cloud 9 - Lower",
+    "piste:difficulty": "intermediate",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 1345259399,
+  "center": {
+    "lat": 39.5753157,
+    "lon": -106.3112699
+  },
+  "tags": {
+    "name": "Grand Review",
+    "piste:difficulty": "intermediate",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 1345259400,
+  "center": {
+    "lat": 39.5785600,
+    "lon": -106.3259714
+  },
+  "tags": {
+    "name": "The Star - Lower",
+    "piste:difficulty": "intermediate",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 1345259403,
+  "center": {
+    "lat": 39.6284211,
+    "lon": -106.3606408
+  },
+  "tags": {
+    "alt_name": "Pony Express - Upper",
+    "name": "Pony Express",
+    "piste:difficulty": "intermediate",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 1345259404,
+  "center": {
+    "lat": 39.6243181,
+    "lon": -106.3791856
+  },
+  "tags": {
+    "name": "Columbine",
+    "piste:difficulty": "intermediate",
+    "piste:snowmaking": "yes",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 1345259405,
+  "center": {
+    "lat": 39.6244833,
+    "lon": -106.3812937
+  },
+  "tags": {
+    "name": "Ski School Ledges",
+    "piste:difficulty": "easy",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 1345259406,
+  "center": {
+    "lat": 39.6257036,
+    "lon": -106.3841489
+  },
+  "tags": {
+    "name": "Minnie's - Middle",
+    "piste:difficulty": "easy",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 1345259407,
+  "center": {
+    "lat": 39.6150259,
+    "lon": -106.3557655
+  },
+  "tags": {
+    "name": "Prima - Brown's Face",
+    "piste:difficulty": "expert",
+    "piste:grooming": "mogul",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 1345297656,
+  "center": {
+    "lat": 39.6335691,
+    "lon": -106.3812076
+  },
+  "tags": {
+    "name": "Vail Village Catwalk - Upper",
+    "piste:difficulty": "easy",
+    "piste:grooming": "classic",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 1352801452,
+  "center": {
+    "lat": 39.5639179,
+    "lon": -106.3270198
+  },
+  "tags": {
+    "alt_name": "West Earl Skiway Road",
+    "highway": "track",
+    "name": "Pete'S Bowl Skiway Road",
+    "piste:difficulty": "intermediate",
+    "piste:name": "Cloud 9 - Upper",
+    "piste:type": "downhill",
+    "ref:usfs": "FR 711.5N"
+  }
+},
+{
+  "type": "way",
+  "id": 1391523808,
+  "center": {
+    "lat": 39.6291300,
+    "lon": -106.3672400
+  },
+  "tags": {
+    "access": "permit",
+    "bridge": "yes",
+    "highway": "track",
+    "layer": "1",
+    "name": "Mill Creek Road",
+    "piste:difficulty": "easy",
+    "piste:type": "downhill",
+    "ref": "FR 710.1"
+  }
+},
+{
+  "type": "way",
+  "id": 1391523809,
+  "center": {
+    "lat": 39.6313017,
+    "lon": -106.3693698
+  },
+  "tags": {
+    "access": "permit",
+    "highway": "track",
+    "name": "Mill Creek Road",
+    "piste:difficulty": "easy",
+    "piste:type": "downhill",
+    "ref": "FR 710.1"
+  }
+},
+{
+  "type": "way",
+  "id": 1391523810,
+  "center": {
+    "lat": 39.6335447,
+    "lon": -106.3714917
+  },
+  "tags": {
+    "access": "permit",
+    "bridge": "yes",
+    "highway": "track",
+    "layer": "1",
+    "name": "Mill Creek Road",
+    "piste:difficulty": "easy",
+    "piste:type": "downhill",
+    "ref": "FR 710.1"
+  }
+},
+{
+  "type": "way",
+  "id": 1543256491,
+  "center": {
+    "lat": 39.5632865,
+    "lon": -106.3286605
+  },
+  "tags": {
+    "highway": "track",
+    "piste:difficulty": "advanced",
+    "piste:name": "Champagne Glade",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 1543256493,
+  "center": {
+    "lat": 39.5719857,
+    "lon": -106.3102600
+  },
+  "tags": {
+    "highway": "track",
+    "name": "Resolution",
+    "piste:difficulty": "advanced",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 1543256494,
+  "center": {
+    "lat": 39.5729671,
+    "lon": -106.3083303
+  },
+  "tags": {
+    "name": "Resolution",
+    "piste:difficulty": "advanced",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 1543256499,
+  "center": {
+    "lat": 39.5810876,
+    "lon": -106.3271421
+  },
+  "tags": {
+    "highway": "track",
+    "name": "Cloud 9 - Middle",
+    "piste:difficulty": "intermediate",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 1543256500,
+  "center": {
+    "lat": 39.5795839,
+    "lon": -106.3275610
+  },
+  "tags": {
+    "bridge": "yes",
+    "highway": "track",
+    "layer": "1",
+    "name": "Cloud 9 - Middle",
+    "piste:difficulty": "intermediate",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 1543256505,
+  "center": {
+    "lat": 39.5802726,
+    "lon": -106.3281913
+  },
+  "tags": {
+    "highway": "track",
+    "name": "Cloud 9 - Middle",
+    "piste:difficulty": "intermediate",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 1543256506,
+  "center": {
+    "lat": 39.5849732,
+    "lon": -106.3327529
+  },
+  "tags": {
+    "highway": "track",
+    "name": "China Bridge Access Road",
+    "piste:difficulty": "intermediate",
+    "piste:type": "downhill",
+    "ref:usfs": "FR 711.5J"
+  }
+},
+{
+  "type": "way",
+  "id": 1543256508,
+  "center": {
+    "lat": 39.5852672,
+    "lon": -106.3324436
+  },
+  "tags": {
+    "bridge": "yes",
+    "highway": "track",
+    "layer": "1",
+    "name": "China Bridge Access Road",
+    "piste:difficulty": "intermediate",
+    "piste:type": "downhill",
+    "ref:usfs": "FR 711.5J"
+  }
+},
+{
+  "type": "way",
+  "id": 1543256511,
+  "center": {
+    "lat": 39.5866091,
+    "lon": -106.3284524
+  },
+  "tags": {
+    "highway": "track",
+    "name": "Silk Road - East",
+    "piste:difficulty": "intermediate",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 1543256550,
+  "center": {
+    "lat": 39.5843769,
+    "lon": -106.3403835
+  },
+  "tags": {
+    "highway": "track",
+    "name": "Cloud 9 - Lower",
+    "piste:difficulty": "intermediate",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 1561846294,
+  "center": {
+    "lat": 39.5841791,
+    "lon": -106.3407228
+  },
+  "tags": {
+    "piste:difficulty": "intermediate",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 1561846296,
+  "center": {
+    "lat": 39.5857924,
+    "lon": -106.3322203
+  },
+  "tags": {
+    "piste:difficulty": "intermediate",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 1561846297,
+  "center": {
+    "lat": 39.5809977,
+    "lon": -106.3286437
+  },
+  "tags": {
+    "piste:difficulty": "intermediate",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 1561846298,
+  "center": {
+    "lat": 39.5730293,
+    "lon": -106.3078785
+  },
+  "tags": {
+    "piste:difficulty": "intermediate",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 1561846299,
+  "center": {
+    "lat": 39.5633578,
+    "lon": -106.3287134
+  },
+  "tags": {
+    "piste:difficulty": "intermediate",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 1561846300,
+  "center": {
+    "lat": 39.5635584,
+    "lon": -106.3287107
+  },
+  "tags": {
+    "piste:difficulty": "intermediate",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 1561846301,
+  "center": {
+    "lat": 39.5706514,
+    "lon": -106.3424148
+  },
+  "tags": {
+    "piste:difficulty": "intermediate",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 1561846302,
+  "center": {
+    "lat": 39.5844934,
+    "lon": -106.3399486
+  },
+  "tags": {
+    "piste:difficulty": "intermediate",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 1561881361,
+  "center": {
+    "lat": 39.6022161,
+    "lon": -106.3364554
+  },
+  "tags": {
+    "piste:difficulty": "intermediate",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 1561881362,
+  "center": {
+    "lat": 39.5906986,
+    "lon": -106.3611792
+  },
+  "tags": {
+    "name": "Sundown Catwalk",
+    "piste:difficulty": "advanced",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 1561881363,
+  "center": {
+    "lat": 39.6055037,
+    "lon": -106.3670950
+  },
+  "tags": {
+    "name": "Windows Road",
+    "piste:difficulty": "advanced",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 1561881364,
+  "center": {
+    "lat": 39.6050130,
+    "lon": -106.3705020
+  },
+  "tags": {
+    "piste:difficulty": "easy",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 1561881365,
+  "center": {
+    "lat": 39.6044338,
+    "lon": -106.3712101
+  },
+  "tags": {
+    "piste:difficulty": "easy",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 1561881367,
+  "center": {
+    "lat": 39.5938289,
+    "lon": -106.3635542
+  },
+  "tags": {
+    "highway": "track",
+    "name": "Sundown Catwalk",
+    "piste:difficulty": "advanced",
+    "piste:type": "downhill",
+    "tiger:cfcc": "A41",
+    "tiger:county": "Eagle, CO",
+    "tiger:reviewed": "no"
+  }
+},
+{
+  "type": "way",
+  "id": 1561881368,
+  "center": {
+    "lat": 39.6049722,
+    "lon": -106.3566847
+  },
+  "tags": {
+    "piste:difficulty": "easy",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 1561881369,
+  "center": {
+    "lat": 39.5904666,
+    "lon": -106.3611288
+  },
+  "tags": {
+    "piste:difficulty": "intermediate",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 1561881370,
+  "center": {
+    "lat": 39.5904057,
+    "lon": -106.3612252
+  },
+  "tags": {
+    "piste:difficulty": "intermediate",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 1561881371,
+  "center": {
+    "lat": 39.5937229,
+    "lon": -106.3535091
+  },
+  "tags": {
+    "highway": "track",
+    "name": "Sunup Bowl",
+    "piste:difficulty": "intermediate",
+    "piste:name": "Sun Up Catwalk",
+    "piste:type": "downhill",
+    "tiger:cfcc": "A41",
+    "tiger:county": "Eagle, CO",
+    "tiger:name_base": "Sunup Bowl",
+    "tiger:reviewed": "no"
+  }
+},
+{
+  "type": "way",
+  "id": 1561881372,
+  "center": {
+    "lat": 39.6048684,
+    "lon": -106.3563309
+  },
+  "tags": {
+    "piste:difficulty": "easy",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 1561881373,
+  "center": {
+    "lat": 39.6046774,
+    "lon": -106.3564743
+  },
+  "tags": {
+    "piste:difficulty": "easy",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 1561881374,
+  "center": {
+    "lat": 39.6086211,
+    "lon": -106.3413372
+  },
+  "tags": {
+    "piste:difficulty": "easy",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 1561881375,
+  "center": {
+    "lat": 39.5971957,
+    "lon": -106.3484594
+  },
+  "tags": {
+    "piste:difficulty": "intermediate",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 1561881376,
+  "center": {
+    "lat": 39.5932955,
+    "lon": -106.3489114
+  },
+  "tags": {
+    "highway": "track",
+    "name": "Sunup Bowl",
+    "piste:difficulty": "intermediate",
+    "piste:name": "Sun Up Catwalk",
+    "piste:type": "downhill",
+    "tiger:cfcc": "A41",
+    "tiger:county": "Eagle, CO",
+    "tiger:name_base": "Sunup Bowl",
+    "tiger:reviewed": "no"
+  }
+},
+{
+  "type": "way",
+  "id": 1561881377,
+  "center": {
+    "lat": 39.5859926,
+    "lon": -106.3445981
+  },
+  "tags": {
+    "gladed": "yes",
+    "name": "Tea Cup Glades",
+    "piste:difficulty": "advanced",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 1561881378,
+  "center": {
+    "lat": 39.6037128,
+    "lon": -106.3350211
+  },
+  "tags": {
+    "piste:difficulty": "intermediate",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 1561881379,
+  "center": {
+    "lat": 39.6046234,
+    "lon": -106.3359990
+  },
+  "tags": {
+    "piste:difficulty": "intermediate",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 1561881380,
+  "center": {
+    "lat": 39.6052777,
+    "lon": -106.3338844
+  },
+  "tags": {
+    "piste:difficulty": "easy",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 1561881381,
+  "center": {
+    "lat": 39.6056105,
+    "lon": -106.3282505
+  },
+  "tags": {
+    "piste:difficulty": "intermediate",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 1561881382,
+  "center": {
+    "lat": 39.6062630,
+    "lon": -106.3312909
+  },
+  "tags": {
+    "piste:difficulty": "intermediate",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 1561881383,
+  "center": {
+    "lat": 39.6055895,
+    "lon": -106.3253315
+  },
+  "tags": {
+    "highway": "track",
+    "name": "Main Vail Road",
+    "piste:difficulty": "intermediate",
+    "piste:name": "China Bowl to Two Elk",
+    "piste:type": "downhill",
+    "ref": "FR 711.1"
+  }
+},
+{
+  "type": "way",
+  "id": 1561881384,
+  "center": {
+    "lat": 39.5927627,
+    "lon": -106.3312603
+  },
+  "tags": {
+    "name": "Poppyfields",
+    "piste:difficulty": "intermediate",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 1561881385,
+  "center": {
+    "lat": 39.5998891,
+    "lon": -106.3098117
+  },
+  "tags": {
+    "piste:difficulty": "intermediate",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 1561881386,
+  "center": {
+    "lat": 39.5983988,
+    "lon": -106.3055311
+  },
+  "tags": {
+    "bicycle": "yes",
+    "highway": "path",
+    "mtb:scale:imba": "2",
+    "name": "Two Elk Connector",
+    "piste:difficulty": "intermediate",
+    "piste:name": "Silk Road - East",
+    "piste:type": "downhill",
+    "surface": "ground"
+  }
+},
+{
+  "type": "way",
+  "id": 1561881388,
+  "center": {
+    "lat": 39.5998520,
+    "lon": -106.3154738
+  },
+  "tags": {
+    "piste:difficulty": "intermediate",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 1561881389,
+  "center": {
+    "lat": 39.6052998,
+    "lon": -106.3219057
+  },
+  "tags": {
+    "piste:difficulty": "intermediate",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 1561881391,
+  "center": {
+    "lat": 39.6026260,
+    "lon": -106.3186880
+  },
+  "tags": {
+    "highway": "track",
+    "name": "Main Vail Road",
+    "piste:difficulty": "intermediate",
+    "piste:name": "Silk Road - West",
+    "piste:type": "downhill",
+    "ref": "FR 711.1"
+  }
+},
+{
+  "type": "way",
+  "id": 1562606142,
+  "center": {
+    "lat": 39.6054696,
+    "lon": -106.3701791
+  },
+  "tags": {
+    "name": "Hunky Dory",
+    "oneway": "no",
+    "piste:difficulty": "intermediate",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 1562606143,
+  "center": {
+    "lat": 39.6130557,
+    "lon": -106.3821004
+  },
+  "tags": {
+    "name": "Club Walk",
+    "piste:difficulty": "easy",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 1562606144,
+  "center": {
+    "lat": 39.6179257,
+    "lon": -106.3863706
+  },
+  "tags": {
+    "piste:difficulty": "easy",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 1562606145,
+  "center": {
+    "lat": 39.6178557,
+    "lon": -106.3868296
+  },
+  "tags": {
+    "piste:difficulty": "easy",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 1562606146,
+  "center": {
+    "lat": 39.6089992,
+    "lon": -106.3850338
+  },
+  "tags": {
+    "name": "Game Trail",
+    "piste:difficulty": "easy",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 1562606148,
+  "center": {
+    "lat": 39.6079670,
+    "lon": -106.3858901
+  },
+  "tags": {
+    "name": "Lost Boy",
+    "piste:difficulty": "intermediate",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 1562606149,
+  "center": {
+    "lat": 39.6091497,
+    "lon": -106.3852706
+  },
+  "tags": {
+    "piste:difficulty": "easy",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 1562606150,
+  "center": {
+    "lat": 39.6026073,
+    "lon": -106.3730368
+  },
+  "tags": {
+    "name": "Ptarmigan Ridge",
+    "piste:difficulty": "advanced",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 1562606151,
+  "center": {
+    "lat": 39.6059269,
+    "lon": -106.3712512
+  },
+  "tags": {
+    "name": "Eagle's Nest Ridge",
+    "piste:difficulty": "easy",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 1562606152,
+  "center": {
+    "lat": 39.6047086,
+    "lon": -106.3707826
+  },
+  "tags": {
+    "name": "Eagle's Nest Ridge",
+    "oneway": "no",
+    "piste:difficulty": "easy",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 1562606153,
+  "center": {
+    "lat": 39.6042490,
+    "lon": -106.3711382
+  },
+  "tags": {
+    "piste:difficulty": "easy",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 1562606154,
+  "center": {
+    "lat": 39.6026780,
+    "lon": -106.3753277
+  },
+  "tags": {
+    "bicycle": "yes",
+    "highway": "track",
+    "mtb:scale:imba": "2",
+    "name": "Grand Traverse Connector",
+    "piste:difficulty": "easy",
+    "piste:name": "Lost Boy",
+    "piste:type": "downhill",
+    "ref": "FR 711.7A",
+    "surface": "ground"
+  }
+},
+{
+  "type": "way",
+  "id": 1562631222,
+  "center": {
+    "lat": 39.6198299,
+    "lon": -106.3670112
+  },
+  "tags": {
+    "name": "Cady's Cafe",
+    "piste:difficulty": "expert",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 1562631223,
+  "center": {
+    "lat": 39.6106316,
+    "lon": -106.3740305
+  },
+  "tags": {
+    "piste:difficulty": "easy",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 1562631224,
+  "center": {
+    "lat": 39.6106526,
+    "lon": -106.3744256
+  },
+  "tags": {
+    "piste:difficulty": "easy",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 1562631225,
+  "center": {
+    "lat": 39.6106970,
+    "lon": -106.3742754
+  },
+  "tags": {
+    "piste:difficulty": "easy",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 1562631226,
+  "center": {
+    "lat": 39.6143995,
+    "lon": -106.3661835
+  },
+  "tags": {
+    "piste:difficulty": "easy",
+    "piste:grooming": "classic",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 1562631227,
+  "center": {
+    "lat": 39.6145492,
+    "lon": -106.3665913
+  },
+  "tags": {
+    "name": "Gitalong Road",
+    "piste:difficulty": "easy",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 1562631228,
+  "center": {
+    "lat": 39.6136816,
+    "lon": -106.3660229
+  },
+  "tags": {
+    "piste:difficulty": "easy",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 1562631229,
+  "center": {
+    "lat": 39.6144132,
+    "lon": -106.3677874
+  },
+  "tags": {
+    "piste:difficulty": "easy",
+    "piste:grooming": "classic",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 1562631230,
+  "center": {
+    "lat": 39.6145705,
+    "lon": -106.3658653
+  },
+  "tags": {
+    "oneway": "yes",
+    "piste:difficulty": "easy",
+    "piste:grooming": "classic",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 1562631231,
+  "center": {
+    "lat": 39.6175320,
+    "lon": -106.3503540
+  },
+  "tags": {
+    "name": "Northstar",
+    "piste:difficulty": "intermediate",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 1562631232,
+  "center": {
+    "lat": 39.6089671,
+    "lon": -106.3410662
+  },
+  "tags": {
+    "piste:difficulty": "easy",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 1562631233,
+  "center": {
+    "lat": 39.6117045,
+    "lon": -106.3360718
+  },
+  "tags": {
+    "piste:difficulty": "easy",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 1562631234,
+  "center": {
+    "lat": 39.6118463,
+    "lon": -106.3361846
+  },
+  "tags": {
+    "piste:difficulty": "easy",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 1562631235,
+  "center": {
+    "lat": 39.6196832,
+    "lon": -106.3494762
+  },
+  "tags": {
+    "oneway": "no",
+    "piste:difficulty": "easy",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 1562631236,
+  "center": {
+    "lat": 39.6200040,
+    "lon": -106.3507471
+  },
+  "tags": {
+    "oneway": "no",
+    "piste:difficulty": "easy",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 1562631237,
+  "center": {
+    "lat": 39.6185346,
+    "lon": -106.3625472
+  },
+  "tags": {
+    "highway": "track",
+    "name": "Mill Creek Road",
+    "piste:difficulty": "easy",
+    "piste:name": "Trans Montane",
+    "piste:oneway": "no",
+    "piste:type": "downhill",
+    "ref": "FR 710.1"
+  }
+},
+{
+  "type": "way",
+  "id": 1562631238,
+  "center": {
+    "lat": 39.6213175,
+    "lon": -106.3544515
+  },
+  "tags": {
+    "highway": "track",
+    "name": "Mill Creek Road",
+    "piste:difficulty": "easy",
+    "piste:name": "Northface Catwalk",
+    "piste:type": "downhill",
+    "ref": "FR 710.1"
+  }
+},
+{
+  "type": "way",
+  "id": 1562631239,
+  "center": {
+    "lat": 39.6249940,
+    "lon": -106.3519036
+  },
+  "tags": {
+    "piste:difficulty": "easy",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 1562631240,
+  "center": {
+    "lat": 39.6238843,
+    "lon": -106.3545625
+  },
+  "tags": {
+    "highway": "track",
+    "name": "Mill Creek Road",
+    "piste:difficulty": "easy",
+    "piste:name": "Skid Road",
+    "piste:type": "downhill",
+    "ref": "FR 710.1"
+  }
+},
+{
+  "type": "way",
+  "id": 1562631241,
+  "center": {
+    "lat": 39.6251632,
+    "lon": -106.3517427
+  },
+  "tags": {
+    "piste:difficulty": "easy",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 1562631242,
+  "center": {
+    "lat": 39.6280067,
+    "lon": -106.3588844
+  },
+  "tags": {
+    "piste:difficulty": "easy",
+    "piste:name": "Golden Peak Road",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 1562631243,
+  "center": {
+    "lat": 39.6270336,
+    "lon": -106.3568257
+  },
+  "tags": {
+    "highway": "track",
+    "name": "Golden Peak",
+    "piste:difficulty": "easy",
+    "piste:name": "Golden Peak Road",
+    "piste:snowmaking": "yes",
+    "piste:type": "downhill",
+    "surface": "dirt",
+    "tiger:cfcc": "A41",
+    "tiger:county": "Eagle, CO",
+    "tiger:name_base": "Golden Peak",
+    "tiger:reviewed": "no"
+  }
+},
+{
+  "type": "way",
+  "id": 1562631244,
+  "center": {
+    "lat": 39.6257085,
+    "lon": -106.3532525
+  },
+  "tags": {
+    "highway": "track",
+    "name": "Mill Creek Road",
+    "piste:difficulty": "easy",
+    "piste:name": "Golden Peak Road",
+    "piste:snowmaking": "yes",
+    "piste:type": "downhill",
+    "ref": "FR 710.1"
+  }
+},
+{
+  "type": "way",
+  "id": 1562631245,
+  "center": {
+    "lat": 39.6296279,
+    "lon": -106.3586389
+  },
+  "tags": {
+    "piste:difficulty": "advanced",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 1562631246,
+  "center": {
+    "lat": 39.6300511,
+    "lon": -106.3591360
+  },
+  "tags": {
+    "piste:difficulty": "intermediate",
+    "piste:snowmaking": "yes",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 1562631247,
+  "center": {
+    "lat": 39.6304768,
+    "lon": -106.3575845
+  },
+  "tags": {
+    "piste:difficulty": "advanced",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 1562631248,
+  "center": {
+    "lat": 39.6281029,
+    "lon": -106.3590565
+  },
+  "tags": {
+    "piste:difficulty": "easy",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 1562631249,
+  "center": {
+    "lat": 39.6314615,
+    "lon": -106.3667734
+  },
+  "tags": {
+    "piste:difficulty": "intermediate",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 1562631250,
+  "center": {
+    "lat": 39.6350717,
+    "lon": -106.3903691
+  },
+  "tags": {
+    "piste:difficulty": "intermediate",
+    "piste:grooming": "classic",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 1562631252,
+  "center": {
+    "lat": 39.6279675,
+    "lon": -106.3775850
+  },
+  "tags": {
+    "highway": "track",
+    "name": "Cub's Way",
+    "piste:difficulty": "easy",
+    "piste:grooming": "classic",
+    "piste:name": "Cub's Way",
+    "piste:type": "downhill",
+    "tiger:cfcc": "A41",
+    "tiger:county": "Eagle, CO",
+    "tiger:name_base": "Main Vail Spur C",
+    "tiger:reviewed": "no"
+  }
+},
+{
+  "type": "way",
+  "id": 1562631254,
+  "center": {
+    "lat": 39.6289615,
+    "lon": -106.3756293
+  },
+  "tags": {
+    "name": "Cub's Way",
+    "piste:difficulty": "easy",
+    "piste:grooming": "classic",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 1562631256,
+  "center": {
+    "lat": 39.6298880,
+    "lon": -106.3748383
+  },
+  "tags": {
+    "name": "Gitalong Road",
+    "piste:difficulty": "easy",
+    "piste:grooming": "classic",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 1562631259,
+  "center": {
+    "lat": 39.6289510,
+    "lon": -106.3662124
+  },
+  "tags": {
+    "access": "permit",
+    "highway": "track",
+    "name": "Mill Creek Road",
+    "piste:difficulty": "easy",
+    "piste:name": "Brisk Walk",
+    "piste:type": "downhill",
+    "ref": "FR 710.1"
+  }
+},
+{
+  "type": "way",
+  "id": 1562631260,
+  "center": {
+    "lat": 39.6373404,
+    "lon": -106.3697283
+  },
+  "tags": {
+    "piste:difficulty": "easy",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 1562631261,
+  "center": {
+    "lat": 39.6361228,
+    "lon": -106.3694712
+  },
+  "tags": {
+    "piste:difficulty": "easy",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 1562631262,
+  "center": {
+    "lat": 39.6387130,
+    "lon": -106.3702507
+  },
+  "tags": {
+    "piste:difficulty": "easy",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 1562631263,
+  "center": {
+    "lat": 39.6374400,
+    "lon": -106.3720696
+  },
+  "tags": {
+    "highway": "track",
+    "piste:difficulty": "intermediate",
+    "piste:name": "Riva Catwalk",
+    "piste:snowmaking": "yes",
+    "piste:type": "downhill",
+    "tiger:cfcc": "A41",
+    "tiger:county": "Eagle, CO",
+    "tiger:reviewed": "no"
+  }
+},
+{
+  "type": "way",
+  "id": 1562631265,
+  "center": {
+    "lat": 39.6249800,
+    "lon": -106.3713915
+  },
+  "tags": {
+    "alt_name": "Gitalong Road - Upper",
+    "highway": "track",
+    "name": "Main Vail Road",
+    "piste:difficulty": "easy",
+    "piste:name": "Gitalong Road",
+    "piste:type": "downhill",
+    "ref": "FR 711.1"
+  }
+},
+{
+  "type": "way",
+  "id": 1562631266,
+  "center": {
+    "lat": 39.6165035,
+    "lon": -106.3644095
+  },
+  "tags": {
+    "alt_name": "Gitalong Road - Upper",
+    "highway": "track",
+    "name": "Main Vail Road",
+    "piste:difficulty": "easy",
+    "piste:name": "Gitalong Road",
+    "piste:type": "downhill",
+    "ref": "FR 711.1"
+  }
+},
+{
+  "type": "way",
+  "id": 1562631267,
+  "center": {
+    "lat": 39.6376276,
+    "lon": -106.3764168
+  },
+  "tags": {
+    "access": "permit",
+    "alt_name": "Gitalong Road - Lower",
+    "highway": "track",
+    "name": "Mill Creek Road",
+    "piste:difficulty": "easy",
+    "piste:name": "Gitalong Road",
+    "piste:type": "downhill",
+    "ref": "FR 710.1"
+  }
+},
+{
+  "type": "way",
+  "id": 1562631268,
+  "center": {
+    "lat": 39.6391053,
+    "lon": -106.3737005
+  },
+  "tags": {
+    "piste:difficulty": "easy",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 1562631269,
+  "center": {
+    "lat": 39.6427776,
+    "lon": -106.3881205
+  },
+  "tags": {
+    "piste:difficulty": "easy",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 1562631270,
+  "center": {
+    "lat": 39.6426671,
+    "lon": -106.3881801
+  },
+  "tags": {
+    "piste:difficulty": "easy",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 1562631271,
+  "center": {
+    "lat": 39.6287657,
+    "lon": -106.3742873
+  },
+  "tags": {
+    "piste:difficulty": "easy",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 1562631273,
+  "center": {
+    "lat": 39.6263347,
+    "lon": -106.3862285
+  },
+  "tags": {
+    "oneway": "no",
+    "piste:difficulty": "easy",
+    "piste:snowmaking": "yes",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 1562631274,
+  "center": {
+    "lat": 39.6324952,
+    "lon": -106.3907341
+  },
+  "tags": {
+    "piste:difficulty": "intermediate",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 1562631275,
+  "center": {
+    "lat": 39.6263046,
+    "lon": -106.3876657
+  },
+  "tags": {
+    "piste:difficulty": "easy",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 1562631276,
+  "center": {
+    "lat": 39.6311865,
+    "lon": -106.3941538
+  },
+  "tags": {
+    "piste:difficulty": "easy",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 1562643394,
+  "center": {
+    "lat": 39.6285186,
+    "lon": -106.3734256
+  },
+  "tags": {
+    "piste:difficulty": "easy",
+    "piste:grooming": "classic",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 1562643395,
+  "center": {
+    "lat": 39.6232606,
+    "lon": -106.3740331
+  },
+  "tags": {
+    "piste:difficulty": "intermediate",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 1564018109,
+  "center": {
+    "lat": 39.6241191,
+    "lon": -106.3762530
+  },
+  "tags": {
+    "alt_name": "Lionsway - Upper",
+    "name": "Upper Lion's Way",
+    "piste:difficulty": "easy",
+    "piste:grooming": "classic",
+    "piste:snowmaking": "yes",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 1564018110,
+  "center": {
+    "lat": 39.6266176,
+    "lon": -106.3760917
+  },
+  "tags": {
+    "name": "Lodgepole Gulch",
+    "piste:difficulty": "intermediate",
+    "piste:snowmaking": "yes",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 1564018111,
+  "center": {
+    "lat": 39.6285672,
+    "lon": -106.3862756
+  },
+  "tags": {
+    "name": "Born Free",
+    "piste:difficulty": "intermediate",
+    "piste:snowmaking": "yes",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 1564018112,
+  "center": {
+    "lat": 39.6204126,
+    "lon": -106.3882889
+  },
+  "tags": {
+    "name": "Simba",
+    "piste:difficulty": "intermediate",
+    "piste:snowmaking": "yes",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 1564018113,
+  "center": {
+    "lat": 39.6295135,
+    "lon": -106.3918992
+  },
+  "tags": {
+    "name": "Safari - West",
+    "piste:difficulty": "intermediate",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 1564018114,
+  "center": {
+    "lat": 39.6095154,
+    "lon": -106.3828216
+  },
+  "tags": {
+    "name": "Ouzo",
+    "piste:difficulty": "advanced",
+    "piste:snowmaking": "yes",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 1564018115,
+  "center": {
+    "lat": 39.6075874,
+    "lon": -106.3613903
+  },
+  "tags": {
+    "alt_name": "Ramshorn - Upper",
+    "name": "Ramshorn",
+    "piste:difficulty": "intermediate",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 1575993220,
+  "center": {
+    "lat": 39.5844079,
+    "lon": -106.3400116
+  },
+  "tags": {
+    "highway": "track",
+    "name": "Cloud 9 - Lower",
+    "piste:difficulty": "intermediate",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 1575993221,
+  "center": {
+    "lat": 39.5842850,
+    "lon": -106.3399780
+  },
+  "tags": {
+    "bridge": "yes",
+    "highway": "track",
+    "name": "Cloud 9 - Lower",
+    "piste:difficulty": "intermediate",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 1580260039,
+  "center": {
+    "lat": 39.6280374,
+    "lon": -106.3771683
+  },
+  "tags": {
+    "name": "Columbine",
+    "piste:difficulty": "intermediate",
+    "piste:grooming": "classic",
+    "piste:snowmaking": "yes",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 1582499368,
+  "center": {
+    "lat": 39.6124330,
+    "lon": -106.3656768
+  },
+  "tags": {
+    "alt_name": "Meadows - Lower",
+    "name": "Meadows",
+    "piste:difficulty": "easy",
+    "piste:grooming": "classic",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 1583553704,
+  "center": {
+    "lat": 39.6388188,
+    "lon": -106.4009908
+  },
+  "tags": {
+    "name": "Cascade Way",
+    "piste:difficulty": "intermediate",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 1583553705,
+  "center": {
+    "lat": 39.6394334,
+    "lon": -106.4002498
+  },
+  "tags": {
+    "name": "Cascade Way",
+    "piste:difficulty": "intermediate",
+    "piste:type": "downhill",
+    "tunnel": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 1587073124,
+  "center": {
+    "lat": 39.6279829,
+    "lon": -106.3730515
+  },
+  "tags": {
+    "alt_name": "Gitalong Road - Upper",
+    "name": "Gitalong Road",
+    "piste:difficulty": "easy",
+    "piste:grooming": "classic",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 1587073438,
+  "center": {
+    "lat": 39.6079788,
+    "lon": -106.3572659
+  },
+  "tags": {
+    "alt_name": "Swingsville Ridge",
+    "name": "Swingsville",
+    "piste:difficulty": "easy",
+    "piste:grooming": "classic",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 1587575118,
+  "center": {
+    "lat": 39.6301421,
+    "lon": -106.3765897
+  },
+  "tags": {
+    "alt_name": "Lindsey's - Upper",
+    "name": "Lindsey's",
+    "piste:difficulty": "advanced",
+    "piste:snowmaking": "yes",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 1587575119,
+  "center": {
+    "lat": 39.6310797,
+    "lon": -106.3758857
+  },
+  "tags": {
+    "alt_name": "Gitalong Road - Middle",
+    "highway": "track",
+    "name": "Gitalong Road",
+    "piste:difficulty": "easy",
+    "piste:snowmaking": "yes",
+    "piste:type": "downhill",
+    "tiger:cfcc": "A41",
+    "tiger:county": "Eagle, CO",
+    "tiger:name_base": "Main Vail",
+    "tiger:reviewed": "no"
+  }
+},
+{
+  "type": "way",
+  "id": 1593590190,
+  "center": {
+    "lat": 39.6102444,
+    "lon": -106.3686627
+  },
+  "tags": {
+    "name": "Hunky Dory",
+    "piste:difficulty": "intermediate",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 1593590191,
+  "center": {
+    "lat": 39.6083636,
+    "lon": -106.3714096
+  },
+  "tags": {
+    "area": "yes",
+    "name": "Kangaroo Cornice",
+    "piste:difficulty": "advanced",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 1593590192,
+  "center": {
+    "lat": 39.6097049,
+    "lon": -106.3679363
+  },
+  "tags": {
+    "name": "BC",
+    "piste:difficulty": "intermediate",
+    "piste:type": "downhill"
+  }
+},
+{
+  "type": "way",
+  "id": 1593590193,
+  "center": {
+    "lat": 39.6087614,
+    "lon": -106.3683381
+  },
+  "tags": {
+    "name": "BC",
+    "piste:difficulty": "intermediate",
+    "piste:type": "downhill"
+  }
+}
+
+  ]
+}

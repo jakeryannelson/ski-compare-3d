@@ -1,0 +1,16 @@
+HTTP/2 200 
+server: nginx/1.30.8
+content-type: application/geo+json
+last-modified: Sat, 12 Dec 2026 13:21:46 GMT
+access-control-allow-origin: *
+access-control-expose-headers: X-Correlation-Id, X-Request-Id, X-Server-Id
+x-request-id: 01a26b0d-8a95-749d-bea4-1d48dc21f6b5
+x-correlation-id: 11990370
+x-server-id: vm-cprk-api-ops-app10.ncep.noaa.gov
+cache-control: public, max-age=3600, s-maxage=3600
+expires: Sat, 12 Dec 2026 17:19:39 GMT
+date: Sat, 12 Dec 2026 16:19:39 GMT
+x-edge-request-id: 788fd13a
+vary: Accept,Feature-Flags,Accept-Language
+strict-transport-security: max-age=31536000 ; includeSubDomains ; preload
+
