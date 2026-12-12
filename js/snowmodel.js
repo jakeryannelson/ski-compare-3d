@@ -80,6 +80,20 @@ function hash2(x, y) {
   h = (h ^ (h >>> 13)) * 1274126177 | 0;
   return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
 }
+// smooth value noise so partial cover breaks into soft patches, not squares
+function patchNoise(x, y) {
+  const xi = Math.floor(x);
+  const yi = Math.floor(y);
+  const fx = x - xi;
+  const fy = y - yi;
+  const ux = fx * fx * (3 - 2 * fx);
+  const uy = fy * fy * (3 - 2 * fy);
+  const a = hash2(xi, yi);
+  const b = hash2(xi + 1, yi);
+  const c = hash2(xi, yi + 1);
+  const d = hash2(xi + 1, yi + 1);
+  return a + (b - a) * ux + (c - a) * uy + (a - b - c + d) * ux * uy;
+}
 
 /**
  * Paint one 256x256 surface tile from a terrarium DEM tile.
@@ -119,9 +133,11 @@ export function paintSurface(dem, z, x, y, p) {
         const cover = clamp((cm - 2) / 28, 0, 1);
         let snowy = cover > 0.94;
         if (!snowy && cover > 0.05) {
-          const gx = x * N + px;
-          const gy = y * N + py;
-          snowy = hash2(gx >> 2, gy >> 2) * 0.7 + hash2(gx, gy) * 0.3 < cover;
+          // world position on the zoom-13 pixel grid, so patches line up across zoom levels
+          const k = 2 ** (13 - z);
+          const gx = (x * N + px) * k;
+          const gy = (y * N + py) * k;
+          snowy = patchNoise(gx / 9, gy / 9) * 0.6 + patchNoise(gx / 2.5, gy / 2.5) * 0.4 < cover * 1.05 - 0.02;
         }
         if (snowy) {
           const deep = clamp(cm / 110, 0, 1);

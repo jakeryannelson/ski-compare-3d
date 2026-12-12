@@ -212,6 +212,7 @@ function homePage() {
 
   function paintCompare() {
     const n = picked.size;
+    compareBtn.parentElement.hidden = n === 0;
     compareBtn.disabled = n < 2;
     compareBtn.textContent = n < 2 ? `Pick ${2 - n} more to compare` : `Compare ${n} mountains`;
   }
@@ -246,14 +247,22 @@ function homePage() {
   function placeLabels() {
     if (!map) return;
     const placed = [];
-    const hit = (a) => placed.some((b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y);
-    const items = markers.map((m) => ({ m, p: map.project(m.getLngLat()), l: m.getElement().querySelector('.pin-l') }));
+        const items = markers.map((m) => ({ m, p: map.project(m.getLngLat()), l: m.getElement().querySelector('.pin-l') }));
     items.forEach((it) => placed.push({ x: it.p.x - 9, y: it.p.y - 9, w: 18, h: 18 }));
+    const overlap = (a) => placed.reduce((sum, b) => sum + Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x)) * Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y)), 0);
+    const W = mapEl.clientWidth;
     for (const it of [...items].sort((a, b) => b.m.snow - a.m.snow)) {
       const w = it.l.offsetWidth || 90;
       const h = it.l.offsetHeight || 22;
       const opts = { right: { x: it.p.x + 12, y: it.p.y - h / 2 }, left: { x: it.p.x - 12 - w, y: it.p.y - h / 2 }, top: { x: it.p.x - w / 2, y: it.p.y - 12 - h }, bottom: { x: it.p.x - w / 2, y: it.p.y + 12 } };
-      const side = Object.keys(opts).find((k) => !hit({ ...opts[k], w, h })) || 'right';
+      let side = 'right';
+      let bestScore = Infinity;
+      for (const k of Object.keys(opts)) {
+        const o = opts[k];
+        const off = Math.max(0, -o.x) + Math.max(0, o.x + w - W) + Math.max(0, -o.y) + Math.max(0, o.y + h - mapEl.clientHeight); // keep labels on screen
+        const score = overlap({ ...o, w, h }) + off * h;
+        if (score < bestScore) { bestScore = score; side = k; }
+      }
       it.m.getElement().dataset.side = side;
       placed.push({ ...opts[side], w, h });
     }
@@ -264,14 +273,15 @@ function homePage() {
     if (!rs.length) return;
     const b = new ml.LngLatBounds();
     rs.forEach((r) => b.extend(r.summit.at));
-    map.fitBounds(b, { padding: { top: 80, bottom: 80, left: 110, right: 140 }, maxZoom: 6.3, duration: 600 });
+    const small = mapEl.clientWidth < 600;
+    map.fitBounds(b, { padding: small ? { top: 50, bottom: 50, left: 70, right: 90 } : { top: 80, bottom: 80, left: 110, right: 140 }, maxZoom: small ? 7.4 : 6.6, duration: 600 });
   }
 
   const mapEl = el('div', { class: 'usmap', 'aria-label': 'Map of resorts' });
   const root = el('div', { class: 'home' },
     el('header', { class: 'hbar' },
       el('div', { class: 'brand' }, el('h1', null, 'Ski Compare 3D'), el('p', null, 'Ikon and Epic mountains in 3D, with live weather')),
-      el('div', { class: 'hbar-r' }, unitToggle(), el('button', { class: 'chipbtn', type: 'button', onclick: aboutSheet }, 'About the data'))),
+      el('div', { class: 'hbar-r' }, unitToggle(), el('button', { class: 'chipbtn wide-only', type: 'button', onclick: aboutSheet }, 'About the data'))),
     el('div', { class: 'home-body' },
       el('div', { class: 'mapwrap' }, mapEl),
       el('aside', { class: 'side' },

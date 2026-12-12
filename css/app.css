@@ -219,6 +219,14 @@ body[data-page="resort"] { overflow: hidden; background: #cdd6e0; }
 /* ------------------------------------------------------------- phones */
 @media (max-width: 859px) {
   .hbar .brand p { display: none; }
+  .hbar { flex-wrap: wrap; }
+  .compare .hbar-r { flex: 1; justify-content: flex-end; min-width: 0; }
+  .compare .hbar select { min-width: 0; flex: 0 1 190px; }
+  .cmp-table { table-layout: fixed; }
+  .cmp-table tbody th { width: 30%; white-space: normal; }
+  .cmp-table thead th { white-space: normal; hyphens: auto; font-size: 15px; padding: 8px 6px; }
+  .cmp-table td { overflow-wrap: anywhere; }
+  .cmp-table-wrap { padding: 10px 8px 4px; }
   .hbar h1 { font-size: 22px; }
   .home-body { grid-template-columns: 1fr; }
   .mapwrap { height: 38vh; min-height: 250px; }
@@ -234,8 +242,11 @@ body[data-page="resort"] { overflow: hidden; background: #cdd6e0; }
   .cmp-maps, .cmp-maps[data-n="3"] { grid-template-columns: 1fr; }
   .cmp-stage { height: 56vh; }
   .cmp-table th, .cmp-table td { padding: 7px 8px; font-size: 13.5px; }
-  .cmp-table thead th { font-size: 17px; }
   .hbar-r .upd { display: none; }
+}
+@media (max-width: 560px) {
+  .wide-only { display: none; }
+  .hbar h1 { font-size: 21px; }
 }
 @media (max-width: 420px) {
   .hbar .chipbtn { padding: 0 10px; font-size: 13px; }
