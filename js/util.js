@@ -52,6 +52,8 @@ export const onUnits = (f) => unitListeners.add(f);
 export const MISSING = '—';
 const has = (v) => v != null && Number.isFinite(v);
 const num = (v, d = 0) => v.toLocaleString('en-US', { maximumFractionDigits: d, minimumFractionDigits: d });
+// snow amounts: one decimal under 10, but never a trailing .0 (SNOTEL reports whole inches)
+const snowNumStr = (v) => v.toLocaleString('en-US', { maximumFractionDigits: v > 0 && v < 10 ? 1 : 0 });
 
 /** Each formatter returns a plain string, or the dash when the value is missing. */
 export const fmt = {
@@ -61,14 +63,14 @@ export const fmt = {
     if (!has(cm)) return MISSING;
     if (imperial) {
       const inch = cm / 2.54;
-      return `${num(inch, inch > 0 && inch < 10 ? 1 : 0)} in`;
+      return `${snowNumStr(inch)} in`;
     }
-    return `${num(cm, cm > 0 && cm < 10 ? 1 : 0)} cm`;
+    return `${snowNumStr(cm)} cm`;
   },
   snowNum: (cm) => {
     if (!has(cm)) return MISSING;
     const v = imperial ? cm / 2.54 : cm;
-    return num(v, v > 0 && v < 10 ? 1 : 0);
+    return snowNumStr(v);
   },
   snowUnit: () => (imperial ? 'in' : 'cm'),
   elev: (m) => (has(m) ? (imperial ? `${num(Math.round(m * 3.28084 / 10) * 10)} ft` : `${num(Math.round(m))} m`) : MISSING),

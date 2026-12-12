@@ -105,20 +105,52 @@ async function loadOpenMeteo(resorts) {
 }
 
 // --- SNOTEL: measured snow depth (inches) at the nearest station ---------
-// Hourly readings first; stations that have none in the last day fall back to
-// the daily series. Hourly timestamps are in Pacific Standard Time (UTC-8).
-async function snotelSeries(trip, duration, begin) {
+// One request returns a week of hourly depth for every station. From that we
+// take the latest depth and the measured depth GAIN over 24 h, 72 h and 7 days.
+// Hourly timestamps are in Pacific Standard Time (UTC-8).
+export const SNOTEL_MAX_KM = 10; // beyond this a station is shown but not used for fresh snow or coverage
+const HOUR = 3600000;
+
+/**
+ * New snow from a depth series: sample the depth every 6 hours (median of the
+ * readings around each mark, which removes one-inch sensor jitter) and add up
+ * the rises. Settling between marks makes this read a little low, never high.
+ * Returns inches, or null when the series does not cover the whole window.
+ */
+export function depthGain(points, hours) {
+  if (!points.length) return null;
+  const end = points[points.length - 1].t;
+  const at = (t) => {
+    const near = points.filter((p) => Math.abs(p.t - t) <= 3 * HOUR).map((p) => p.v).sort((x, y) => x - y);
+    return near.length ? near[Math.floor(near.length / 2)] : null;
+  };
+  let gain = 0;
+  let prev = at(end - hours * HOUR);
+  if (prev == null) return null;
+  for (let h = hours - 6; h >= 0; h -= 6) {
+    const cur = at(end - h * HOUR);
+    if (cur == null) return null;
+    if (cur > prev) gain += cur - prev;
+    prev = cur;
+  }
+  return gain;
+}
+
+async function snotelRequest(trip, duration, begin) {
   const body = await fetchJson(`${AWDB_URL}?stationTriplets=${trip.join(',')}&elements=SNWD&duration=${duration}&beginDate=${begin}&endDate=0`);
   const out = {};
   for (const st of body) {
     const series = (st.data || []).find((d) => d.stationElement && d.stationElement.elementCode === 'SNWD');
     if (!series || series.stationElement.storedUnitCode !== 'in') continue;
-    const vals = (series.values || []).filter((v) => n(v.value) != null);
-    const last = vals[vals.length - 1];
-    if (!last) continue;
     const hourly = duration === 'HOURLY';
-    const at = Date.parse(hourly ? `${last.date.replace(' ', 'T')}:00-08:00` : `${last.date}T12:00:00-08:00`);
-    out[st.stationTriplet] = { depthCm: Math.round(last.value * 25.4) / 10, depthIn: last.value, date: last.date, at, hourly };
+    const points = (series.values || []).filter((v) => n(v.value) != null)
+      .map((v) => ({ t: Date.parse(hourly ? `${v.date.replace(' ', 'T')}:00-08:00` : `${v.date}T12:00:00-08:00`), v: v.value, date: v.date }))
+      .filter((p) => Number.isFinite(p.t));
+    if (!points.length) continue;
+    const last = points[points.length - 1];
+    const cm = (inches) => (inches == null ? null : Math.round(inches * 25.4) / 10);
+    out[st.stationTriplet] = { depthCm: cm(last.v), depthIn: last.v, date: last.date, at: last.t, hourly,
+      gain24: hourly ? cm(depthGain(points, 24)) : null, gain72: hourly ? cm(depthGain(points, 72)) : null, gain168: hourly ? cm(depthGain(points, 168)) : null };
   }
   return out;
 }
@@ -127,11 +159,25 @@ async function loadSnotel(resorts) {
   if (!trip.length) return {};
   let out = {};
   try {
-    out = await snotelSeries(trip, 'HOURLY', -1);
+    out = await snotelRequest(trip, 'HOURLY', -170); // 170 hours back
   } catch { /* fall through to the daily series */ }
   const missing = trip.filter((t) => !out[t]);
-  if (missing.length) Object.assign(out, await snotelSeries(missing, 'DAILY', -3));
+  if (missing.length) Object.assign(out, await snotelRequest(missing, 'DAILY', -3));
   return out;
+}
+
+/**
+ * Fresh snow for one window ('snow24' | 'snow72' | 'snow168'): the measured
+ * SNOTEL depth gain when a station is close enough, else the model's summit
+ * snowfall. Always says which one it is.
+ */
+export function freshSnow(w, key) {
+  if (!w) return { cm: null, src: '' };
+  const g = { snow24: 'gain24', snow72: 'gain72', snow168: 'gain168' }[key];
+  const sn = w.snotel;
+  if (sn && sn.km <= SNOTEL_MAX_KM && sn[g] != null) return { cm: sn[g], src: 'snotel' };
+  const m = w.summit[key];
+  return { cm: m, src: m == null ? '' : 'model' };
 }
 
 // --- NWS fallback ----------------------------------------------------------

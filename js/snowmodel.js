@@ -10,10 +10,10 @@
 // The same function drives the per-run good / thin / bare label and the
 // white-versus-bare look of the 3D surface, so the picture and the labels agree.
 import { clamp } from './util.js';
+import { SNOTEL_MAX_KM } from './weather.js';
 
 export const GOOD_CM = 50; // ~20 in
 export const THIN_CM = 20; // ~8 in
-const SNOTEL_MAX_KM = 10;
 const SNOTEL_MAX_AGE_MS = 3 * 86400000;
 
 /** Build the depth/temperature profile for a resort, or {ok:false} when there is no depth data. */

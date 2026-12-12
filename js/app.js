@@ -1,7 +1,7 @@
 // Pages: home (US map + list), one resort in 3D, and compare (2 or 3 side by side).
 import * as ml from '../vendor/maplibre-gl.mjs';
 import { $, el, fmt, compass, store, isImperial, setImperial, onUnits, fetchJson, MISSING } from './util.js';
-import { getWeather, onWeather, refreshWeather, startAutoRefresh, REFRESH_MS } from './weather.js';
+import { getWeather, onWeather, refreshWeather, startAutoRefresh, freshSnow, REFRESH_MS } from './weather.js';
 import { ResortView, DIFF, COVER, LIFT_LABEL, loadResortData } from './resortview.js';
 import { GOOD_CM, THIN_CM, snowProfile, runCoverage } from './snowmodel.js';
 
@@ -73,6 +73,8 @@ function aboutSheet() {
         el('dd', null, 'Open-Meteo forecast API (CC BY 4.0): temperature, wind, visibility, freezing level, modelled snow depth and snowfall. If it is unavailable the National Weather Service API (api.weather.gov) fills in temperature, wind, visibility and snow level. Refreshed every 15 minutes while the page is open.'),
         el('dt', null, 'Measured snow depth'),
         el('dd', null, 'USDA NRCS SNOTEL: the nearest automated station, with its distance and elevation shown. It is a single point, often not on the ski area itself.'),
+        el('dt', null, 'Fresh snow'),
+        el('dd', null, 'When a SNOTEL station is within 10 km, fresh snow is measured: the station\u2019s depth is sampled every 6 hours and the rises are added up over 24 hours, 72 hours and 7 days. Snow settles, so this reads a little low. With no station close enough, the number is Open-Meteo\u2019s modelled snowfall at the summit and is tagged \u201cmodel\u201d. Models can miss a storm by a wide margin, so check the resort\u2019s report.'),
         el('dt', null, 'Coverage estimate (good / thin / bare)'),
         el('dd', null, `This app's own estimate, not a resort report. Depth starts from the SNOTEL reading (if a station is within 10 km) or the Open-Meteo model, is scaled with elevation using the model's base-to-summit difference, then reduced on steep south-facing slopes, more so after thaw hours in the last 72 hours. A run is judged at its lower third: good at ${fmt.snow(GOOD_CM)} or more, thin from ${fmt.snow(THIN_CM)}, bare below. Snowmaking and grooming are not modelled, so groomed runs are often better than this says. The white and bare areas on the 3D surface use the same estimate.`),
         el('dt', null, 'Map engine and type'),
@@ -114,12 +116,17 @@ function weatherBlock(r, w) {
     if (r.snotel) depth.append(el('p', { class: 'fine' }, `No recent reading from ${r.snotel.name} SNOTEL${w && w.snotelError ? ` (${w.snotelError})` : ''}.`));
     else depth.append(el('p', { class: 'fine' }, 'No SNOTEL station within 15 km.'));
   }
-  // snowfall
-  const fall = el('div', { class: 'wx-sec' }, el('h3', null, 'Snowfall at the summit ', el('i', null, 'modelled')),
-    el('div', { class: 'stats three' },
-      statBox('24 hours', fmt.snow(s && s.snow24), `base ${fmt.snow(b && b.snow24)}`),
-      statBox('72 hours', fmt.snow(s && s.snow72), `base ${fmt.snow(b && b.snow72)}`),
-      statBox('7 days', fmt.snow(s && s.snow168), `base ${fmt.snow(b && b.snow168)}`)));
+  // new snow: measured SNOTEL depth gain where a station is close, else the model
+  const fresh = ['snow24', 'snow72', 'snow168'].map((k) => freshSnow(w, k));
+  const measured = fresh.filter((x) => x.src === 'snotel').length;
+  const freshBox = (label, k, x) => statBox(label, fmt.snow(x.cm), x.src === 'snotel'
+    ? `measured \u00b7 model ${fmt.snow(s && s[k])}`
+    : x.src === 'model' ? `model, summit \u00b7 base ${fmt.snow(b && b[k])}` : '');
+  const fall = el('div', { class: 'wx-sec' }, el('h3', null, 'New snow ', el('i', null, measured === 3 ? 'measured' : measured ? 'measured + modelled' : 'modelled')),
+    el('div', { class: 'stats three' }, freshBox('24 hours', 'snow24', fresh[0]), freshBox('72 hours', 'snow72', fresh[1]), freshBox('7 days', 'snow168', fresh[2])),
+    el('p', { class: 'fine' }, measured
+      ? `Measured = rise in snow depth at ${sn.name} SNOTEL, ${fmt.dist(sn.km * 1000)} from the lifts. Settling makes it read a little low. The model figure is Open-Meteo at the summit.`
+      : 'Open-Meteo\u2019s modelled snowfall at the summit. No SNOTEL station close enough to measure it, so treat it as rough.'));
   const nws = w && w.source === 'nws';
   const where = (pt, lift) => (nws && pt && pt.gridElev != null ? `NWS grid cell, ${fmt.elev(pt.gridElev)}` : fmt.elev(lift));
   const now = el('div', { class: 'wx-sec' }, el('h3', null, 'Right now'),
@@ -178,7 +185,7 @@ function homePage() {
     const val = (r) => {
       const w = getWeather(r.id);
       if (f.sort === 'depth') return depthBest(w).cm;
-      return w ? w.summit[f.sort] : null;
+      return freshSnow(w, f.sort).cm;
     };
     if (f.sort === 'name') return rs.sort((a, b) => a.name.localeCompare(b.name));
     return rs.map((r) => [r, val(r)]).sort((a, b) => (b[1] == null ? -1 : b[1]) - (a[1] == null ? -1 : a[1]) || a[0].name.localeCompare(b[0].name)).map((x) => x[0]);
@@ -188,6 +195,7 @@ function homePage() {
     const w = getWeather(r.id);
     const s = w ? w.summit : null;
     const d = depthBest(w);
+    const f24 = freshSnow(w, 'snow24');
     const open = () => { location.hash = `#r/${r.id}`; };
     const cb = el('input', { type: 'checkbox', onchange: (e) => {
       if (e.target.checked) {
@@ -201,10 +209,10 @@ function homePage() {
     return el('article', { class: 'card' },
       el('button', { class: 'card-main', type: 'button', onclick: open, 'aria-label': `Open ${r.name} in 3D` },
         el('span', { class: 'card-head' }, el('strong', null, r.name), passTag(r), el('span', { class: 'st' }, r.state)),
-        el('span', { class: 'card-snow' }, el('b', null, fmt.snowNum(s && s.snow24)), el('i', null, `${fmt.snowUnit()} · 24 h`)),
+        el('span', { class: 'card-snow' }, el('b', null, fmt.snowNum(f24.cm)), el('i', null, `${fmt.snowUnit()} · 24 h`), f24.src ? el('em', { class: `srctag src-${f24.src}` }, f24.src === 'snotel' ? 'measured' : 'model') : null),
         el('span', { class: 'card-row' },
-          el('span', null, el('i', null, '72 h'), fmt.snow(s && s.snow72)),
-          el('span', null, el('i', null, '7 days'), fmt.snow(s && s.snow168)),
+          el('span', null, el('i', null, '72 h'), fmt.snow(freshSnow(w, 'snow72').cm)),
+          el('span', null, el('i', null, '7 days'), fmt.snow(freshSnow(w, 'snow168').cm)),
           el('span', null, el('i', null, `Depth${d.note ? ` (${d.note})` : ''}`), fmt.snow(d.cm)),
           el('span', null, el('i', null, 'Summit'), fmt.temp(s && s.tempC)))),
       el('label', { class: 'pick' }, cb, 'Compare'));
@@ -234,7 +242,7 @@ function homePage() {
     markers.forEach((m) => m.remove());
     markers = visible().map((r) => {
       const w = getWeather(r.id);
-      const n = w ? w.summit.snow24 : null;
+      const n = freshSnow(w, 'snow24').cm;
       const e = el('button', { class: `pin pin-${r.pass}`, type: 'button', 'aria-label': `${r.name}, ${PASS[r.pass]} pass. Open in 3D`, onclick: () => { location.hash = `#r/${r.id}`; } },
         el('span', { class: 'pin-dot' }), el('span', { class: 'pin-l' }, r.name, n != null ? el('b', null, ` ${fmt.snowNum(n)}${isImperial() ? '\u2033' : ' cm'}`) : null));
       const m = new ml.Marker({ element: e, anchor: 'center' }).setLngLat(r.summit.at).addTo(map);
@@ -288,7 +296,7 @@ function homePage() {
         el('div', { class: 'filters' }, seg, el('div', { class: 'selrow' }, stSel, sortSel)),
         el('p', { class: 'rollout' }, `${RESORTS.length} Colorado mountains so far. The rest of the Ikon and Epic US list is being added next.`),
         list,
-        el('p', { class: 'fine' }, 'Fresh snow is Open-Meteo’s modelled snowfall at the summit, not a resort measurement.'),
+        el('p', { class: 'fine' }, '“Measured” fresh snow is the rise in snow depth at the nearest SNOTEL station (within 10 km). “Model” is Open-Meteo’s estimate at the summit, used when no station is close. Neither is the resort’s own count.'),
         upd,
         el('div', { class: 'cmpbar' }, compareBtn))),
     credits());
@@ -476,8 +484,9 @@ function resortPage(id) {
     upd.textContent = updatedText([w]);
     const s = w ? w.summit : null;
     const d = depthBest(w);
+    const f24 = freshSnow(w, 'snow24');
     strip.replaceChildren(
-      el('span', null, el('i', null, '24 h snow'), fmt.snow(s && s.snow24)),
+      el('span', null, el('i', null, `24 h snow${f24.src === 'model' ? ' (model)' : ''}`), fmt.snow(f24.cm)),
       el('span', null, el('i', null, `Depth${d.note ? ` (${d.note})` : ''}`), fmt.snow(d.cm)),
       el('span', null, el('i', null, 'Summit'), fmt.temp(s && s.tempC)),
       el('span', null, el('i', null, 'Wind'), s && s.windKmh != null ? `${fmt.speed(s.windKmh)} ${compass(s.windDir)}` : MISSING));
@@ -549,9 +558,9 @@ function comparePage(ids) {
     const row = (label, cells, cls) => el('tr', { class: cls || null }, el('th', { scope: 'row' }, label), ...cells.map((c) => el('td', null, c)));
     const best = (vals) => { const m = Math.max(...vals.map((v) => (v == null ? -Infinity : v))); return vals.map((v) => v != null && v === m && m > 0 && vals.filter((x) => x === m).length === 1); };
     const snowRow = (label, key) => {
-      const vals = W.map((w) => (w ? w.summit[key] : null));
-      const b = best(vals);
-      return row(label, vals.map((v, i) => (b[i] ? el('b', { class: 'best' }, fmt.snow(v)) : fmt.snow(v))));
+      const xs = W.map((w) => freshSnow(w, key));
+      const bst = best(xs.map((x) => x.cm));
+      return row(label, xs.map((x, i) => el('span', null, bst[i] ? el('b', { class: 'best' }, fmt.snow(x.cm)) : fmt.snow(x.cm), x.src ? el('em', { class: `srctag src-${x.src}` }, x.src === 'snotel' ? 'measured' : 'model') : null)));
     };
     const t = el('table', { class: 'cmp-table' },
       el('thead', null, el('tr', null, el('th', null, ''), ...rs.map((r) => el('th', { scope: 'col' },
@@ -577,7 +586,7 @@ function comparePage(ids) {
         row('Named runs in OSM', rs.map((r) => String(r.stats.namedDistinct))),
         row('Lifts in OSM', rs.map((r) => String(r.stats.lifts))),
         row('Official report', rs.map((r) => officialLink(r, 'official sm') || MISSING))));
-    tableHost.replaceChildren(t, el('p', { class: 'fine' }, 'Snowfall is modelled (Open-Meteo, summit). Coverage is this app’s estimate, not a resort report. Elevations come from the terrain data at the lowest and highest lift stations.'));
+    tableHost.replaceChildren(t, el('p', { class: 'fine' }, 'Fresh snow marked “measured” is the rise in depth at the nearest SNOTEL station; “model” is Open-Meteo at the summit. Coverage is this app’s estimate, not a resort report. Elevations come from the terrain data at the lowest and highest lift stations.'));
     upd.textContent = updatedText(W);
   }
 

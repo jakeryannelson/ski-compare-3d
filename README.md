@@ -13,7 +13,7 @@ Live: https://jakeryannelson.github.io/ski-compare-3d/
 | Terrain | AWS Terrain Tiles (terrarium) | Loaded live by the browser; also sampled at build time for run elevation, slope and aspect. |
 | Weather | Open-Meteo forecast API | Loaded live, refreshed every 15 minutes. Free tier is rate limited per visitor IP and is for non-commercial use. |
 | Weather fallback | NWS api.weather.gov | Used when Open-Meteo fails. No snow depth or past snowfall. |
-| Measured snow depth | USDA NRCS SNOTEL (AWDB REST) | Nearest station within 15 km, with distance shown. |
+| Measured snow depth and fresh snow | USDA NRCS SNOTEL (AWDB REST) | Nearest station within 15 km, with distance shown. Within 10 km its hourly depth also gives measured fresh snow (sum of rises at 6-hour marks over 24 h, 72 h, 7 days). Otherwise fresh snow falls back to the Open-Meteo model and is tagged "model". |
 
 Nothing is invented: a run with no name in OpenStreetMap is drawn unlabeled, and a weather field a source
 does not return shows as a dash.
