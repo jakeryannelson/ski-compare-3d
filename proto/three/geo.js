@@ -145,14 +145,21 @@ export async function loadOsm(frame, onProgress) {
     if (b) for (let i = 0; i < b.length; i++) {
       const f = b.feature(i);
       if (f.type !== 3 || f.properties.hide_3d) continue;
-      const rings = f.loadGeometry();
       const conv = toUV(b.extent);
-      const outer = rings[0].map(conv);
-      // buildings cut at tile edges are drawn once per piece; skip exact duplicates
-      const key = `${outer[0][0].toFixed(7)},${outer[0][1].toFixed(7)},${outer.length}`;
-      if (seenBuilding.has(key)) continue;
-      seenBuilding.add(key);
-      buildings.push({ ring: outer, h: f.properties.render_height || 6, h0: f.properties.render_min_height || 0, id: f.id || i });
+      // One feature can hold many buildings. Outer rings have positive area in tile
+      // coordinates (y down); negative rings are courtyards, which we skip.
+      let k = 0;
+      for (const ring of f.loadGeometry()) {
+        let area = 0;
+        for (let a = 0, c = ring.length - 1; a < ring.length; c = a++) area += (ring[c].x - ring[a].x) * (ring[c].y + ring[a].y);
+        if (area <= 0 || ring.length < 4) continue;
+        const outer = ring.map(conv);
+        // buildings cut at tile edges are drawn once per piece; skip exact duplicates
+        const key = `${outer[0][0].toFixed(7)},${outer[0][1].toFixed(7)},${outer.length}`;
+        if (seenBuilding.has(key)) continue;
+        seenBuilding.add(key);
+        buildings.push({ ring: outer, h: f.properties.render_height || 6, h0: f.properties.render_min_height || 0, id: (f.id || i) * 31 + k++ });
+      }
     }
     const pl = vt.layers.place;
     if (pl) for (let i = 0; i < pl.length; i++) {

@@ -22,7 +22,9 @@ const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a
 
 // ------------------------------------------------------------------ renderer
 const canvas = $('#c');
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', logarithmicDepthBuffer: true });
+// No logarithmic depth: it disables polygonOffset, which roads and runs need to sit on the terrain.
+// The near plane follows the camera's height instead (see tick).
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
 renderer.setPixelRatio(Math.min(devicePixelRatio || 1, TIER.dpr));
 renderer.setSize(innerWidth, innerHeight, false);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -30,7 +32,7 @@ renderer.toneMappingExposure = 0.55;
 renderer.shadowMap.enabled = TIER.shadows;
 renderer.shadowMap.type = THREE.PCFShadowMap;
 const scene = new THREE.Scene();
-const camera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, 5, 400000);
+const camera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, 10, 400000);
 
 addEventListener('resize', () => {
   renderer.setSize(innerWidth, innerHeight, false);
@@ -155,7 +157,8 @@ terrainMat.onBeforeCompile = (sh) => {
         // conifers: dark, green-leaning pixels in the summer imagery keep dark gaps with snow-loaded tops
         float tree = smoothstep(.085, .035, lum) * smoothstep(-.004, .012, img.g - img.r * .95);
         float grain = vnoise(vWPos.xz * .9) * .6 + vnoise(vWPos.xz * 3.1) * .4;
-        float c = mix(cover, cover * (.15 + .7 * smoothstep(.45, .75, grain)), tree);
+        float c = mix(cover, cover * .38 * smoothstep(.35, .8, grain), tree);
+        img = mix(img, img * vec3(.85, 1.08, .9) * 1.25, tree); // conifers read dark green, not grey
         vec3 snow = vec3(.80, .84, .90) * (.94 + .06 * vnoise(vWPos.xz * .15));
         diffuseColor.rgb = mix(img * 1.05, snow, c);
       }`);
@@ -226,15 +229,15 @@ const runPaths = [];
 {
   const out = { pos: [], col: [] };
   for (const r of data.runs) {
-    const pts = densify(r.c.map(([lon, lat]) => frame.fromLonLat(lon, lat)), 12);
+    const pts = densify(r.c.map(([lon, lat]) => frame.fromLonLat(lon, lat)), 8);
     const c = DIFF[r.d] || [0.45, 0.5, 0.56];
-    ribbon(pts, 3.2, 1.6, () => c, out);
+    ribbon(pts, 4.5, 2.2, () => c, out);
     if (pts.length > 4) {
       const ya = groundY(...pts[0]); const yb = groundY(...pts[pts.length - 1]);
       runPaths.push(ya >= yb ? pts : [...pts].reverse());
     }
   }
-  const m = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.78, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, fog: true });
+  const m = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.85, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -6, fog: true });
   runsGroup.add(new THREE.Mesh(geoFrom(out), m));
 }
 const liftsGroup = new THREE.Group(); scene.add(liftsGroup);
@@ -290,13 +293,13 @@ const roadPaths = [];
 {
   const out = { pos: [], col: [] };
   for (const r of osm.roads) {
-    const pts = densify(r.pts.map(toXZ), 15).filter(inFrame);
+    const pts = densify(r.pts.map(toXZ), 8).filter(inFrame);
     if (pts.length < 2) continue;
     const [w, c] = ROAD[r.cls];
-    ribbon(pts, w, 0.9, () => c, out);
+    ribbon(pts, w, 1.4, () => c, out);
     if (['motorway', 'trunk', 'primary', 'secondary'].includes(r.cls) && pts.length > 6) roadPaths.push({ pts, cls: r.cls });
   }
-  const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, polygonOffset: true, polygonOffsetFactor: -3 });
+  const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 });
   const roads = new THREE.Mesh(geoFrom(out), m);
   roads.receiveShadow = true;
   scene.add(roads);
@@ -598,6 +601,9 @@ function tick() {
     }
     flakeGeo.attributes.position.needsUpdate = true;
   }
+  const above = camera.position.y - groundY(camera.position.x, camera.position.z);
+  const near = Math.min(400, Math.max(2, above * 0.08));
+  if (Math.abs(near - camera.near) / camera.near > 0.15) { camera.near = near; camera.updateProjectionMatrix(); }
   renderer.render(scene, camera);
   // labels
   const W2 = innerWidth / 2; const H2 = innerHeight / 2;
