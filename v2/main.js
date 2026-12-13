@@ -1,12 +1,12 @@
 // Ski Compare 3D, renderer v2: Breckenridge style frames and the base for the full build.
 import { THREE, MapControls, Sky, SunCalc } from './vendor.js';
-import { Frame, loadHeightfield, loadImagery, loadOsm } from './geo.js?v=1797206070';
-import { atmo, withAtmo } from './atmo.js?v=1797206070';
-import { buildTerrain, buildRunMask, snowU } from './terrain.js?v=1797206070';
-import { Trees, treeU, treesFromImagery } from './trees.js?v=1797206070';
-import { buildLifts } from './lifts.js?v=1797206070';
-import { Labels } from './labels.js?v=1797206070';
-import { buildPost } from './post.js?v=1797206070';
+import { Frame, loadHeightfield, loadImagery, loadOsm } from './geo.js?v=1797206261';
+import { atmo, withAtmo } from './atmo.js?v=1797206261';
+import { buildTerrain, buildRunMask, snowU } from './terrain.js?v=1797206261';
+import { Trees, treeU, treesFromImagery } from './trees.js?v=1797206261';
+import { buildLifts } from './lifts.js?v=1797206261';
+import { Labels } from './labels.js?v=1797206261';
+import { buildPost } from './post.js?v=1797206261';
 import { refreshWeather, getWeather, snowingNow, freshSnow } from '../js/weather.js';
 import { snowProfile, runCoverage } from '../js/snowmodel.js';
 
@@ -51,7 +51,7 @@ const inner = new Frame([b[0] - 0.04, b[1] - 0.03, b[2] + 0.04, b[3] + 0.03]);
 const frame = new Frame([b[0] - 0.13, b[1] - 0.1, b[2] + 0.13, b[3] + 0.1]);
 refreshWeather([meta]).catch(() => {});
 let treeMeta = null;
-const treeMetaP = fetch(`../data/trees/${RESORT}.json?v=1797206070`).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+const treeMetaP = fetch(`../data/trees/${RESORT}.json?v=1797206261`).then((r) => (r.ok ? r.json() : null)).catch(() => null);
 status('Terrain');
 const hf = await loadHeightfield(frame, TIER.demZ, (d, n) => status(`Terrain ${d}/${n}`));
 status('Aerial imagery');
@@ -89,7 +89,7 @@ const trees = new Trees(scene, TIER);
 treeMeta = await treeMetaP;
 let treeNote = '';
 async function loadBakedTrees() {
-  const buf = await (await fetch(`../data/trees/${RESORT}.bin?v=1797206070`)).arrayBuffer();
+  const buf = await (await fetch(`../data/trees/${RESORT}.bin?v=1797206261`)).arrayBuffer();
   const dv = new DataView(buf); const n = buf.byteLength / 6; const bb = treeMeta.bbox;
   const stride = Math.max(1, Math.ceil(n / TIER.treesMax));
   const out = new Float32Array(Math.ceil(n / stride) * 5); let k = 0;
@@ -243,8 +243,10 @@ function applyLook() {
   let hour = preset ? (preset.hour ?? sunriseHour() + 0.45) : null;
   if (hourOverride != null) hour = hourOverride;
   const date = hour == null ? now : new Date(now.getTime() + (hour - denverHour(now)) * 3600e3);
-  const { altitude: alt, azimuth: az } = SunCalc.getPosition(date, lat0, lon0);
-  const dir = new THREE.Vector3(-Math.sin(az) * Math.cos(alt), Math.sin(alt), Math.cos(az) * Math.cos(alt));
+  // suncalc 2.x returns degrees, azimuth clockwise from north; frame is x east, z south
+  const sp = SunCalc.getPosition(date, lat0, lon0);
+  const alt = sp.altitude * Math.PI / 180; const A = sp.azimuth * Math.PI / 180;
+  const dir = new THREE.Vector3(Math.sin(A) * Math.cos(alt), Math.sin(alt), -Math.cos(A) * Math.cos(alt));
   const cloud = preset ? preset.cloud : (s && s.cloud != null ? s.cloud / 100 : 0.2);
   const vis = preset ? preset.vis : (s && s.visM != null ? s.visM : 30000);
   const snowing = preset ? preset.snowing : snowingNow(wx);
@@ -455,4 +457,4 @@ function tick() {
   requestAnimationFrame(tick);
 }
 requestAnimationFrame(tick);
-window.__v2 = { renderer, scene, camera, controls, trees, post, profile: () => profile, treeMeta, applyLook };
+window.__v2 = { terr, sun, hemi, sky, atmo, snowU, treeU, renderer, scene, camera, controls, trees, post, profile: () => profile, treeMeta, applyLook };

@@ -38,6 +38,11 @@ export function buildPost(renderer, scene, camera, tier) {
     ao.blendIntensity = 0.85;
     composer.addPass(ao);
   }
+  // keep HDR finite before bloom: half-float overflow (sun disc, glints) would turn into NaN and spread
+  const safe = new ShaderPass({ uniforms: { tDiffuse: { value: null } },
+    vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
+    fragmentShader: 'uniform sampler2D tDiffuse; varying vec2 vUv; void main(){ vec4 c = texture2D(tDiffuse, vUv); bvec3 bad = isnan(c.rgb); c.rgb = vec3(bad.x ? 0. : c.r, bad.y ? 0. : c.g, bad.z ? 0. : c.b); gl_FragColor = vec4(clamp(c.rgb, 0., 48.), 1.); }' });
+  if (tier.bloom) composer.addPass(safe);
   const bloom = new UnrealBloomPass(new THREE.Vector2(size.x, size.y), 0.25, 0.55, 0.92);
   if (tier.bloom) composer.addPass(bloom);
   composer.addPass(new OutputPass());
