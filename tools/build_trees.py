@@ -113,6 +113,29 @@ def nlcd_classes(bbox):
                 print("  nlcd axes", ax, "->", body[:160], file=sys.stderr)
         except Exception as e:  # noqa
             print("  nlcd axes", ax, "failed:", e, file=sys.stderr)
+    # WCS is down: fall back to the WMS map, whose fixed legend colors map back to classes
+    legend = {(0x1c, 0x63, 0x30): 42, (0x68, 0xab, 0x5f): 41, (0xb5, 0xc9, 0x8e): 43, (0xb5, 0xc5, 0x8f): 43}
+    W, H = 1600, int(1600 * (y1 - y0) / (x1 - x0))
+    for base, layer in ((WCS, "mrlc_display:NLCD_2021_Land_Cover_L48"), ("https://www.mrlc.gov/geoserver/mrlc_display/wms", "NLCD_2021_Land_Cover_L48"),
+                        (WCS, "mrlc_display:Annual_NLCD_LndCov_2024_CU_C1V1")):
+        q = {"service": "WMS", "version": "1.1.1", "request": "GetMap", "layers": layer, "styles": "", "srs": "EPSG:5070",
+             "bbox": f"{x0:.0f},{y0:.0f},{x1:.0f},{y1:.0f}", "width": W, "height": H, "format": "image/png"}
+        try:
+            req = urllib.request.Request(base + "?" + urllib.parse.urlencode(q), headers={"User-Agent": UA})
+            with urllib.request.urlopen(req, timeout=120) as r:
+                body = r.read()
+            if body[:4] != b"\x89PNG":
+                print("  nlcd wms", layer, "->", body[:160], file=sys.stderr); continue
+            with MemoryFile(body) as mem, mem.open() as ds:
+                rgb = ds.read()[:3].transpose(1, 2, 0).astype(int)
+            cls = np.zeros(rgb.shape[:2], dtype=np.uint8)
+            for (r_, g_, b_), k in legend.items():
+                cls[(abs(rgb[..., 0] - r_) < 6) & (abs(rgb[..., 1] - g_) < 6) & (abs(rgb[..., 2] - b_) < 6)] = k
+            print("  nlcd wms ok", layer, cls.shape, {k: int((cls == k).sum()) for k in (41, 42, 43)})
+            from rasterio.crs import CRS
+            return cls, CRS.from_epsg(5070), rasterio.transform.from_bounds(x0, y0, x1, y1, W, H)
+        except Exception as e:  # noqa
+            print("  nlcd wms", layer, "failed:", e, file=sys.stderr)
     return None
 
 
@@ -189,7 +212,7 @@ def build(resort, out_dir):
         k = cls[r, c]
         rnd = (np.sin(lon * 12345.678 + lat * 98765.432) * 43758.5453) % 1
         types = np.where(k == 41, 1, np.where((k == 43) & (rnd < 0.5), 1, 0)).astype(np.uint8)
-        type_source = "NLCD 2021 land cover"
+        type_source = "NLCD land cover"
     qx = np.clip(np.round((lon - bbox[0]) / (bbox[2] - bbox[0]) * 65535), 0, 65535).astype("<u2")
     qy = np.clip(np.round((lat - bbox[1]) / (bbox[3] - bbox[1]) * 65535), 0, 65535).astype("<u2")
     qh = np.clip(np.round(h * 4), 0, 255).astype(np.uint8)
