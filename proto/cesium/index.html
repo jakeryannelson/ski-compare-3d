@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Breckenridge · Prototype B (CesiumJS)</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/cesium@1.148.1/Build/Cesium/Widgets/widgets.css">
+<script src="https://cdn.jsdelivr.net/npm/cesium@1.148.1/Build/Cesium/Cesium.js"></script>
+<style>
+html, body, #cesium { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #0f1c2e; font: 14px/1.4 Barlow, system-ui, sans-serif; color: #fff; }
+.panel { position: fixed; z-index: 5; background: rgba(15, 28, 46, .82); border: 1px solid rgba(255,255,255,.16); border-radius: 14px; backdrop-filter: blur(10px); }
+#top { top: 10px; left: 10px; right: 10px; padding: 8px 12px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+#top h1 { font: 700 22px/1 "Barlow Condensed", sans-serif; text-transform: uppercase; letter-spacing: .04em; margin: 0; }
+#top .sub { font-size: 12px; color: #b4c2d3; } #top .grow { flex: 1; } #top a { color: #9cc3ff; font-size: 13px; } #fps { font-size: 12px; color: #c9d5e3; }
+#note { left: 10px; bottom: 30px; padding: 8px 10px; font-size: 12px; color: #c9d5e3; max-width: 340px; }
+#loading { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; background: radial-gradient(120% 90% at 50% 30%, #1d3557, #0f1c2e 70%); transition: opacity .8s; }
+#loading.gone { opacity: 0; pointer-events: none; }
+#loading h2 { font: 700 30px/1 "Barlow Condensed", sans-serif; text-transform: uppercase; letter-spacing: .08em; margin: 0 0 10px; text-align: center; }
+#load-step { color: #b4c2d3; text-align: center; }
+</style>
+</head>
+<body>
+<div id="cesium"></div>
+<div id="top" class="panel"><div><h1>Breckenridge</h1><div class="sub">Prototype B · CesiumJS (no Cesium ion) · same free data</div></div><div class="grow"></div><span id="fps"></span><a href="../three/">Prototype A</a><a href="../../#r/breckenridge">Current app</a></div>
+<div id="note" class="panel">Imagery USGS/USDA NAIP · Terrain AWS Terrain Tiles · Roads, buildings, runs, lifts © OpenStreetMap contributors via OpenFreeMap · Moving chairs are illustrative.</div>
+<div id="loading"><div><h2>Breckenridge</h2><div id="load-step">Starting…</div></div></div>
+<script type="module">
+import('./main.js').catch((e) => { document.getElementById('load-step').textContent = 'Could not start: ' + e.message; console.error(e); });
+</script>
+</body>
+</html>
