@@ -201,7 +201,8 @@ function ribbon(pointsXZ, width, lift, colorFn, out) {
   }
   const col = colorFn();
   for (let i = 0; i < n - 1; i++) {
-    for (const v of [L[i], R[i], L[i + 1], R[i], R[i + 1], L[i + 1]]) { out.pos.push(v[0], v[1], v[2]); out.col.push(col[0], col[1], col[2]); }
+    // wound so the face points up (three.js culls back faces)
+    for (const v of [L[i], L[i + 1], R[i], R[i], L[i + 1], R[i + 1]]) { out.pos.push(v[0], v[1], v[2]); out.col.push(col[0], col[1], col[2]); }
   }
 }
 function densify(pts, step) {
@@ -329,7 +330,7 @@ const bUniforms = { uNight: { value: 0 }, uRoofSnow: { value: 1 } };
   g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
   g.setAttribute('aLit', new THREE.Float32BufferAttribute(lit, 1));
   g.computeVertexNormals();
-  const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8 });
+  const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8, side: THREE.DoubleSide });
   m.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, bUniforms);
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float aLit; varying float vLit; varying vec3 vBP; varying vec3 vBN;')
