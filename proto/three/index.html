@@ -67,7 +67,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0f1c2e; fon
 <div id="credits" class="panel">Imagery: <a href="https://www.usgs.gov/programs/national-geospatial-program/national-map" target="_blank" rel="noopener">USGS The National Map / USDA NAIP</a> · Terrain: <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">AWS Terrain Tiles</a> · Roads, buildings, runs, lifts © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors via <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> · Weather: Open-Meteo, USDA SNOTEL · <a href="https://threejs.org" target="_blank" rel="noopener">three.js</a></div>
 <div id="loading"><div><h2>Breckenridge</h2><div id="load-step">Starting…</div></div></div>
 <script type="module">
-import('./main.js').catch((e) => { document.getElementById('load-step').textContent = 'Could not start: ' + e.message; console.error(e); });
+import('./main.js?v=' + (window.BUILD = '1797204488')).catch((e) => { document.getElementById('load-step').textContent = 'Could not start: ' + e.message; console.error(e); });
 </script>
 </body>
 </html>

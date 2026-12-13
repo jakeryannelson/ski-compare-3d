@@ -2,7 +2,7 @@
 // a live-snow shader, OpenStreetMap roads, buildings and towns, real sun, and
 // illustrative life (chairs, skiers, cars).
 import { THREE, MapControls, Sky, SunCalc } from './vendor.js';
-import { Frame, loadHeightfield, loadImagery, loadOsm } from './geo.js';
+import { Frame, loadHeightfield, loadImagery, loadOsm } from './geo.js?v=1797204488';
 import { refreshWeather, getWeather, snowingNow } from '../../js/weather.js';
 import { snowProfile } from '../../js/snowmodel.js';
 

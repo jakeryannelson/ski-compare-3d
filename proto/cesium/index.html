@@ -26,7 +26,7 @@ html, body, #cesium { margin: 0; width: 100%; height: 100%; overflow: hidden; ba
 <div id="note" class="panel">Imagery USGS/USDA NAIP · Terrain AWS Terrain Tiles · Roads, buildings, runs, lifts © OpenStreetMap contributors via OpenFreeMap · Moving chairs are illustrative.</div>
 <div id="loading"><div><h2>Breckenridge</h2><div id="load-step">Starting…</div></div></div>
 <script type="module">
-import('./main.js').catch((e) => { document.getElementById('load-step').textContent = 'Could not start: ' + e.message; console.error(e); });
+import('./main.js?v=' + (window.BUILD = '1797204488')).catch((e) => { document.getElementById('load-step').textContent = 'Could not start: ' + e.message; console.error(e); });
 </script>
 </body>
 </html>

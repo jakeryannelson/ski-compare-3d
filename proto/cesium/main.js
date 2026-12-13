@@ -2,7 +2,7 @@
 // AWS terrarium terrain through a custom heightmap provider, USGS/USDA imagery,
 // OpenStreetMap roads, buildings and towns, OSM runs and lifts, live snow.
 /* global Cesium */
-import { Frame, loadHeightfield, loadOsm, uToLon, vToLat, TERRARIUM, IMAGERY } from '../three/geo.js';
+import { Frame, loadHeightfield, loadOsm, uToLon, vToLat, TERRARIUM, IMAGERY } from '../three/geo.js?v=1797204488';
 import { refreshWeather, getWeather } from '../../js/weather.js';
 import { snowProfile } from '../../js/snowmodel.js';
 
