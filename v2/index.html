@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#12263a">
+<title>Breckenridge in 3D · Ski Compare</title>
+<style>
+@font-face { font-family: 'Barlow'; src: url(fonts/barlow-latin-400-normal.woff2) format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Barlow'; src: url(fonts/barlow-latin-500-normal.woff2) format('woff2'); font-weight: 500; font-display: swap; }
+@font-face { font-family: 'Barlow'; src: url(fonts/barlow-latin-600-normal.woff2) format('woff2'); font-weight: 600; font-display: swap; }
+@font-face { font-family: 'Barlow Condensed'; src: url(fonts/barlow-condensed-latin-500-normal.woff2) format('woff2'); font-weight: 500; font-display: swap; }
+@font-face { font-family: 'Barlow Condensed'; src: url(fonts/barlow-condensed-latin-600-normal.woff2) format('woff2'); font-weight: 600; font-display: swap; }
+@font-face { font-family: 'Barlow Condensed'; src: url(fonts/barlow-condensed-latin-700-normal.woff2) format('woff2'); font-weight: 700; font-display: swap; }
+
+/* Tokens. Alpine shadow ink, snow, glacier light, slate, and boundary-rope orange
+   for the one live or selected thing on screen. Trail colors are the real signage set. */
+:root {
+  --ink: #12263a; --ink-2: #1c3550; --snow: #f4f7fb; --glacier: #9ec3e6; --slate: #5b6b7c; --rope: #f06a24;
+  --g: #2e9e5b; --b: #2a6fdb; --k: #15181c;
+  --glass: rgba(18, 38, 58, .58); --glass-edge: rgba(244, 247, 251, .16);
+  --text: var(--snow); --text-2: rgba(244, 247, 251, .72); --text-3: rgba(244, 247, 251, .5);
+  --disp: 'Barlow Condensed', 'Arial Narrow', sans-serif; --body: 'Barlow', system-ui, sans-serif;
+  --ease-out: cubic-bezier(.16, 1, .3, 1); --ease-io: cubic-bezier(.65, 0, .35, 1);
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px;
+  --safe-t: env(safe-area-inset-top, 0px); --safe-b: env(safe-area-inset-bottom, 0px);
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: light) {
+  :root { --glass: rgba(244, 247, 251, .72); --glass-edge: rgba(18, 38, 58, .12); --text: var(--ink); --text-2: rgba(18, 38, 58, .74); --text-3: rgba(18, 38, 58, .52); color-scheme: light; }
+}
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; overflow: hidden; background: var(--ink); color: var(--text); font: 400 15px/1.45 var(--body); -webkit-font-smoothing: antialiased; }
+#c { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+button, select, input { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--rope); outline-offset: 2px; }
+.glass { background: var(--glass); backdrop-filter: blur(18px) saturate(1.4); -webkit-backdrop-filter: blur(18px) saturate(1.4); border: 1px solid var(--glass-edge); border-radius: 14px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.num { font-family: var(--disp); font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+
+/* Loading: a contour line draws while data arrives, never a blank screen */
+#loading { position: fixed; inset: 0; z-index: 30; display: grid; place-items: center; background: radial-gradient(120% 90% at 50% 110%, #2b4a6a 0%, var(--ink) 60%); transition: opacity .9s var(--ease-io), visibility 0s .9s; }
+#loading.gone { opacity: 0; visibility: hidden; }
+#loading .wrap { width: min(520px, 84vw); text-align: center; color: var(--snow); }
+#loading svg { width: 100%; height: auto; }
+#loading path { fill: none; stroke: var(--glacier); stroke-width: 1.4; stroke-linejoin: round; stroke-dasharray: 900; stroke-dashoffset: 900; animation: draw 2.6s var(--ease-io) infinite alternate; }
+#loading path + path { stroke: rgba(158, 195, 230, .45); animation-delay: .35s; }
+#loading h1 { font: 700 clamp(40px, 9vw, 72px)/.9 var(--disp); letter-spacing: -.02em; margin-top: var(--s4); }
+#load-step { color: rgba(244, 247, 251, .7); margin-top: var(--s2); min-height: 1.5em; }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+
+#labels { position: fixed; inset: 0; pointer-events: none; z-index: 2; overflow: hidden; }
+.lbl { position: absolute; left: 0; top: 0; white-space: nowrap; will-change: transform, opacity; color: #fff; text-shadow: 0 1px 2px rgba(10, 22, 34, .85), 0 0 10px rgba(10, 22, 34, .45); }
+.lbl-resort { font: 700 30px/1 var(--disp); letter-spacing: -.01em; text-align: center; }
+.lbl-resort small { display: block; font: 500 13px/1.3 var(--body); opacity: .85; letter-spacing: 0; }
+.lbl-peak { font: 600 15px/1 var(--disp); }
+.lbl-peak::before { content: '▲'; font-size: 9px; margin-right: 5px; vertical-align: 2px; opacity: .9; }
+.lbl-town { font: 600 17px/1 var(--disp); padding: 3px 9px; border-radius: 99px; background: rgba(240, 106, 36, .92); text-shadow: none; }
+.lbl-lift { font: 500 12px/1 var(--body); color: #f3f6fa; padding: 2px 6px; border-radius: 4px; background: rgba(18, 38, 58, .72); text-shadow: none; }
+.lbl-run { font: 600 13px/1 var(--disp); letter-spacing: .01em; display: inline-flex; gap: 5px; align-items: center; }
+.lbl-run::before { content: ''; width: 9px; height: 9px; flex: none; box-shadow: 0 0 0 1.5px #fff; }
+.run-g::before { background: var(--g); border-radius: 50%; }
+.run-b::before { background: var(--b); }
+.run-k::before { background: var(--k); transform: rotate(45deg) scale(.82); }
+.run-kk::before { background: var(--k); transform: rotate(45deg) scale(.82); box-shadow: 0 0 0 1.5px #fff, 7px -7px 0 -1px var(--k), 7px -7px 0 .5px #fff; }
+.run-u::before { background: #8995a3; border-radius: 2px; }
+
+/* Header: resort name set big, live conditions as signage numbers beside it */
+#top { position: fixed; z-index: 5; left: var(--s4); top: calc(var(--s4) + var(--safe-t)); display: flex; gap: var(--s4); align-items: stretch; }
+#name { padding: var(--s3) var(--s4); }
+#name h1 { font: 700 40px/.92 var(--disp); letter-spacing: -.02em; }
+#name p { color: var(--text-2); font-size: 13px; margin-top: var(--s1); }
+#cond { display: grid; grid-template-columns: repeat(4, auto); gap: 0; padding: var(--s3) var(--s2); }
+#cond div { padding: 0 var(--s3); border-left: 1px solid var(--glass-edge); }
+#cond div:first-child { border-left: 0; }
+#cond b { display: block; font: 600 30px/1 var(--disp); font-variant-numeric: tabular-nums; }
+#cond span { color: var(--text-2); font-size: 12px; }
+
+/* Time and look: the sun's day on one strip */
+#look { position: fixed; z-index: 5; left: 50%; transform: translateX(-50%); bottom: calc(var(--s4) + var(--safe-b)); display: flex; align-items: center; gap: var(--s2); padding: var(--s2); }
+#look button { min-height: 44px; padding: 0 var(--s3); border: 0; border-radius: 10px; background: transparent; cursor: pointer; font-weight: 500; color: var(--text-2); transition: background .2s, color .2s; }
+#look button:hover { color: var(--text); background: rgba(158, 195, 230, .14); }
+#look button[aria-pressed='true'] { color: var(--snow); background: var(--ink-2); box-shadow: inset 0 -2px 0 var(--rope); }
+#look input[type=range] { width: 150px; accent-color: var(--rope); min-height: 44px; }
+#tod { position: fixed; z-index: 5; left: 50%; transform: translateX(-50%); bottom: calc(80px + var(--safe-b)); font-size: 13px; color: #fff; text-shadow: 0 1px 3px rgba(0, 0, 0, .6); white-space: nowrap; }
+
+#side { position: fixed; z-index: 5; right: var(--s4); top: calc(var(--s4) + var(--safe-t)); display: flex; gap: var(--s2); align-items: center; padding: var(--s1) var(--s2); font-size: 13px; }
+#side select { min-height: 36px; background: transparent; border: 0; cursor: pointer; }
+#side select option { color: #000; }
+#fps { color: var(--text-3); font-variant-numeric: tabular-nums; min-width: 52px; text-align: right; }
+
+#foot { position: fixed; z-index: 4; right: var(--s4); bottom: calc(var(--s2) + var(--safe-b)); max-width: 46vw; text-align: right; font-size: 11px; color: rgba(255, 255, 255, .78); text-shadow: 0 1px 2px rgba(0, 0, 0, .7); }
+#foot a { color: inherit; }
+#tree-note { display: block; }
+
+/* Run card: the run's real profile is the hero of the card */
+#card { position: fixed; z-index: 6; right: var(--s4); top: calc(76px + var(--safe-t)); width: 340px; padding: var(--s4); display: none; }
+.mock-card #card { display: block; animation: cardIn .6s var(--ease-out) both; }
+@keyframes cardIn { from { opacity: 0; transform: translateX(24px); } }
+#card .diff { display: flex; align-items: center; gap: var(--s2); color: var(--text-2); font-size: 13px; }
+#card .shape { width: 14px; height: 14px; flex: none; box-shadow: 0 0 0 2px #fff; }
+#card h2 { font: 700 34px/.95 var(--disp); letter-spacing: -.015em; margin: var(--s2) 0 var(--s3); }
+#card .profile { width: 100%; height: 92px; display: block; }
+#card dl { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--s2); margin: var(--s3) 0; }
+#card dt { color: var(--text-2); font-size: 12px; }
+#card dd { font: 600 24px/1 var(--disp); font-variant-numeric: tabular-nums; margin-top: 2px; }
+#card dd small { font: 500 13px var(--body); color: var(--text-2); margin-left: 1px; }
+#card .rows { border-top: 1px solid var(--glass-edge); }
+#card .row { display: flex; justify-content: space-between; gap: var(--s3); padding: var(--s2) 0; border-bottom: 1px solid var(--glass-edge); font-size: 14px; }
+#card .row span:first-child { color: var(--text-2); }
+#card .est { font-size: 12px; color: var(--text-3); margin-top: var(--s2); }
+#card .est a { color: var(--glacier); }
+#card .ride { width: 100%; min-height: 48px; margin-top: var(--s3); border: 0; border-radius: 10px; background: var(--rope); color: #fff; font: 700 20px/1 var(--disp); letter-spacing: .01em; cursor: pointer; }
+.lvl { display: inline-flex; align-items: center; gap: 6px; }
+.lvl::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+.lvl-good { color: #6fd39a; } .lvl-thin { color: #f2c14e; } .lvl-bare { color: #ef7a5a; }
+
+/* Ride HUD: speed is the one big number; the profile strip shows where you are */
+#hud { position: fixed; inset: 0; z-index: 6; pointer-events: none; display: none; }
+.mock-hud #hud { display: block; }
+.mock-hud #top, .mock-hud #look, .mock-hud #tod, .mock-hud #labels { display: none; }
+#hud .speed { position: absolute; left: var(--s5); bottom: calc(96px + var(--safe-b)); color: #fff; text-shadow: 0 2px 12px rgba(0, 0, 0, .45); }
+#hud .speed b { font: 700 112px/.8 var(--disp); font-variant-numeric: tabular-nums; letter-spacing: -.03em; }
+#hud .speed span { font: 600 22px var(--disp); margin-left: var(--s1); }
+#hud .speed small { display: block; font-size: 12px; opacity: .8; margin-top: var(--s2); }
+#hud .stats { position: absolute; right: var(--s5); bottom: calc(108px + var(--safe-b)); display: flex; gap: var(--s5); color: #fff; text-shadow: 0 1px 8px rgba(0, 0, 0, .5); text-align: right; }
+#hud .stats b { display: block; font: 600 40px/1 var(--disp); font-variant-numeric: tabular-nums; }
+#hud .stats span { font-size: 12px; opacity: .85; }
+#hud .strip { position: absolute; left: var(--s5); right: var(--s5); bottom: calc(var(--s4) + var(--safe-b)); height: 72px; padding: var(--s2) var(--s3); }
+#hud .strip svg { width: 100%; height: 100%; display: block; }
+#hud .runname { position: absolute; left: 50%; top: calc(var(--s4) + var(--safe-t)); transform: translateX(-50%); display: flex; gap: var(--s2); align-items: center; padding: var(--s2) var(--s4); font: 600 20px/1 var(--disp); pointer-events: auto; }
+#hud .cam { position: absolute; right: var(--s4); top: calc(var(--s4) + var(--safe-t)); display: flex; padding: var(--s1); pointer-events: auto; }
+#hud .cam button { min-height: 40px; padding: 0 var(--s3); border: 0; border-radius: 9px; background: transparent; color: var(--text-2); }
+#hud .cam button[aria-pressed='true'] { background: var(--ink-2); color: var(--snow); }
+#hud .mocktag { position: absolute; left: var(--s4); top: calc(var(--s4) + var(--safe-t)); font-size: 12px; padding: var(--s1) var(--s2); }
+
+.frame-mode #side, .frame-mode #look { display: none; }
+.frame-mode #tod { bottom: calc(var(--s4) + var(--safe-b)); }
+
+@media (max-width: 720px) {
+  #top { right: var(--s3); left: var(--s3); flex-direction: column; gap: var(--s2); }
+  #name h1 { font-size: 32px; }
+  #cond b { font-size: 24px; }
+  #cond div { padding: 0 var(--s2); }
+  #side { top: auto; bottom: calc(76px + var(--safe-b)); right: var(--s3); }
+  #look { left: var(--s3); right: var(--s3); transform: none; overflow-x: auto; }
+  #look input[type=range] { width: 110px; flex: none; }
+  #tod { bottom: calc(130px + var(--safe-b)); }
+  #foot { max-width: 60vw; bottom: calc(126px + var(--safe-b)); }
+  #card { left: 0; right: 0; top: auto; bottom: 0; width: auto; border-radius: 18px 18px 0 0; padding-bottom: calc(var(--s4) + var(--safe-b)); }
+  @keyframes cardIn { from { opacity: 0; transform: translateY(40px); } }
+  #hud .speed b { font-size: 84px; }
+  #hud .stats { gap: var(--s4); bottom: calc(100px + var(--safe-b)); }
+  #hud .stats b { font-size: 30px; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; transition: none !important; } #loading path { stroke-dashoffset: 0; } }
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="3D view of Breckenridge"></canvas>
+<div id="labels" aria-hidden="true"></div>
+
+<div id="loading" role="status">
+  <div class="wrap">
+    <svg viewBox="0 0 520 120" aria-hidden="true">
+      <path d="M0 110 L70 86 L110 92 L160 52 L196 66 L236 22 L270 44 L300 30 L338 64 L380 54 L420 80 L470 72 L520 96" />
+      <path d="M0 116 L60 100 L118 104 L170 74 L206 84 L246 48 L280 64 L312 54 L346 82 L392 74 L430 94 L476 88 L520 108" />
+    </svg>
+    <h1>Breckenridge</h1>
+    <p id="load-step">Loading</p>
+  </div>
+</div>
+
+<header id="top">
+  <div id="name" class="glass"><h1>Breckenridge</h1><p>Epic pass, Colorado</p></div>
+  <div id="cond" class="glass" aria-label="Summit conditions">
+    <div><b id="m-depth">—</b><span>Base depth</span></div>
+    <div><b id="m-new">—</b><span>New, 24 h</span></div>
+    <div><b id="m-temp">—</b><span>Summit °F</span></div>
+    <div><b id="m-wind">—</b><span>Wind mph</span></div>
+  </div>
+</header>
+
+<div id="side" class="glass">
+  <label for="q" class="sr">Detail</label>
+  <select id="q" aria-label="Graphics detail"><option value="0">Low detail</option><option value="1">Medium detail</option><option value="2">High detail</option></select>
+  <span id="fps"></span>
+</div>
+
+<div id="tod" aria-live="polite"></div>
+<nav id="look" class="glass" aria-label="Time of day">
+  <button id="time-now">Now</button>
+  <button data-preset="dawn">Dawn</button>
+  <button data-preset="noon">Midday</button>
+  <button data-preset="storm">Storm</button>
+  <button data-preset="night">Night</button>
+  <input id="time" type="range" min="5" max="23" step="0.25" value="12" aria-label="Hour of day at the resort">
+</nav>
+
+<aside id="card" class="glass" aria-label="Run details"></aside>
+
+<div id="hud" aria-hidden="true">
+  <div class="mocktag glass">Layout mock. Ride mode is build step 3.</div>
+  <div class="runname glass"></div>
+  <div class="cam glass"><button aria-pressed="true">Helmet cam</button><button aria-pressed="false">Chase cam</button></div>
+  <div class="speed"><b id="h-speed">—</b><span>mph</span><small>Estimated from the slope</small></div>
+  <div class="stats"><div><b id="h-pitch">—</b><span>Pitch here</span></div><div><b id="h-left">—</b><span>To the bottom</span></div></div>
+  <div class="strip glass"><svg id="h-profile" preserveAspectRatio="none" viewBox="0 0 1000 100"></svg></div>
+</div>
+
+<footer id="foot">
+  <span id="tree-note"></span>
+  Terrain: AWS Terrain Tiles (USGS 3DEP and others). Imagery: USGS National Map. Trees: Meta and WRI canopy height (CC BY 4.0, imagery © Maxar).
+  Runs, lifts and buildings: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, via OpenFreeMap. Weather: Open-Meteo, NRCS SNOTEL.
+</footer>
+
+<script type="module" src="main.js?v=1797206070"></script>
+</body>
+</html>
