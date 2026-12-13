@@ -1,0 +1,44 @@
+name: Probe tree data sources
+# One-off: discover the layout of the free tree datasets before building the tree pipeline.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/probe-trees.yml']
+permissions:
+  contents: write
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: List Meta/WRI canopy height (v1 and v2) and fetch indexes
+        run: |
+          mkdir -p probe-trees && cd probe-trees
+          aws s3 ls --no-sign-request s3://dataforgood-fb-data/forests/v2/global/ > v2-root.txt 2>&1 || true
+          aws s3 ls --no-sign-request s3://dataforgood-fb-data/forests/v2/global/dinov3_global_chm_v2_ml3/ > v2-ml3.txt 2>&1 || true
+          aws s3 ls --no-sign-request --recursive s3://dataforgood-fb-data/forests/v2/global/dinov3_global_chm_v2_ml3/ 2>&1 | head -60 > v2-ml3-recursive-head.txt || true
+          aws s3 ls --no-sign-request s3://dataforgood-fb-data/forests/v1/alsgedi_global_v6_float/ > v1-root.txt 2>&1 || true
+          aws s3 cp --no-sign-request s3://dataforgood-fb-data/forests/v1/alsgedi_global_v6_float/tiles.geojson v1-tiles.geojson 2>&1 | tail -1 || true
+          ls -la; head -c 600 v1-tiles.geojson || true
+      - name: Probe NLCD land cover and tree canopy (MRLC / USFS)
+        run: |
+          cd probe-trees
+          UA="ski-compare-3d (github.com/jakeryannelson/ski-compare-3d)"
+          curl -sS -m 60 -A "$UA" -o mrlc-wcs-caps.xml "https://www.mrlc.gov/geoserver/ows?service=WCS&version=2.0.1&request=GetCapabilities" || echo fail > mrlc-wcs.err
+          grep -o '<wcs:CoverageId>[^<]*' mrlc-wcs-caps.xml | sed 's/<wcs:CoverageId>//' | grep -i -E 'land_cover|tree|canopy' | head -40 > mrlc-coverages.txt || true
+          curl -sS -m 60 -A "$UA" -o usfs-tcc.json "https://apps.fs.usda.gov/fsgisx01/rest/services/RDW_LandscapeAndWildlife/NLCD_TCC_CONUS/ImageServer?f=json" || true
+          head -c 800 usfs-tcc.json; echo; cat mrlc-coverages.txt
+      - name: Commit results to the probe branch
+        run: |
+          mv probe-trees /tmp/probe-trees
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -q --orphan probe-trees
+          git rm -rfq . || true
+          rm -rf ./* .github
+          mv /tmp/probe-trees ./probe-trees
+          find probe-trees -size +20M -delete
+          git add probe-trees
+          git commit -qm "Tree data probe"
+          git push -f origin HEAD:probe-trees
