@@ -51,7 +51,8 @@ export const onUnits = (f) => unitListeners.add(f);
 
 export const MISSING = '—';
 const has = (v) => v != null && Number.isFinite(v);
-const num = (v, d = 0) => v.toLocaleString('en-US', { maximumFractionDigits: d, minimumFractionDigits: d });
+// rounding a small negative to 0 must not print as "-0"
+const num = (v, d = 0) => { const r = Number(v.toFixed(d)); return (Object.is(r, -0) ? 0 : r).toLocaleString('en-US', { maximumFractionDigits: d, minimumFractionDigits: d }); };
 // snow amounts: one decimal under 10, but never a trailing .0 (SNOTEL reports whole inches)
 const snowNumStr = (v) => v.toLocaleString('en-US', { maximumFractionDigits: v > 0 && v < 10 ? 1 : 0 });
 
