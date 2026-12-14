@@ -1,7 +1,7 @@
 // Lifts: towers with crossarms, terminals at both ends, two cables with sag, and
 // chairs or cabins moving at believable speeds (illustrative positions).
 import { THREE, mergeGeometries } from './vendor.js';
-import { withAtmo } from './atmo.js?v=1797207574';
+import { withAtmo } from './atmo.js?v=1797208805';
 
 const SURFACE = ['magic_carpet', 'rope_tow', 'platter', 'drag_lift', 't-bar', 'j-bar'];
 const colored = (g, rgb) => { const n = g.attributes.position.count; const c = new Float32Array(n * 3); for (let i = 0; i < n; i++) c.set(rgb, i * 3); g.setAttribute('color', new THREE.BufferAttribute(c, 3)); if (g.attributes.uv) g.deleteAttribute('uv'); return g.index ? g.toNonIndexed() : g; };

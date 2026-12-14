@@ -1,12 +1,14 @@
 // Ski Compare 3D, renderer v2: Breckenridge style frames and the base for the full build.
 import { THREE, MapControls, SunCalc } from './vendor.js';
-import { Frame, loadHeightfield, loadImagery, loadOsm } from './geo.js?v=1797207574';
-import { atmo, withAtmo } from './atmo.js?v=1797207574';
-import { buildTerrain, buildRunMask, snowU } from './terrain.js?v=1797207574';
-import { Trees, treeU, treesFromImagery } from './trees.js?v=1797207574';
-import { buildLifts } from './lifts.js?v=1797207574';
-import { Labels } from './labels.js?v=1797207574';
-import { buildPost } from './post.js?v=1797207574';
+import { Frame, loadHeightfield, loadImagery, loadOsm } from './geo.js?v=1797208805';
+import { atmo, withAtmo } from './atmo.js?v=1797208805';
+import { buildTerrain, buildRunMask, snowU } from './terrain.js?v=1797208805';
+import { Trees, treeU, treesFromImagery } from './trees.js?v=1797208805';
+import { buildLifts } from './lifts.js?v=1797208805';
+import { Labels } from './labels.js?v=1797208805';
+import { NearGround } from './near.js?v=1797208805';
+import { buildTown } from './town.js?v=1797208805';
+import { buildPost } from './post.js?v=1797208805';
 import { refreshWeather, getWeather, snowingNow, freshSnow } from '../js/weather.js';
 import { snowProfile, runCoverage } from '../js/snowmodel.js';
 
@@ -19,9 +21,9 @@ const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a
 const coarse = matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 820;
 const QI = { low: 0, med: 1, high: 2 }[qs.get('q')] ?? (coarse ? 1 : 2);
 const TIER = [
-  { name: 'Low', demZ: 12, seg: 260, innerZ: 14, outerZ: 12, shadows: false, dpr: 1, ao: false, bloom: false, msaa: 0, treesMax: 120000, treesNear: 6000, treesMid: 25000, treeNearR: 350, treeMidR: 2200 },
-  { name: 'Medium', demZ: 13, seg: 420, innerZ: 14, outerZ: 13, shadows: false, dpr: 1.5, ao: false, bloom: true, msaa: 0, treesMax: 350000, treesNear: 15000, treesMid: 80000, treeNearR: 600, treeMidR: 3500 },
-  { name: 'High', demZ: 13, seg: 820, innerZ: 15, outerZ: 13, shadows: true, dpr: 2, ao: true, bloom: true, msaa: 4, treesMax: 1500000, treesNear: 60000, treesMid: 320000, treeNearR: 1100, treeMidR: 6500 },
+  { name: 'Low', demZ: 12, seg: 260, innerZ: 14, outerZ: 12, shadows: false, dpr: 1, ao: false, bloom: false, msaa: 0, treesMax: 120000, treesNear: 6000, treesMid: 25000, treeNearR: 350, treeMidR: 2200, treesHero: 0, treeHeroR: 0, nearN: 0, nearStep: 2, cars: 40, people: 60, skiers: 80, chimneys: 30 },
+  { name: 'Medium', demZ: 13, seg: 420, innerZ: 14, outerZ: 13, shadows: false, dpr: 1.5, ao: false, bloom: true, msaa: 0, treesMax: 350000, treesNear: 15000, treesMid: 80000, treeNearR: 600, treeMidR: 3500, treesHero: 1200, treeHeroR: 130, nearN: 200, nearStep: 2, cars: 110, people: 180, skiers: 200, chimneys: 80 },
+  { name: 'High', demZ: 13, seg: 820, innerZ: 15, outerZ: 13, shadows: true, dpr: 2, ao: true, bloom: true, msaa: 4, treesMax: 1500000, treesNear: 60000, treesMid: 320000, treeNearR: 1100, treeMidR: 6500, treesHero: 4500, treeHeroR: 230, nearN: 320, nearStep: 1.5, cars: 240, people: 420, skiers: 420, chimneys: 160 },
 ][QI];
 
 // ---------------------------------------------------------------- renderer
@@ -51,7 +53,7 @@ const inner = new Frame([b[0] - 0.04, b[1] - 0.03, b[2] + 0.04, b[3] + 0.03]);
 const frame = new Frame([b[0] - 0.13, b[1] - 0.1, b[2] + 0.13, b[3] + 0.1]);
 refreshWeather([meta]).catch(() => {});
 let treeMeta = null;
-const treeMetaP = fetch(`../data/trees/${RESORT}.json?v=1797207574`).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+const treeMetaP = fetch(`../data/trees/${RESORT}.json?v=1797208805`).then((r) => (r.ok ? r.json() : null)).catch(() => null);
 status('Terrain');
 const hf = await loadHeightfield(frame, TIER.demZ, (d, n) => status(`Terrain ${d}/${n}`));
 status('Aerial imagery');
@@ -65,6 +67,8 @@ const runMask = buildRunMask(inner, data, QI === 2 ? 3 : 5);
 const terr = buildTerrain({ frame, hf, seg: TIER.seg, outerImg, innerImg, runMask, renderer });
 const { groundY } = terr;
 scene.add(terr.mesh);
+const near = new NearGround({ terr, runMask, tier: TIER, scene });
+const surfaceY = (x, z) => near.heightAt(x, z);
 
 // ---------------------------------------------------------------- lighting
 const sun = new THREE.DirectionalLight(0xffffff, 3);
@@ -79,11 +83,11 @@ if (TIER.shadows) {
 // Art-directed sky: zenith-to-horizon gradient, sun disc and glow, stars at night.
 // The horizon color also drives the distance haze so land and sky meet cleanly.
 const skyU = { uZen: { value: new THREE.Color() }, uHor: { value: new THREE.Color() }, uSunD: { value: new THREE.Vector3(0, 1, 0) },
-  uSunC: { value: new THREE.Color(1, 0.9, 0.75) }, uGlow: { value: 1 }, uNightS: { value: 0 }, uCloud: { value: 0 }, uGain: { value: 1.7 } };
+  uSunC: { value: new THREE.Color(1, 0.9, 0.75) }, uGlow: { value: 1 }, uNightS: { value: 0 }, uCloud: { value: 0 }, uGain: { value: 1.7 }, uDisc: { value: 1 } };
 const sky = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 24), new THREE.ShaderMaterial({
   uniforms: skyU, side: THREE.BackSide, depthWrite: false, fog: false,
   vertexShader: 'varying vec3 vD; void main(){ vD = normalize(position); vec4 p = projectionMatrix * modelViewMatrix * vec4(position, 1.); gl_Position = p.xyww; }',
-  fragmentShader: `uniform vec3 uZen, uHor, uSunD, uSunC; uniform float uGlow, uNightS, uCloud, uGain; varying vec3 vD;
+  fragmentShader: `uniform vec3 uZen, uHor, uSunD, uSunC; uniform float uGlow, uNightS, uCloud, uGain, uDisc; varying vec3 vD;
     float h(vec3 p){ p = fract(p * .3183 + .1); p *= 17.; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
     void main(){
       vec3 d = normalize(vD); float up = max(d.y, 0.);
@@ -91,12 +95,42 @@ const sky = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 24), new THREE.Shader
       c = mix(c, uHor * .8, smoothstep(0., -.08, d.y));
       float s = max(dot(d, normalize(uSunD)), 0.);
       c += uSunC * (pow(s, 6.) * .35 + pow(s, 64.) * .5) * uGlow * (1. - uCloud * .8);
-      c += uSunC * smoothstep(.9996, .99985, s) * 30. * (1. - uCloud) * step(0., uSunD.y + .02);
+      c += uSunC * smoothstep(.9996, .99985, s) * 30. * uDisc * (1. - uCloud) * step(0., uSunD.y + .02);
       vec3 q = floor(d * 700.); float st = step(.9985, h(q)) * up * uNightS * (1. - uCloud);
       c += vec3(st * 1.5);
       gl_FragColor = vec4(c * uGain, 1.);
     }` }));
 sky.scale.setScalar(200000); sky.frustumCulled = false; sky.renderOrder = -1; scene.add(sky);
+// image-based light from our own sky, so snow, glass and paint reflect the real sky color
+const pmrem = new THREE.PMREMGenerator(renderer);
+const envScene = new THREE.Scene(); const envSky = new THREE.Mesh(sky.geometry, sky.material); envSky.scale.setScalar(900); envSky.frustumCulled = false; envScene.add(envSky);
+let envRT = null; let envKey = '';
+scene.environmentIntensity = 0.5;
+function refreshEnv() {
+  const k = skyU.uZen.value.getHexString() + skyU.uHor.value.getHexString() + skyU.uSunD.value.toArray().map((v) => v.toFixed(2)).join() + skyU.uCloud.value.toFixed(2);
+  if (k === envKey) return; envKey = k;
+  skyU.uDisc.value = 0; const rt = pmrem.fromScene(envScene, 0, 1, 2000); skyU.uDisc.value = 1;
+  if (envRT) envRT.dispose(); envRT = rt; scene.environment = rt.texture;
+}
+// sun shadows follow the camera: sharp near the viewer, the whole resort when high up
+let sunDirNow = new THREE.Vector3(0, 1, 0);
+function updateShadow() {
+  if (!TIER.shadows) return;
+  const above = camera.position.y - groundY(camera.position.x, camera.position.z);
+  const full = Math.max(inner.width, inner.depth) * 0.62;
+  const S = Math.min(full, Math.max(140, above * 1.8 + 110));
+  const fwd = new THREE.Vector3(); camera.getWorldDirection(fwd); fwd.y = 0; if (fwd.lengthSq() > 1e-6) fwd.normalize();
+  const c = S >= full ? new THREE.Vector3((terr.x0 + terr.x1) / 2, 3200, (terr.z0 + terr.z1) / 2)
+    : camera.position.clone().addScaledVector(fwd, S * 0.55);
+  const texel = (2 * S) / sun.shadow.mapSize.x;
+  c.x = Math.round(c.x / texel) * texel; c.z = Math.round(c.z / texel) * texel; c.y = groundY(c.x, c.z);
+  const cam = sun.shadow.camera;
+  if (Math.abs(cam.right - S) > 1e-3) { Object.assign(cam, { left: -S, right: S, top: S, bottom: -S }); cam.updateProjectionMatrix(); }
+  const dist = Math.min(60000, S * 6 + 3000);
+  cam.near = 10; cam.far = dist * 2; cam.updateProjectionMatrix();
+  sun.target.position.copy(c); sun.position.copy(c).addScaledVector(sunDirNow, dist);
+  sun.shadow.normalBias = texel * 1.5; sun.shadow.bias = -0.0002;
+}
 
 // --------------------------------------------------------------------- lifts
 const liftGroup = new THREE.Group(); scene.add(liftGroup);
@@ -108,7 +142,7 @@ const trees = new Trees(scene, TIER);
 treeMeta = await treeMetaP;
 let treeNote = '';
 async function loadBakedTrees() {
-  const buf = await (await fetch(`../data/trees/${RESORT}.bin?v=1797207574`)).arrayBuffer();
+  const buf = await (await fetch(`../data/trees/${RESORT}.bin?v=1797208805`)).arrayBuffer();
   const dv = new DataView(buf); const n = buf.byteLength / 6; const bb = treeMeta.bbox;
   const stride = Math.max(1, Math.ceil(n / TIER.treesMax));
   const out = new Float32Array(Math.ceil(n / stride) * 5); let k = 0;
@@ -131,75 +165,14 @@ try {
   treeNote = 'Trees placed from the aerial photo (approximate). Canopy-height trees load once baked.';
 }
 
-// --------------------------------------------------------- town (style A placeholder)
+// --------------------------------------------------------- town (toy style, illustrative life)
 status('Town');
-let osm = { roads: [], buildings: [], places: [], shields: [] };
-const townCenter = (() => { const [x, z] = frame.fromLonLat(...data.base.at); return new THREE.Vector3(x, 0, z); })();
+let osm = { roads: [], buildings: [], places: [], shields: [], streets: [] };
+const townCenter = (() => { const [x, z] = frame.fromLonLat(...data.base.at); return new THREE.Vector3(x, groundY(x, z), z); })();
 const TOWN_R = 2600;
 try { osm = await loadOsm(new Frame([data.base.at[0] - 0.04, data.base.at[1] - 0.03, data.base.at[0] + 0.04, data.base.at[1] + 0.03])); } catch (e) { console.warn(e); }
 const toXZ = (uv) => [frame.x(uv[0]), frame.z(uv[1])];
-const townU = { uNightB: { value: 0 }, uRoofSnow: { value: 1 }, uTownC: { value: new THREE.Vector3(townCenter.x, 0, townCenter.z) }, uTownR: { value: TOWN_R } };
-{
-  // streets: soft, plowed, fading out at the town edge (no highways between towns)
-  const pos = []; const fade = [];
-  const W = { motorway: 13, trunk: 11, primary: 9, secondary: 8, tertiary: 7, minor: 5.5, service: 3.5 };
-  for (const r of osm.roads) {
-    const pts = r.pts.map(toXZ);
-    const dense = [pts[0]];
-    for (let i = 1; i < pts.length; i++) { const a = pts[i - 1]; const c = pts[i]; const d = Math.hypot(c[0] - a[0], c[1] - a[1]); const k = Math.max(1, Math.ceil(d / 8)); for (let s = 1; s <= k; s++) dense.push([a[0] + (c[0] - a[0]) * s / k, a[1] + (c[1] - a[1]) * s / k]); }
-    const w = W[r.cls] / 2;
-    for (let i = 0; i < dense.length - 1; i++) {
-      const a = dense[i]; const c = dense[i + 1];
-      const da = Math.hypot(a[0] - townCenter.x, a[1] - townCenter.z);
-      if (da > TOWN_R) continue;
-      let dx = c[0] - a[0]; let dz = c[1] - a[1]; const L = Math.hypot(dx, dz) || 1; dx /= L; dz /= L;
-      const ox = -dz * w; const oz = dx * w;
-      const P = (p, s) => [p[0] + ox * s, groundY(p[0] + ox * s, p[1] + oz * s) + 1.2, p[1] + oz * s];
-      for (const v of [P(a, 1), P(c, 1), P(a, -1), P(a, -1), P(c, 1), P(c, -1)]) pos.push(...v);
-    }
-  }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.computeVertexNormals();
-  const m = withAtmo(new THREE.MeshStandardMaterial({ color: 0x8d949e, roughness: 0.8, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4, transparent: true }), (sh) => {
-    Object.assign(sh.uniforms, townU);
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uTownC; uniform float uTownR;')
-      .replace('#include <color_fragment>', '#include <color_fragment>\n diffuseColor.a = 1. - smoothstep(uTownR * .7, uTownR, distance(vWPos.xz, uTownC.xz));');
-  });
-  scene.add(new THREE.Mesh(g, m));
-}
-{
-  // buildings, Tesla-nav clean: soft matte blocks, snowy roofs, warm windows at night
-  const pos = []; const lit = [];
-  for (const bd of osm.buildings) {
-    const ring = bd.ring.map(toXZ);
-    if (ring.length < 4) continue;
-    if (Math.hypot(ring[0][0] - townCenter.x, ring[0][1] - townCenter.z) > TOWN_R * 0.92) continue;
-    if (ring[0][0] === ring[ring.length - 1][0] && ring[0][1] === ring[ring.length - 1][1]) ring.pop();
-    let gMin = Infinity; let gMax = -Infinity;
-    for (const p of ring) { const y = groundY(p[0], p[1]); gMin = Math.min(gMin, y); gMax = Math.max(gMax, y); }
-    const base = gMin - 1; const top = gMax + Math.max(4, bd.h - bd.h0);
-    const on = ((bd.id * 40503) % 100) / 100;
-    for (let i = 0; i < ring.length; i++) { const a = ring[i]; const c = ring[(i + 1) % ring.length]; for (const v of [[a, base], [c, base], [a, top], [c, base], [c, top], [a, top]]) { pos.push(v[0][0], v[1], v[0][1]); lit.push(on); } }
-    for (const t of THREE.ShapeUtils.triangulateShape(ring.map((p) => new THREE.Vector2(p[0], p[1])), [])) for (const k of [t[0], t[2], t[1]]) { pos.push(ring[k][0], top, ring[k][1]); lit.push(on); }
-  }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('aLit', new THREE.Float32BufferAttribute(lit, 1)); g.computeVertexNormals();
-  const m = withAtmo(new THREE.MeshStandardMaterial({ color: 0xd9d4cc, roughness: 0.95, side: THREE.DoubleSide }), (sh) => {
-    Object.assign(sh.uniforms, townU);
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float aLit; varying float vLit; varying vec3 vBN;')
-      .replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvLit = aLit; vBN = normalize(mat3(modelMatrix) * objectNormal);');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uNightB, uRoofSnow; varying float vLit; varying vec3 vBN;')
-      .replace('#include <color_fragment>', `#include <color_fragment>
-        float roof = step(.5, abs(vBN.y));
-        diffuseColor.rgb = mix(diffuseColor.rgb * vec3(.96, .95, .97), vec3(.93, .95, .99), roof * uRoofSnow);`)
-      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-        if (abs(vBN.y) < .3) {
-          vec2 w = vec2((vWPos.x + vWPos.z) / 2.6, vWPos.y / 3.0);
-          float win = step(.3, fract(w.x)) * step(fract(w.x), .8) * step(.35, fract(w.y)) * step(fract(w.y), .8);
-          float on = step(.38, fract(sin(dot(floor(w), vec2(12.9898, 78.233)) + vLit * 43.1) * 43758.5453));
-          totalEmissiveRadiance += vec3(1., .66, .32) * 3.2 * win * on * uNightB;
-        }`);
-  });
-  const bm = new THREE.Mesh(g, m); bm.castShadow = TIER.shadows; bm.receiveShadow = TIER.shadows; scene.add(bm);
-}
+const town = buildTown({ scene, frame, osm, groundY, heightAt: surfaceY, center: townCenter, radius: TOWN_R, tier: TIER, data });
 
 // -------------------------------------------------------------------- labels
 const labels = new Labels($('#labels'));
@@ -257,7 +230,6 @@ function applyLook() {
   const warm = p.ok ? Math.max(p.warmB, p.warmS) : 0;
   treeU.uTreeSnow.value = Math.max(0.15, Math.min(1, f72 / 15) * (1 - Math.min(1, Math.max(0, wind - 25) / 30)) * (1 - warm));
   treeU.uWind.value = Math.min(1.5, wind / 30);
-  townU.uRoofSnow.value = p.ok ? Math.min(1, Math.max(0.3, p.d0 / 30)) : 0.4;
 
   const now = new Date();
   let hour = preset ? (preset.hour ?? sunriseHour() + 0.45) : null;
@@ -278,12 +250,13 @@ function applyLook() {
   sun.intensity = 3.4 * smooth(-0.02, 0.2, alt) * (1 - cloud * 0.82);
   // moonlight keeps snow readable at night
   // blue sky fill keeps shadows cold and blue; storms flatten the light
-  hemi.intensity = 0.2 + 0.35 * day + storm * 0.5 + (1 - day) * 0.4;
+  hemi.intensity = (0.2 + 0.35 * day + storm * 0.5 + (1 - day) * 0.4) * 0.7;
   hemi.color.setRGB(0.42 + 0.13 * day + storm * 0.3, 0.52 + 0.16 * day + storm * 0.25, 0.85 + 0.1 * day);
   hemi.groundColor.setRGB(0.12 + 0.13 * day, 0.13 + 0.11 * day, 0.18 + 0.06 * day);
   renderer.toneMappingExposure = 0.66 + 0.55 * (1 - day) + storm * 0.2;
   const mid = new THREE.Vector3((terr.x0 + terr.x1) / 2, 3200, (terr.z0 + terr.z1) / 2);
-  sun.target.position.copy(mid); sun.position.copy(mid).addScaledVector(alt > 0.02 ? dir : new THREE.Vector3(0.3, 0.8, 0.2), 70000);
+  sunDirNow = (alt > 0.02 ? dir.clone() : new THREE.Vector3(0.3, 0.8, 0.2).normalize());
+  sun.target.position.copy(mid); sun.position.copy(mid).addScaledVector(sunDirNow, 70000);
   // atmosphere: blue distance haze, warm toward the sun at golden hour, grey in storms
   atmo.uSunDir.value.copy(dir);
   // sky palette by light: day, golden hour, night, storm (sRGB hex, blended in linear)
@@ -305,7 +278,9 @@ function applyLook() {
   atmo.uFalloff.value = 0.00035 + storm * 0.0003;
   atmo.uBase.value = 2700;
   treeU.uSunDirT.value.copy(dir); treeU.uNightT.value = night;
-  snowU.uNight.value = night; townU.uNightB.value = night;
+  snowU.uNight.value = night; lookNight = night;
+  town.setLook({ night, roofSnow: profile.ok ? Math.min(1, Math.max(0.3, profile.d0 / 30)) : 0.4, windDirDeg: s && s.windDir != null ? s.windDir : 270 });
+  refreshEnv();
   flakes.visible = snowing > 0;
   flakes.material.size = [0, 1.6, 2.2, 2.8][snowing] || 2;
   post.setLook({ day: day * (1 - golden) * (1 - storm), golden, night, storm });
@@ -313,6 +288,7 @@ function applyLook() {
   updatePanel(wx);
 }
 let hourOverride = null;
+let lookNight = 0;
 
 // ------------------------------------------------------------------ panel
 function updatePanel(wx) {
@@ -470,8 +446,12 @@ function tick() {
   if (Math.abs(near - camera.near) / camera.near > 0.15) { camera.near = near; camera.updateProjectionMatrix(); }
   atmo.uCam.value.copy(camera.position);
   snowU.uTime.value = t; treeU.uTime.value = t;
+  near.update(camera);
+  if (qs.get('mock') === 'hud' && introT >= 1) { const sy = surfaceY(camera.position.x, camera.position.z) + 1.7; if (Math.abs(camera.position.y - sy) > 0.05 && !controls.__dragging) camera.position.y = sy; }
   trees.update(camera, performance.now());
   lifts.update(dt);
+  town.update(dt, t, camera, lookNight);
+  updateShadow();
   if (flakes.visible) {
     flakes.position.set(camera.position.x, camera.position.y - 250, camera.position.z);
     const a = fg.attributes.position.array; const wind = (getWeather(RESORT)?.summit?.windKmh || 12) * 0.15;

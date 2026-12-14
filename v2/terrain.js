@@ -2,7 +2,7 @@
 // shader, runs painted into the snow (edges, corduroy, moguls), micro detail and
 // sparkle, all inside the shared atmosphere.
 import { THREE } from './vendor.js';
-import { ATMO_GLSL, atmo } from './atmo.js?v=1797207574';
+import { ATMO_GLSL, atmo } from './atmo.js?v=1797208805';
 
 export const snowU = {
   uOk: { value: 0 }, uD0: { value: 0 }, uE0: { value: 3000 }, uGrad: { value: 0 }, uEb: { value: 2900 }, uEs: { value: 3900 },
@@ -27,6 +27,19 @@ export function buildTerrain({ frame, hf, seg, outerImg, innerImg, runMask, rend
     const h00 = grid[k]; const h10 = grid[k + 1]; const h01 = grid[k + segX + 1]; const h11 = grid[k + segX + 2];
     return a + c <= 1 ? h00 + (h10 - h00) * a + (h01 - h00) * c : h11 + (h01 - h11) * (1 - a) + (h10 - h11) * (1 - c);
   }
+  // Catmull-Rom bicubic over the same grid: smooth ground for the eye-level patch
+  const cr = (p0, p1, p2, p3, t) => p1 + 0.5 * t * (p2 - p0 + t * (2 * p0 - 5 * p1 + 4 * p2 - p3 + t * (3 * (p1 - p2) + p3 - p0)));
+  const G = (i, j) => grid[Math.min(segZ, Math.max(0, j)) * (segX + 1) + Math.min(segX, Math.max(0, i))];
+  function smoothY(x, z) {
+    const fx = Math.min(segX - 1e-4, Math.max(0, (x - x0) / (x1 - x0) * segX)); const fz = Math.min(segZ - 1e-4, Math.max(0, (z - z0) / (z1 - z0) * segZ));
+    const i = fx | 0; const j = fz | 0; const a = fx - i; const c = fz - j;
+    const r = [-1, 0, 1, 2].map((dj) => cr(G(i - 1, j + dj), G(i, j + dj), G(i + 1, j + dj), G(i + 2, j + dj), a));
+    return cr(r[0], r[1], r[2], r[3], c);
+  }
+  const outerUv = (x, z) => {
+    const u = frame.uMin + (x - x0) / (x1 - x0) * (frame.uMax - frame.uMin); const v = frame.vMin + (z - z0) / (z1 - z0) * (frame.vMax - frame.vMin);
+    return [(u - outerImg.uMin) / (outerImg.uMax - outerImg.uMin), 1 - (v - outerImg.vMin) / (outerImg.vMax - outerImg.vMin)];
+  };
   const geo = new THREE.BufferGeometry();
   const n = (segX + 1) * (segZ + 1);
   const pos = new Float32Array(n * 3); const uv = new Float32Array(n * 2);
@@ -58,11 +71,13 @@ export function buildTerrain({ frame, hf, seg, outerImg, innerImg, runMask, rend
     ...snowU,
     uInner: { value: tex(innerImg.canvas) }, uInnerBox: { value: box(innerImg) },
     uRuns: { value: tex(runMask.canvas, false) }, uRunBox: { value: box(runMask) },
+    uNearC: { value: new THREE.Vector2() }, uNearR: { value: 1 }, uNearOn: { value: 0 },
   };
   U.uRuns.value.generateMipmaps = false;
   U.uRuns.value.minFilter = THREE.LinearFilter;
 
-  const mat = new THREE.MeshStandardMaterial({ map: tex(outerImg.canvas), roughness: 0.9, metalness: 0 });
+  const outerTex = tex(outerImg.canvas);
+  const makeMat = (near) => { const mat = new THREE.MeshStandardMaterial({ map: outerTex, roughness: 0.9, metalness: 0 });
   mat.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, U, atmo);
     sh.vertexShader = sh.vertexShader
@@ -72,7 +87,7 @@ export function buildTerrain({ frame, hf, seg, outerImg, innerImg, runMask, rend
       .replace('#include <common>', `#include <common>
         varying vec3 vWPos; varying vec3 vWN;
         uniform float uOk, uD0, uE0, uGrad, uEb, uEs, uWarmB, uWarmS, uFresh, uTime, uNight;
-        uniform sampler2D uInner, uRuns; uniform vec4 uInnerBox, uRunBox;
+        uniform sampler2D uInner, uRuns; uniform vec4 uInnerBox, uRunBox; uniform vec2 uNearC; uniform float uNearR, uNearOn;
         ${ATMO_GLSL}
         float hash12(vec2 p){ vec3 p3 = fract(vec3(p.xyx) * .1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
         float vnoise(vec2 p){ vec2 i = floor(p), f = fract(p); vec2 u = f*f*(3.-2.*f);
@@ -96,6 +111,9 @@ export function buildTerrain({ frame, hf, seg, outerImg, innerImg, runMask, rend
         float inBox(vec2 uv, float e){ return smoothstep(0., e, uv.x) * smoothstep(1., 1. - e, uv.x) * smoothstep(0., e, uv.y) * smoothstep(1., 1. - e, uv.y); }
         vec3 diffColor(float d){ return d < 1.5 ? vec3(.10, .55, .25) : d < 2.5 ? vec3(.08, .36, .85) : vec3(.04, .045, .06); }
         float gRun = 0.; float gDiff = 0.; vec3 gNPert = vec3(0.);`)
+      .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
+        { float nr = distance(vWPos.xz, uNearC);
+          ${near ? 'if (nr > uNearR * .97) discard;' : 'if (uNearOn > .5 && nr < uNearR * .9) discard;'} }`)
       .replace('#include <map_fragment>', `#include <map_fragment>
       {
         vec2 iuv = boxUv(vWPos, uInnerBox);
@@ -138,6 +156,13 @@ export function buildTerrain({ frame, hf, seg, outerImg, innerImg, runMask, rend
         float mog = smoothstep(.5, .9, gRun) * step(2.5, gDiff);
         gNPert = vec3(across.x * cord * .25 + mg.x * mog * 1.1, 0., across.y * cord * .25 + mg.y * mog * 1.1) * fade;
         gNPert.xz += (vec2(vnoise(vWPos.xz * .5), vnoise(vWPos.xz * .5 + 9.)) - .5) * .18 * (1. - gRun) * c;
+        // eye-level micro relief: wind-packed texture and boot/ski scuffs, faded before it can alias
+        float maa = 1. - smoothstep(.25, .9, fwidth(vWPos.x * 2.2) + fwidth(vWPos.z * 2.2));
+        vec2 mp = vWPos.xz * 2.2;
+        gNPert.xz += (vec2(vnoise(mp), vnoise(mp + 31.)) - .5) * .22 * maa * mix(1., .35, smoothstep(.5, .9, gRun));
+        vec2 sp2 = vWPos.xz * 7.;
+        float maa2 = 1. - smoothstep(.25, .9, fwidth(sp2.x) + fwidth(sp2.y));
+        gNPert.xz += (vec2(vnoise(sp2), vnoise(sp2 + 7.)) - .5) * .12 * maa2;
       }`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
         { vec3 wn = normalize(vWN + gNPert); normal = normalize((viewMatrix * vec4(wn, 0.)).xyz); }`)
@@ -153,10 +178,12 @@ export function buildTerrain({ frame, hf, seg, outerImg, innerImg, runMask, rend
         }`)
       .replace('#include <fog_fragment>', 'gl_FragColor.rgb = applyAtmo(gl_FragColor.rgb, vWPos);');
   };
-  mat.customProgramCacheKey = () => 'terrain-v2';
+  mat.customProgramCacheKey = () => `terrain-v3-${near ? 'near' : 'base'}`;
+  return mat; };
+  const mat = makeMat(false);
   const mesh = new THREE.Mesh(geo, mat);
   mesh.receiveShadow = true;
-  return { mesh, groundY, grid, segX, segZ, x0, x1, z0, z1, uniforms: U };
+  return { mesh, groundY, smoothY, outerUv, makeMat, grid, segX, segZ, x0, x1, z0, z1, uniforms: U };
 }
 
 /** Rasterize runs into a mask over the frame: coverage, difficulty, direction. */
@@ -198,5 +225,11 @@ export function buildRunMask(frame, data, metresPerPx = 4) {
       const i = Math.floor((x - X0) * sx); const j = Math.floor((z - Z0) * sz);
       if (i < 0 || j < 0 || i >= W || j >= H) return 0;
       return this._px[(j * W + i) * 4] / 255;
+    },
+    at(x, z, out) { // [coverage 0..1, difficulty 0..4, direction 0..pi] at a world point, bilinear-free nearest
+      if (!this._px) this._px = ctx.getImageData(0, 0, W, H).data;
+      const i = Math.floor((x - X0) * sx); const j = Math.floor((z - Z0) * sz);
+      if (i < 0 || j < 0 || i >= W || j >= H) { out[0] = 0; out[1] = 0; out[2] = 0; return out; }
+      const k = (j * W + i) * 4; out[0] = this._px[k] / 255; out[1] = Math.round(this._px[k + 1] / 60); out[2] = this._px[k + 2] / 255 * Math.PI; return out;
     } };
 }
