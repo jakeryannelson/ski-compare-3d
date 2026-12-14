@@ -2,13 +2,13 @@
 // shader, runs painted into the snow (edges, corduroy, moguls), micro detail and
 // sparkle, all inside the shared atmosphere.
 import { THREE } from './vendor.js';
-import { lightPatch } from './lightbake.js?v=1797214637';
-import { ATMO_GLSL, atmo } from './atmo.js?v=1797214637';
+import { lightPatch } from './lightbake.js?v=1797215936';
+import { ATMO_GLSL, atmo } from './atmo.js?v=1797215936';
 
 export const snowU = {
   uOk: { value: 0 }, uD0: { value: 0 }, uE0: { value: 3000 }, uGrad: { value: 0 }, uEb: { value: 2900 }, uEs: { value: 3900 },
   uWarmB: { value: 0 }, uWarmS: { value: 0 }, uFresh: { value: 0 }, uTime: { value: 0 },
-  uNight: { value: 0 }, uFresh72: { value: 0 }, uWindV: { value: new THREE.Vector2(1, 0) }, uWindK: { value: 0 }, uIce: { value: 0 }, uLens: { value: 0 },
+  uNight: { value: 0 }, uFresh72: { value: 0 }, uWindV: { value: new THREE.Vector2(1, 0) }, uWindK: { value: 0 }, uIce: { value: 0 }, uLens: { value: 0 }, uSM: { value: 0 }, uDeep: { value: 0 },
 };
 
 export function buildTerrain({ frame, hf, seg, outerImg, innerImg, runMask, renderer }) {
@@ -118,7 +118,7 @@ export function buildTerrain({ frame, hf, seg, outerImg, innerImg, runMask, rend
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <common>', `#include <common>
         varying vec3 vWPos; varying vec3 vWN;
-        uniform float uOk, uD0, uE0, uGrad, uEb, uEs, uWarmB, uWarmS, uFresh, uTime, uNight, uFresh72, uWindK, uIce, uLens; uniform vec2 uWindV;
+        uniform float uOk, uD0, uE0, uGrad, uEb, uEs, uWarmB, uWarmS, uFresh, uTime, uNight, uFresh72, uWindK, uIce, uLens, uSM, uDeep; uniform vec2 uWindV;
         uniform sampler2D uInner, uRuns; uniform vec4 uInnerBox, uRunBox; uniform vec2 uNearC; uniform float uNearR, uNearOn; uniform vec4 uMidBox; uniform float uMidOn; uniform sampler2D uDet; uniform vec4 uDetBox; uniform float uDetOn; uniform sampler2D uRockA, uRockN, uSnowN;
         ${ATMO_GLSL}
         float hash12(vec2 p){ vec3 p3 = fract(vec3(p.xyx) * .1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
@@ -173,6 +173,8 @@ export function buildTerrain({ frame, hf, seg, outerImg, innerImg, runMask, rend
         vec2 ruv = boxUv(vWPos, uRunBox);
         vec4 rm = texture2D(uRuns, ruv) * inBox(ruv, .002);
         gRun = rm.r; gDiff = floor(rm.g * 255. / 60. + .5);
+        // snowmaking and grooming: greens and blues hold a machine-made base before nature fills in (approximate)
+        cover = max(cover, smoothstep(2., 30., uSM * smoothstep(.4, .9, gRun) * step(gDiff, 2.5)) * uOk);
         float lum = dot(img, vec3(.2126, .7152, .0722));
         float tree = smoothstep(.085, .035, lum) * smoothstep(-.004, .012, img.g - img.r * .95) * (1. - gRun);
         float grain = fbm(vWPos.xz * .8);
@@ -209,20 +211,23 @@ export function buildTerrain({ frame, hf, seg, outerImg, innerImg, runMask, rend
         snow = mix(snow, snow * vec3(.9, .93, .98), gIce * .4);
         // rugged rock: cliffs and steep faces show layered granite with snow caught on the ledges
         float slopeD = degrees(acos(clamp(n.y, 0., 1.)));
-        float rockK = smoothstep(33., 46., slopeD + (fbm(vWPos.xz * .05) - .5) * 10.) * (1. - gRunK0);
-        float warp = fbm(vWPos.xz * .015) * 9. + fbm(vWPos.xz * .06) * 3.;
-        float strata = fbm(vec2(vWPos.y * .38 + warp, dot(vWPos.xz, vec2(.004, .003)) + warp * .2));
-        vec3 rock = mix(vec3(.14, .14, .145), vec3(.43, .42, .41), smoothstep(.2, .8, strata));
-        rock = mix(rock, rock * vec3(1.12, .98, .86), smoothstep(.55, .8, fbm(vWPos.xz * .03 + 3.)));
-        rock *= .8 + .35 * vnoise(vWPos.xz * .9 + vWPos.y * .3);
-        // triplanar granite: no stretching on vertical faces
-        vec3 tw = pow(abs(n), vec3(4.)); tw /= (tw.x + tw.y + tw.z);
-        vec3 rp3 = vWPos / 9.;
-        vec3 rTex = texture2D(uRockA, rp3.zy).rgb * tw.x + texture2D(uRockA, rp3.xz).rgb * tw.y + texture2D(uRockA, rp3.xy).rgb * tw.z;
-        rock = mix(rock, rTex * vec3(.95, .93, .9), .7);
-        rock = mix(rock, img * 1.1, .18);
-        float ledge = smoothstep(.5, .72, fbm(vWPos.xz * .22 + vWPos.y * .05)) * c;
-        vec3 cliff = mix(rock, snow * .96, ledge * .85);
+        float rockK = slopeD < 26. ? 0. : smoothstep(33. + 12. * uDeep, 46. + 12. * uDeep, slopeD + (fbm(vWPos.xz * .05) - .5) * 10.) * (1. - gRunK0);
+        vec3 cliff = snow; float ledge = 0.;
+        if (rockK > .001) {
+          float warp = fbm(vWPos.xz * .015) * 9. + fbm(vWPos.xz * .06) * 3.;
+          float strata = fbm(vec2(vWPos.y * .38 + warp, dot(vWPos.xz, vec2(.004, .003)) + warp * .2));
+          vec3 rock = mix(vec3(.14, .14, .145), vec3(.43, .42, .41), smoothstep(.2, .8, strata));
+          rock = mix(rock, rock * vec3(1.12, .98, .86), smoothstep(.55, .8, fbm(vWPos.xz * .03 + 3.)));
+          rock *= .8 + .35 * vnoise(vWPos.xz * .9 + vWPos.y * .3);
+          // triplanar granite: no stretching on vertical faces
+          vec3 tw = pow(abs(n), vec3(4.)); tw /= (tw.x + tw.y + tw.z);
+          vec3 rp3 = vWPos / 9.;
+          vec3 rTex = texture2D(uRockA, rp3.zy).rgb * tw.x + texture2D(uRockA, rp3.xz).rgb * tw.y + texture2D(uRockA, rp3.xy).rgb * tw.z;
+          rock = mix(rock, rTex * vec3(.95, .93, .9), .7);
+          rock = mix(rock, img * 1.1, .18);
+          ledge = smoothstep(.5, .72, fbm(vWPos.xz * .22 + vWPos.y * .05)) * c;
+          cliff = mix(rock, snow * .96, ledge * .85);
+        }
         vec3 base = mix(img * 1.04, snow, max(c, gRun * uOk));
         base = mix(base, cliff, rockK);
         gRockK = rockK * (1. - ledge);
@@ -259,6 +264,7 @@ export function buildTerrain({ frame, hf, seg, outerImg, innerImg, runMask, rend
         gNPert.xz += (vec2(vnoise(sp2), vnoise(sp2 + 7.)) - .5) * .12 * maa2;
         // rock: triplanar fractured-granite normal map at two scales
         {
+          if (gRockK > .001) {
           vec3 tw2 = pow(abs(gBaseN), vec3(4.)); tw2 /= (tw2.x + tw2.y + tw2.z);
           vec3 q1 = vWPos / 9.; vec3 q2 = vWPos / 2.6;
           vec3 ax = texture2D(uRockN, q1.zy).xyz * 2. - 1. + (texture2D(uRockN, q2.zy).xyz * 2. - 1.) * .5;
@@ -266,6 +272,7 @@ export function buildTerrain({ frame, hf, seg, outerImg, innerImg, runMask, rend
           vec3 az = texture2D(uRockN, q1.xy).xyz * 2. - 1. + (texture2D(uRockN, q2.xy).xyz * 2. - 1.) * .5;
           vec3 dN = vec3(0., ax.y, ax.x) * tw2.x + vec3(ay.x, 0., ay.y) * tw2.y + vec3(az.x, az.y, 0.) * tw2.z;
           gNPert += dN * 1.1 * gRockK;
+          }
           // snow: wind-packed grain and ripples from the snow normal map, oriented across the wind
           vec2 wv = uWindV; mat2 wr = mat2(wv.y, -wv.x, wv.x, wv.y);
           vec2 s1 = wr * vWPos.xz / 7.; vec2 s2 = wr * vWPos.xz / 1.9;

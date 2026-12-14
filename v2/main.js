@@ -1,20 +1,21 @@
 // Ski Compare 3D, renderer v2: Breckenridge style frames and the base for the full build.
 import { THREE, MapControls, SunCalc } from './vendor.js';
-import { Frame, loadHeightfield, loadImagery, loadOsm } from './geo.js?v=1797214637';
-import { atmo, withAtmo } from './atmo.js?v=1797214637';
-import { buildTerrain, buildRunMask, snowU } from './terrain.js?v=1797214637';
-import { Trees, treeU, treesFromImagery } from './trees.js?v=1797214637';
-import { buildLifts } from './lifts.js?v=1797214637';
-import { Labels } from './labels.js?v=1797214637';
-import { NearGround } from './near.js?v=1797214637';
-import { fetch3dep, toMerc } from './dem3dep.js?v=1797214637';
-import { buildBoundary } from './boundary.js?v=1797214637';
-import { buildRocks, rockU } from './rocks.js?v=1797214637';
-import { LightBake } from './lightbake.js?v=1797214637';
-import { buildTown } from './town.js?v=1797214637';
-import { buildPost } from './post.js?v=1797214637';
+import { Frame, loadHeightfield, loadImagery, loadOsm } from './geo.js?v=1797215936';
+import { atmo, withAtmo } from './atmo.js?v=1797215936';
+import { buildTerrain, buildRunMask, snowU } from './terrain.js?v=1797215936';
+import { Trees, treeU, treesFromImagery } from './trees.js?v=1797215936';
+import { buildLifts } from './lifts.js?v=1797215936';
+import { Labels } from './labels.js?v=1797215936';
+import { NearGround } from './near.js?v=1797215936';
+import { fetch3dep, toMerc } from './dem3dep.js?v=1797215936';
+import { buildBoundary } from './boundary.js?v=1797215936';
+import { buildRocks, rockU } from './rocks.js?v=1797215936';
+import { LightBake } from './lightbake.js?v=1797215936';
+import { buildTown } from './town.js?v=1797215936';
+import { buildPost } from './post.js?v=1797215936';
 import { refreshWeather, getWeather, snowingNow, freshSnow } from '../js/weather.js';
 import { snowProfile, runCoverage } from '../js/snowmodel.js';
+import { loadSeasons, readDay, drawSeason } from './season.js?v=1797215936';
 
 const RESORT = 'breckenridge';
 const qs = new URLSearchParams(location.search);
@@ -27,13 +28,13 @@ const QI = { low: 0, med: 1, high: 2 }[qs.get('q')] ?? (coarse ? 1 : 2);
 const TIER = [
   { name: 'Low', demZ: 12, seg: 260, innerZ: 14, outerZ: 12, shadows: false, dpr: 1, ao: false, bloom: false, msaa: 0, treesMax: 120000, treesNear: 6000, treesMid: 25000, treeNearR: 350, treeMidR: 2200, treesHero: 0, treeHeroR: 0, nearN: 0, nearStep: 2, demTiles: 0, demPx: 0, rocks: 0, rockStep: 30, lightRes: 512, detTiles: 0, detPx: 0, cars: 40, people: 60, skiers: 80, chimneys: 30 },
   { name: 'Medium', demZ: 13, seg: 420, innerZ: 14, outerZ: 13, shadows: false, dpr: 1.5, ao: false, bloom: true, msaa: 0, treesMax: 350000, treesNear: 15000, treesMid: 80000, treeNearR: 600, treeMidR: 3500, treesHero: 1200, treeHeroR: 130, nearN: 200, nearStep: 2, demTiles: 1, demPx: 1000, rocks: 9000, rockStep: 22, lightRes: 768, detTiles: 2, detPx: 1000, cars: 110, people: 180, skiers: 200, chimneys: 80 },
-  { name: 'High', demZ: 13, seg: 820, innerZ: 15, outerZ: 13, shadows: true, dpr: 2, ao: true, bloom: true, msaa: 4, treesMax: 1500000, treesNear: 60000, treesMid: 320000, treeNearR: 1100, treeMidR: 6500, treesHero: 2600, treeHeroR: 200, nearN: 320, nearStep: 1.5, demTiles: 2, demPx: 760, rocks: 26000, rockStep: 14, lightRes: 1024, detTiles: 3, detPx: 1200, cars: 240, people: 420, skiers: 420, chimneys: 160 },
+  { name: 'High', demZ: 13, seg: 820, innerZ: 15, outerZ: 13, shadows: true, dpr: 2, ao: false, bloom: true, msaa: 4, treesMax: 1500000, treesNear: 60000, treesMid: 320000, treeNearR: 1100, treeMidR: 6500, treesHero: 2600, treeHeroR: 200, nearN: 320, nearStep: 1.5, demTiles: 2, demPx: 760, rocks: 26000, rockStep: 14, lightRes: 1024, detTiles: 3, detPx: 1200, cars: 240, people: 420, skiers: 420, chimneys: 160 },
 ][QI];
 
 // ---------------------------------------------------------------- renderer
 const canvas = $('#c');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', preserveDrawingBuffer: qs.has('frame') });
-renderer.setPixelRatio(Math.min(devicePixelRatio || 1, TIER.dpr));
+renderer.setPixelRatio(qs.has('pr') ? +qs.get('pr') : Math.min(devicePixelRatio || 1, TIER.dpr));
 renderer.setSize(innerWidth, innerHeight, false);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 0.66;
@@ -57,7 +58,7 @@ const inner = new Frame([b[0] - 0.04, b[1] - 0.03, b[2] + 0.04, b[3] + 0.03]);
 const frame = new Frame([b[0] - 0.13, b[1] - 0.1, b[2] + 0.13, b[3] + 0.1]);
 refreshWeather([meta]).catch(() => {});
 let treeMeta = null;
-const treeMetaP = fetch(`../data/trees/${RESORT}.json?v=1797214637`).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+const treeMetaP = fetch(`../data/trees/${RESORT}.json?v=1797215936`).then((r) => (r.ok ? r.json() : null)).catch(() => null);
 status('Terrain');
 const hf = await loadHeightfield(frame, TIER.demZ, (d, n) => status(`Terrain ${d}/${n}`));
 status('Aerial imagery');
@@ -71,7 +72,7 @@ let treesLL = null;
 if (treeMeta && treeMeta.count) {
   try {
     status('Trees');
-    const buf = await (await fetch(`../data/trees/${RESORT}.bin?v=1797214637`)).arrayBuffer();
+    const buf = await (await fetch(`../data/trees/${RESORT}.bin?v=1797215936`)).arrayBuffer();
     const dv = new DataView(buf); const n = buf.byteLength / 6; const bb = treeMeta.bbox;
     treesLL = { n, lon: new Float64Array(n), lat: new Float64Array(n), h: new Float32Array(n), t: new Uint8Array(n) };
     for (let i = 0; i < n; i++) { const o = i * 6; treesLL.lon[i] = bb[0] + dv.getUint16(o, true) / 65535 * (bb[2] - bb[0]); treesLL.lat[i] = bb[1] + dv.getUint16(o + 2, true) / 65535 * (bb[3] - bb[1]); treesLL.h[i] = dv.getUint8(o + 4) / 4; treesLL.t[i] = dv.getUint8(o + 5); }
@@ -380,12 +381,20 @@ function applyLook() {
   post.setLook({ day: day * (1 - golden) * (1 - storm), golden, night, storm });
   $('#tod').textContent = `${preset && hourOverride == null ? preset.label + ' preview · ' : ''}${date.toLocaleTimeString('en-US', { timeZone: 'America/Denver', hour: 'numeric', minute: '2-digit' })} at the resort`;
   updatePanel(wx);
+  if (seasonOn) applySeason();
 }
 let hourOverride = null;
+let seasonOn = false;
+function setGauge(baseIn, freshIn) {
+  const scale = Math.max(72, (baseIn || 0) + (freshIn || 0));
+  document.querySelectorAll('.s-base').forEach((e) => { e.style.height = `${((baseIn || 0) / scale) * 100}%`; });
+  document.querySelectorAll('.s-fresh').forEach((e) => { e.style.height = `${((freshIn || 0) / scale) * 100}%`; e.style.minHeight = freshIn ? '3px' : '0'; });
+}
 let lookNight = 0;
 
 // ------------------------------------------------------------------ panel
 function updatePanel(wx) {
+  if (seasonOn) return;
   const s = wx && wx.summit; const sn = wx && wx.snotel;
   const f = (cm) => (cm == null ? '—' : `${Math.round(cm / 2.54)}″`);
   const t = (c) => (c == null ? '—' : `${Math.round(c * 9 / 5 + 32)}°`);
@@ -399,9 +408,7 @@ function updatePanel(wx) {
   $('#s-base').textContent = fmtIn(baseIn);
   $('#s-src').textContent = sn && sn.depthIn != null && sn.km <= 10 ? `SNOTEL ${sn.name}, ${Math.round(sn.elevM * 3.28084 / 10) * 10} ft` : (baseIn != null ? 'Weather model' : 'No reading');
   const scale = Math.max(48, (baseIn || 0) + (fr || 0));
-  document.querySelectorAll('.s-base').forEach((e) => { e.style.height = `${((baseIn || 0) / scale) * 100}%`; });
-  document.querySelectorAll('.s-fresh').forEach((e) => { e.style.height = `${((fr || 0) / scale) * 100}%`; e.style.minHeight = fr ? '3px' : '0'; });
-  $('#k-fresh').textContent = `${fmtIn(fr)} fresh`; $('#k-base').textContent = `${fmtIn(baseIn)} base`;
+  setGauge(baseIn, fr);
   $('#m-temp').textContent = t(s && s.tempC);
   $('#m-wind').textContent = s && s.windKmh != null ? `${Math.round(s.windKmh / 1.609)}` : '—';
   $('#tree-note').textContent = [demNote, treeNote].filter(Boolean).join(' ');
@@ -535,8 +542,88 @@ if (qs.get('mock')) document.body.classList.add(`mock-${qs.get('mock')}`);
 
 // ------------------------------------------------------------------ loop
 $('#loading').classList.add('gone');
-const stakeEl = $('#stake3d');
-const stakePos = (() => { const b0 = pos3(...data.base.at); const s0 = pos3(...data.summit.at); const p = b0.clone().lerp(s0, 0.35); p.y = groundY(p.x, p.z); return p; })();
+// ------------------------------------------------------------ season timeline
+// Scrub or play the snowpack from bare ground to peak base using the station's measured
+// daily depth; "Add a storm" layers new snow on top of whatever day is showing.
+let seasons = null; let seasonKey = 'current'; let seasonIdx = 0; let playing = false; let stormIn = 0; let chartMap = null;
+const seasonDays = () => (seasons ? (seasonKey === 'last' ? seasons.last : seasons.current) : []);
+const stationElevM = data.snotel ? data.snotel.elevFt * 0.3048 : (data.base.elev + data.summit.elev) / 2;
+const sTarget = { d0: 0, fresh: 0, fresh72: 0, ice: 0, tree: 0.2, sm: 0, deep: 0, bury: 0, snowing: 0 };
+const sNow = { ...sTarget };
+function fmtDate(iso) { const [y, m, d] = iso.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d, 12)).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }); }
+function applySeason() {
+  const days = seasonDays(); if (!days.length) return;
+  const key = seasonKey === 'typical' ? 'typical' : 'depth';
+  const r = readDay(days, seasonIdx, key);
+  const base = r.base == null ? 0 : r.base; const fresh24 = r.new24 + stormIn; const fresh72 = r.new72 + stormIn;
+  const m = +r.date.slice(5, 7);
+  sTarget.d0 = (base + stormIn * 0.7) * 2.54;
+  sTarget.fresh = Math.min(1, fresh24 / 4); sTarget.fresh72 = Math.min(1, fresh72 / 10);
+  sTarget.ice = r.melt * 0.9; sTarget.tree = Math.max(0.08, Math.min(1, fresh72 / 8));
+  sTarget.sm = (m >= 11 || m <= 3) ? 55 : (m === 10 ? 25 : 35); // machine-made base on groomers (approximate)
+  sTarget.deep = Math.min(1, Math.max(0, (base - 40) / 50)); sTarget.bury = Math.max(0, base * 0.0254 * 0.8);
+  sTarget.snowing = (r.new24 >= 1 && playing) || stormIn > 0 ? 2 : 0;
+  // readout and gauge
+  const fmt = (v) => `${Math.round(v)}″`;
+  $('#s-date').textContent = `${fmtDate(r.date)}${r.date === seasons.today ? ' · today' : ''}`;
+  $('#s-base2').textContent = r.base == null ? 'No reading' : `${fmt(base)} base`;
+  $('#s-new2').textContent = fresh24 >= 0.5 ? `+${fmt(fresh24)} new` : '';
+  $('#s-fresh').textContent = fmt(fresh24); $('#s-72').textContent = `72 h ${fmt(fresh72)}${stormIn ? ', with your storm' : key === 'typical' ? '' : ', measured'}`;
+  $('#s-base').textContent = r.base == null ? '—' : fmt(base);
+  $('#s-src').textContent = key === 'typical' ? 'Typical, from SNOTEL 1991–2020 median' : `SNOTEL ${data.snotel ? data.snotel.name : ''}, ${fmtDate(r.date)}`;
+  setGauge(base, fresh24);
+  drawChart();
+}
+function drawChart() {
+  const days = seasonDays(); if (!days.length) return;
+  const ti = seasonKey === 'current' ? days.findIndex((d) => d.date === seasons.today) : null;
+  chartMap = drawSeason($('#s-chart'), days, seasonKey === 'typical' ? 'typical' : 'depth', seasonIdx, ti >= 0 ? ti : null);
+}
+function setSeasonIdx(i) { const n = seasonDays().length; seasonIdx = Math.max(0, Math.min(n - 1, i)); seasonOn = true; applySeason(); }
+function goToday() {
+  seasonKey = 'current'; document.querySelectorAll('#s-mode button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.m === 'current')));
+  const days = seasonDays(); seasonIdx = Math.max(0, days.findIndex((d) => d.date === seasons.today)); stormIn = 0; $('#s-new').value = 0; $('#s-new-v').textContent = '0″';
+  seasonOn = false; playing = false; $('#s-play').setAttribute('aria-pressed', 'false'); $('#s-play').innerHTML = '&#9654;';
+  drawChart(); applyLook();
+  const r = readDay(days, seasonIdx); $('#s-date').textContent = `${fmtDate(r.date)} · today`; $('#s-base2').textContent = r.base == null ? '' : `${Math.round(r.base)}″ base`; $('#s-new2').textContent = '';
+}
+if (data.snotel) {
+  loadSeasons(data.snotel.triplet).then((sz) => { seasons = sz; $('#s-src2').textContent = `Daily snow depth: NRCS SNOTEL ${data.snotel.name} (${Math.round(data.snotel.elevFt / 10) * 10} ft, ${data.snotel.km} km away)`; goToday(); })
+    .catch((e) => { console.warn(e); $('#s-date').textContent = 'Season history unavailable right now'; });
+} else $('#s-date').textContent = 'No SNOTEL station near this resort';
+{
+  const cv = $('#s-chart'); let drag = false;
+  const at = (e) => { if (!chartMap) return; const r = cv.getBoundingClientRect(); setSeasonIdx(chartMap.idxAt(e.clientX - r.left)); };
+  cv.addEventListener('pointerdown', (e) => { drag = true; cv.setPointerCapture(e.pointerId); playing = false; $('#s-play').setAttribute('aria-pressed', 'false'); $('#s-play').innerHTML = '&#9654;'; at(e); });
+  cv.addEventListener('pointermove', (e) => { if (drag) at(e); });
+  cv.addEventListener('pointerup', () => { drag = false; });
+  cv.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') setSeasonIdx(seasonIdx + 1); if (e.key === 'ArrowLeft') setSeasonIdx(seasonIdx - 1); });
+  cv.tabIndex = 0;
+  $('#s-play').addEventListener('click', (e) => {
+    if (!seasons) return; playing = !playing; e.currentTarget.setAttribute('aria-pressed', String(playing)); e.currentTarget.innerHTML = playing ? '&#10073;&#10073;' : '&#9654;';
+    if (playing) { seasonOn = true; const n = seasonDays().length; if (seasonIdx >= n - 1) seasonIdx = 0; }
+  });
+  document.querySelectorAll('#s-mode button').forEach((b) => b.addEventListener('click', () => {
+    seasonKey = b.dataset.m; document.querySelectorAll('#s-mode button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    if (seasons) { const days = seasonDays(); if (seasonKey === 'current') seasonIdx = Math.max(0, days.findIndex((d) => d.date === seasons.today)); else { let pk = 0; const k = seasonKey === 'typical' ? 'typical' : 'depth'; days.forEach((d, i) => { if ((d[k] || 0) > (days[pk][k] || 0)) pk = i; }); seasonIdx = pk; } setSeasonIdx(seasonIdx); }
+  }));
+  $('#s-new').addEventListener('input', (e) => { stormIn = +e.target.value; $('#s-new-v').textContent = `${stormIn}″`; if (seasons) setSeasonIdx(seasonIdx); });
+  $('#s-live').addEventListener('click', () => { if (seasons) goToday(); });
+}
+let playAcc = 0;
+function seasonTick(dt) {
+  if (playing && seasons) { playAcc += dt; const step = 1 / 6.5; while (playAcc > step) { playAcc -= step; const n = seasonDays().length; if (seasonIdx >= n - 1 || (seasonKey === 'current' && seasonDays()[seasonIdx + 1].depth == null && seasonDays()[seasonIdx].date >= seasons.today)) { playing = false; $('#s-play').setAttribute('aria-pressed', 'false'); $('#s-play').innerHTML = '&#9654;'; break; } setSeasonIdx(seasonIdx + 1); } }
+  if (!seasonOn) return;
+  // ease every snow value toward its target so changes animate instead of popping
+  const k = Math.min(1, dt * (qs.has('frame') ? 60 : 2.5));
+  for (const key of Object.keys(sTarget)) sNow[key] += (sTarget[key] - sNow[key]) * k;
+  snowU.uOk.value = 1; snowU.uD0.value = sNow.d0; snowU.uE0.value = stationElevM;
+  snowU.uGrad.value = Math.max(0.03, profile.ok ? profile.grad : 0.05); snowU.uEb.value = data.base.elev; snowU.uEs.value = data.summit.elev;
+  snowU.uWarmB.value = sNow.ice * 0.8; snowU.uWarmS.value = sNow.ice * 0.5;
+  snowU.uFresh.value = sNow.fresh; snowU.uFresh72.value = sNow.fresh72; snowU.uIce.value = sNow.ice; snowU.uSM.value = sNow.sm; snowU.uDeep.value = sNow.deep;
+  treeU.uTreeSnow.value = sNow.tree; rockU.uBury.value = sNow.bury; rockU.uRockSnow.value = Math.min(0.95, 0.3 + sNow.d0 / 150);
+  flakes.visible = sTarget.snowing > 0; if (flakes.visible) flakes.material.size = 2.2;
+}
 let lensT = 0; let lensK = 0;
 $('#lens').addEventListener('click', (e) => { lensT = lensT ? 0 : 1; e.currentTarget.setAttribute('aria-pressed', String(!!lensT)); document.body.classList.toggle('lens-on', !!lensT); labels.only = lensT ? ['resort', 'run', 'peak'] : null; });
 if (qs.get('lens') === '1') $('#lens').click();
@@ -571,6 +658,7 @@ function tick() {
   if (Math.abs(near - camera.near) / camera.near > 0.15) { camera.near = near; camera.updateProjectionMatrix(); }
   atmo.uCam.value.copy(camera.position);
   snowU.uTime.value = t; treeU.uTime.value = t;
+  seasonTick(dt);
   lensK += (lensT - lensK) * Math.min(1, dt * (qs.has('frame') ? 60 : 3)); snowU.uLens.value = lensK; treeU.uLensT.value = lensK;
   nearGround.update(camera);
   if (qs.get('mock') === 'hud' && introT >= 1) { const sy = surfaceY(camera.position.x, camera.position.z) + 1.7; if (Math.abs(camera.position.y - sy) > 0.05 && !controls.__dragging) camera.position.y = sy; }
@@ -587,14 +675,17 @@ function tick() {
   }
   post.composer.render(dt);
   labels.update(camera, innerWidth, innerHeight, dt);
-  { // the snow stake stands near mid-mountain above the base area
-    const v = stakePos.clone().project(camera); const d = camera.position.distanceTo(stakePos);
-    const on = v.z < 1 && Math.abs(v.x) < 1 && Math.abs(v.y) < 1 && d < 16000 && d > 150;
-    stakeEl.style.opacity = on ? '1' : '0';
-    if (on) stakeEl.style.transform = `translate(${((v.x * 0.5 + 0.5) * innerWidth).toFixed(1)}px, ${((-v.y * 0.5 + 0.5) * innerHeight).toFixed(1)}px) translate(-5px, -100%)`;
-  }
   frames++; fpsT += dt;
-  if (fpsT > 1) { $('#fps').textContent = `${Math.round(frames / fpsT)} fps`; frames = 0; fpsT = 0; }
+  if (fpsT > 1) {
+    const fps = frames / fpsT; $('#fps').textContent = `${Math.round(fps)} fps`; frames = 0; fpsT = 0;
+    // dynamic resolution: hold ~60 fps by trading pixels, never detail
+    if (!qs.has('frame') && !qs.has('pr')) {
+      const maxPR = Math.min(devicePixelRatio || 1, TIER.dpr); let pr = renderer.getPixelRatio();
+      if (fps < 52 && pr > 0.7) pr = Math.max(0.7, pr - (fps < 35 ? 0.3 : 0.12));
+      else if (fps > 59 && pr < maxPR) pr = Math.min(maxPR, pr + 0.1);
+      if (Math.abs(pr - renderer.getPixelRatio()) > 0.01) { renderer.setPixelRatio(pr); post.composer.setPixelRatio(pr); post.setSize(innerWidth, innerHeight); }
+    }
+  }
   requestAnimationFrame(tick);
 }
 requestAnimationFrame(tick);

@@ -3,10 +3,10 @@
 // slope and elevation; the individual rocks are an approximation (no public dataset
 // maps single boulders), so the UI calls them approximate.
 import { THREE } from './vendor.js';
-import { lightPatch } from './lightbake.js?v=1797214637';
-import { withAtmo } from './atmo.js?v=1797214637';
+import { lightPatch } from './lightbake.js?v=1797215936';
+import { withAtmo } from './atmo.js?v=1797215936';
 
-export const rockU = { uRockSnow: { value: 0.7 } };
+export const rockU = { uRockSnow: { value: 0.7 }, uBury: { value: 0 } };
 
 function rockGeometry() {
   const g = new THREE.IcosahedronGeometry(1, 2);
@@ -47,8 +47,10 @@ export function buildRocks({ scene, terr, inner, frame, runMask, tier, shadows }
   const keep = N / Math.max(1, out.length / 5);
   const mesh = new THREE.InstancedMesh(rockGeometry(), withAtmo(new THREE.MeshStandardMaterial({ color: 0x8a847b, roughness: 0.92 }), (sh) => {
     Object.assign(sh.uniforms, rockU);
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vRN;')
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vRN; uniform float uBury;')
+      .replace('#include <project_vertex>', 'vec4 mvPosition = modelMatrix * instanceMatrix * vec4(transformed, 1.); mvPosition.y -= uBury; mvPosition = viewMatrix * mvPosition; gl_Position = projectionMatrix * mvPosition;')
       .replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvRN = normalize(mat3(modelMatrix) * mat3(instanceMatrix) * objectNormal);');
+    sh.vertexShader = sh.vertexShader.replace('vWPos = (modelMatrix * instanceMatrix * vec4(transformed, 1.)).xyz;\n#endif', 'vWPos = (modelMatrix * instanceMatrix * vec4(transformed, 1.)).xyz;\n#endif\nvWPos.y -= uBury;');
     Object.assign(sh.uniforms, { uRA: { value: terr.rockTex.a }, uRN: { value: terr.rockTex.n } });
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uRockSnow; uniform sampler2D uRA, uRN; varying vec3 vRN;')
       .replace('#include <color_fragment>', `#include <color_fragment>
