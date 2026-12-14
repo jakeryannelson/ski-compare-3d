@@ -2,7 +2,7 @@
 // shader, runs painted into the snow (edges, corduroy, moguls), micro detail and
 // sparkle, all inside the shared atmosphere.
 import { THREE } from './vendor.js';
-import { ATMO_GLSL, atmo } from './atmo.js?v=1797210368';
+import { ATMO_GLSL, atmo } from './atmo.js?v=1797210497';
 
 export const snowU = {
   uOk: { value: 0 }, uD0: { value: 0 }, uE0: { value: 3000 }, uGrad: { value: 0 }, uEb: { value: 2900 }, uEs: { value: 3900 },
@@ -243,7 +243,7 @@ export function buildTerrain({ frame, hf, seg, outerImg, innerImg, runMask, rend
           // lens: runs glow softly so they read at any distance; fresh snow glows brighter
           totalEmissiveRadiance += gLensC * gRunK * uLens * (.75 + .5 * uFresh72);
         }`)
-      .replace('#include <fog_fragment>', 'gl_FragColor.rgb = applyAtmo(gl_FragColor.rgb, vWPos);');
+      .replace('#include <fog_fragment>', '{ vec3 cl = gl_FragColor.rgb; gl_FragColor.rgb = mix(applyAtmo(cl, vWPos), cl, uLens * gRunK * .75); }');
   };
   mat.customProgramCacheKey = () => `terrain-v4-${near}`;
   return mat; };
