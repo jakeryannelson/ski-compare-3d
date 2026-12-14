@@ -29,7 +29,10 @@ export async function loadSeasons(triplet, now = new Date()) {
     for (let i = 0; i < days.length; i++) { const a = days[i - 1]?.depth; const b = days[i].depth; days[i].newSnow = a != null && b != null ? Math.max(0, b - a) : null; }
     return days;
   };
-  return { last: mk(y - 1, null), current: mk(y, iso(now)), today: iso(now), station: triplet };
+  // "today" is the station's latest daily reading (the UTC date can run a day ahead of Colorado)
+  const current = mk(y, iso(now)); let today = current[0].date;
+  current.forEach((d) => { if (d.depth != null) today = d.date; });
+  return { last: mk(y - 1, null), current, today, station: triplet };
 }
 
 /** Readout for a day index: base inches, new snow in the last 24 h and 72 h, and whether it's melting. */
