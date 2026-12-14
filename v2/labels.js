@@ -2,7 +2,7 @@
 // fade in and out instead of popping. Run names follow the slope's direction.
 import { THREE } from './vendor.js';
 
-const KIND = { resort: 0, peak: 1, town: 1, lift: 2, run: 3, shield: 2, place: 3 };
+const KIND = { resort: 0, peak: 1, town: 1, poi: 2, lift: 2, run: 3, shield: 2, place: 3 };
 export class Labels {
   constructor(host, max = 14) { this.host = host; this.max = max; this.items = []; this.v = new THREE.Vector3(); this.v2 = new THREE.Vector3(); }
   add({ text, kind, pos, dirTo = null, cls = '', minD = 0, maxD = 20000, sub = '' }) {
