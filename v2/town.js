@@ -3,7 +3,7 @@
 // on top of them (cars, people, chimney smoke, holiday lights, skiers on the runs)
 // is illustrative animation, labeled as such in the UI.
 import { THREE, mergeGeometries } from './vendor.js';
-import { withAtmo, atmo, ATMO_GLSL as ATMO } from './atmo.js?v=1797212113';
+import { withAtmo, atmo, ATMO_GLSL as ATMO } from './atmo.js?v=1797212243';
 
 const PALETTE = [0xf2c14e, 0xe76f51, 0x6cb4c7, 0xf4ede1, 0x8fc49a, 0xf4a259, 0x5b8bd9, 0xd96b6b, 0xfaf3e3, 0xb69ad6];
 const LODGE = [0x8a5a3c, 0x9c4f34, 0x6e4b33, 0xa86b45];
@@ -193,7 +193,7 @@ export function buildTown({ scene, frame, osm, groundY, heightAt, center, radius
       area = Math.abs(area) / 2;
       let gMin = Infinity; let gMax = -Infinity;
       for (const p of ring) { const y = groundY(p[0], p[1]); gMin = Math.min(gMin, y); gMax = Math.max(gMax, y); }
-      const h = (bd.id * 2654435761) >>> 0; const lit = (h % 1000) / 1000;
+      let h = bd.id | 0; h = Math.imul(h ^ (h >>> 16), 0x45d9f3b); h = Math.imul(h ^ (h >>> 16), 0x45d9f3b); h = (h ^ (h >>> 16)) >>> 0; const lit = (h % 1000) / 1000;
       const cx = ring.reduce((a, p) => a + p[0], 0) / ring.length; const cz = ring.reduce((a, p) => a + p[1], 0) / ring.length;
       const onMain = !isMtn && mainsXZ.length && distMain(cx, cz) < 34 && area < 1400;
       // atlas cells: [upper wall col,row, ground floor col,row, roof col,row]
