@@ -2,7 +2,7 @@
 // shader, runs painted into the snow (edges, corduroy, moguls), micro detail and
 // sparkle, all inside the shared atmosphere.
 import { THREE } from './vendor.js';
-import { ATMO_GLSL, atmo } from './atmo.js?v=1797210497';
+import { ATMO_GLSL, atmo } from './atmo.js?v=1797210624';
 
 export const snowU = {
   uOk: { value: 0 }, uD0: { value: 0 }, uE0: { value: 3000 }, uGrad: { value: 0 }, uEb: { value: 2900 }, uEs: { value: 3900 },
@@ -204,7 +204,7 @@ export function buildTerrain({ frame, hf, seg, outerImg, innerImg, runMask, rend
           // continuous: bare (red) to thin (amber) at 20 cm, to good (green) by 50 cm, so aspect and elevation show
           vec3 lc = eff < 20. ? mix(vec3(.9, .2, .14), vec3(1., .66, .1), eff / 20.) : mix(vec3(1., .66, .1), vec3(.1, .78, .4), clamp((eff - 20.) / 30., 0., 1.));
           gLensC = lc;
-          base = mix(base, mix(grey, lc * .55, gRunK), uLens);
+          base = mix(base, mix(grey, lc * .28, gRunK), uLens);
         }
         diffuseColor.rgb = base;
         // normal detail: corduroy along groomers, moguls on blacks, ripples elsewhere
@@ -241,7 +241,7 @@ export function buildTerrain({ frame, hf, seg, outerImg, innerImg, runMask, rend
           float facing = pow(max(dot(reflect(-uSunDir, normalize(vWN)), v), 0.), 12.);
           totalEmissiveRadiance += vec3(1.) * sp * facing * 1.4 * (1. - smoothstep(200., 1500., length(vWPos - uCam)));
           // lens: runs glow softly so they read at any distance; fresh snow glows brighter
-          totalEmissiveRadiance += gLensC * gRunK * uLens * (.75 + .5 * uFresh72);
+          totalEmissiveRadiance += gLensC * gRunK * uLens * (.28 + .3 * uFresh72);
         }`)
       .replace('#include <fog_fragment>', '{ vec3 cl = gl_FragColor.rgb; gl_FragColor.rgb = mix(applyAtmo(cl, vWPos), cl, uLens * gRunK * .75); }');
   };
