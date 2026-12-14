@@ -1,12 +1,12 @@
 // Ski Compare 3D, renderer v2: Breckenridge style frames and the base for the full build.
 import { THREE, MapControls, SunCalc } from './vendor.js';
-import { Frame, loadHeightfield, loadImagery, loadOsm } from './geo.js?v=1797206897';
-import { atmo, withAtmo } from './atmo.js?v=1797206897';
-import { buildTerrain, buildRunMask, snowU } from './terrain.js?v=1797206897';
-import { Trees, treeU, treesFromImagery } from './trees.js?v=1797206897';
-import { buildLifts } from './lifts.js?v=1797206897';
-import { Labels } from './labels.js?v=1797206897';
-import { buildPost } from './post.js?v=1797206897';
+import { Frame, loadHeightfield, loadImagery, loadOsm } from './geo.js?v=1797206989';
+import { atmo, withAtmo } from './atmo.js?v=1797206989';
+import { buildTerrain, buildRunMask, snowU } from './terrain.js?v=1797206989';
+import { Trees, treeU, treesFromImagery } from './trees.js?v=1797206989';
+import { buildLifts } from './lifts.js?v=1797206989';
+import { Labels } from './labels.js?v=1797206989';
+import { buildPost } from './post.js?v=1797206989';
 import { refreshWeather, getWeather, snowingNow, freshSnow } from '../js/weather.js';
 import { snowProfile, runCoverage } from '../js/snowmodel.js';
 
@@ -51,7 +51,7 @@ const inner = new Frame([b[0] - 0.04, b[1] - 0.03, b[2] + 0.04, b[3] + 0.03]);
 const frame = new Frame([b[0] - 0.13, b[1] - 0.1, b[2] + 0.13, b[3] + 0.1]);
 refreshWeather([meta]).catch(() => {});
 let treeMeta = null;
-const treeMetaP = fetch(`../data/trees/${RESORT}.json?v=1797206897`).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+const treeMetaP = fetch(`../data/trees/${RESORT}.json?v=1797206989`).then((r) => (r.ok ? r.json() : null)).catch(() => null);
 status('Terrain');
 const hf = await loadHeightfield(frame, TIER.demZ, (d, n) => status(`Terrain ${d}/${n}`));
 status('Aerial imagery');
@@ -108,7 +108,7 @@ const trees = new Trees(scene, TIER);
 treeMeta = await treeMetaP;
 let treeNote = '';
 async function loadBakedTrees() {
-  const buf = await (await fetch(`../data/trees/${RESORT}.bin?v=1797206897`)).arrayBuffer();
+  const buf = await (await fetch(`../data/trees/${RESORT}.bin?v=1797206989`)).arrayBuffer();
   const dv = new DataView(buf); const n = buf.byteLength / 6; const bb = treeMeta.bbox;
   const stride = Math.max(1, Math.ceil(n / TIER.treesMax));
   const out = new Float32Array(Math.ceil(n / stride) * 5); let k = 0;
@@ -272,8 +272,6 @@ function applyLook() {
   const day = smooth(-0.1, 0.15, alt); const night = 1 - smooth(-0.16, 0.0, alt);
   const golden = smooth(-0.04, 0.05, alt) * (1 - smooth(0.12, 0.32, alt));
   const storm = smooth(0.6, 1, cloud) * day;
-  sky.material.uniforms.sunPosition.value.copy(dir);
-  sky.material.uniforms.mieDirectionalG.value = 0.82;
   const warmth = smooth(0.0, 0.4, alt);
   sun.color.setRGB(1, 0.58 + 0.42 * warmth, 0.36 + 0.64 * warmth);
   sun.intensity = 3.4 * smooth(-0.02, 0.2, alt) * (1 - cloud * 0.82);
