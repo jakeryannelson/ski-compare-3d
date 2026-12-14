@@ -2,7 +2,7 @@
 // rope line draped on the terrain that stays readable from far away, real-looking
 // poles with rope when you're close, and "Ski area boundary" tags along it.
 import { THREE } from './vendor.js';
-import { withAtmo } from './atmo.js?v=1797214477';
+import { withAtmo } from './atmo.js?v=1797214637';
 
 export function buildBoundary({ scene, data, frame, groundY, labels, shadows }) {
   const rings = (data.boundaryRings || []).filter((r) => r.length > 3);

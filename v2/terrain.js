@@ -2,8 +2,8 @@
 // shader, runs painted into the snow (edges, corduroy, moguls), micro detail and
 // sparkle, all inside the shared atmosphere.
 import { THREE } from './vendor.js';
-import { lightPatch } from './lightbake.js?v=1797214477';
-import { ATMO_GLSL, atmo } from './atmo.js?v=1797214477';
+import { lightPatch } from './lightbake.js?v=1797214637';
+import { ATMO_GLSL, atmo } from './atmo.js?v=1797214637';
 
 export const snowU = {
   uOk: { value: 0 }, uD0: { value: 0 }, uE0: { value: 3000 }, uGrad: { value: 0 }, uEb: { value: 2900 }, uEs: { value: 3900 },

@@ -3,8 +3,8 @@
 // slope and elevation; the individual rocks are an approximation (no public dataset
 // maps single boulders), so the UI calls them approximate.
 import { THREE } from './vendor.js';
-import { lightPatch } from './lightbake.js?v=1797214477';
-import { withAtmo } from './atmo.js?v=1797214477';
+import { lightPatch } from './lightbake.js?v=1797214637';
+import { withAtmo } from './atmo.js?v=1797214637';
 
 export const rockU = { uRockSnow: { value: 0.7 } };
 
