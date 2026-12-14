@@ -2,7 +2,7 @@
 // shader, runs painted into the snow (edges, corduroy, moguls), micro detail and
 // sparkle, all inside the shared atmosphere.
 import { THREE } from './vendor.js';
-import { ATMO_GLSL, atmo } from './atmo.js?v=1797206752';
+import { ATMO_GLSL, atmo } from './atmo.js?v=1797206897';
 
 export const snowU = {
   uOk: { value: 0 }, uD0: { value: 0 }, uE0: { value: 3000 }, uGrad: { value: 0 }, uEb: { value: 2900 }, uEs: { value: 3900 },

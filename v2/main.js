@@ -1,12 +1,12 @@
 // Ski Compare 3D, renderer v2: Breckenridge style frames and the base for the full build.
-import { THREE, MapControls, Sky, SunCalc } from './vendor.js';
-import { Frame, loadHeightfield, loadImagery, loadOsm } from './geo.js?v=1797206752';
-import { atmo, withAtmo } from './atmo.js?v=1797206752';
-import { buildTerrain, buildRunMask, snowU } from './terrain.js?v=1797206752';
-import { Trees, treeU, treesFromImagery } from './trees.js?v=1797206752';
-import { buildLifts } from './lifts.js?v=1797206752';
-import { Labels } from './labels.js?v=1797206752';
-import { buildPost } from './post.js?v=1797206752';
+import { THREE, MapControls, SunCalc } from './vendor.js';
+import { Frame, loadHeightfield, loadImagery, loadOsm } from './geo.js?v=1797206897';
+import { atmo, withAtmo } from './atmo.js?v=1797206897';
+import { buildTerrain, buildRunMask, snowU } from './terrain.js?v=1797206897';
+import { Trees, treeU, treesFromImagery } from './trees.js?v=1797206897';
+import { buildLifts } from './lifts.js?v=1797206897';
+import { Labels } from './labels.js?v=1797206897';
+import { buildPost } from './post.js?v=1797206897';
 import { refreshWeather, getWeather, snowingNow, freshSnow } from '../js/weather.js';
 import { snowProfile, runCoverage } from '../js/snowmodel.js';
 
@@ -51,7 +51,7 @@ const inner = new Frame([b[0] - 0.04, b[1] - 0.03, b[2] + 0.04, b[3] + 0.03]);
 const frame = new Frame([b[0] - 0.13, b[1] - 0.1, b[2] + 0.13, b[3] + 0.1]);
 refreshWeather([meta]).catch(() => {});
 let treeMeta = null;
-const treeMetaP = fetch(`../data/trees/${RESORT}.json?v=1797206752`).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+const treeMetaP = fetch(`../data/trees/${RESORT}.json?v=1797206897`).then((r) => (r.ok ? r.json() : null)).catch(() => null);
 status('Terrain');
 const hf = await loadHeightfield(frame, TIER.demZ, (d, n) => status(`Terrain ${d}/${n}`));
 status('Aerial imagery');
@@ -76,10 +76,27 @@ if (TIER.shadows) {
   Object.assign(sun.shadow.camera, { left: -s, right: s, top: s, bottom: -s, near: 100, far: 140000 });
   sun.shadow.bias = -0.0003; sun.shadow.normalBias = 25;
 }
-const sky = new Sky(); sky.scale.setScalar(250000); scene.add(sky);
-// three's Sky outputs raw radiance; scale it into the same range as the lit scene
-sky.material.uniforms.uSkyGain = { value: 0.06 };
-sky.material.fragmentShader = sky.material.fragmentShader.replace('void main', 'uniform float uSkyGain;\nvoid main').replace('gl_FragColor = vec4( texColor, 1.0 );', 'gl_FragColor = vec4( texColor * uSkyGain, 1.0 );');
+// Art-directed sky: zenith-to-horizon gradient, sun disc and glow, stars at night.
+// The horizon color also drives the distance haze so land and sky meet cleanly.
+const skyU = { uZen: { value: new THREE.Color() }, uHor: { value: new THREE.Color() }, uSunD: { value: new THREE.Vector3(0, 1, 0) },
+  uSunC: { value: new THREE.Color(1, 0.9, 0.75) }, uGlow: { value: 1 }, uNightS: { value: 0 }, uCloud: { value: 0 }, uGain: { value: 1.7 } };
+const sky = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 24), new THREE.ShaderMaterial({
+  uniforms: skyU, side: THREE.BackSide, depthWrite: false, fog: false,
+  vertexShader: 'varying vec3 vD; void main(){ vD = normalize(position); vec4 p = projectionMatrix * modelViewMatrix * vec4(position, 1.); gl_Position = p.xyww; }',
+  fragmentShader: `uniform vec3 uZen, uHor, uSunD, uSunC; uniform float uGlow, uNightS, uCloud, uGain; varying vec3 vD;
+    float h(vec3 p){ p = fract(p * .3183 + .1); p *= 17.; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+    void main(){
+      vec3 d = normalize(vD); float up = max(d.y, 0.);
+      vec3 c = mix(uHor, uZen, pow(up, .55));
+      c = mix(c, uHor * .8, smoothstep(0., -.08, d.y));
+      float s = max(dot(d, normalize(uSunD)), 0.);
+      c += uSunC * (pow(s, 6.) * .35 + pow(s, 64.) * .5) * uGlow * (1. - uCloud * .8);
+      c += uSunC * smoothstep(.9996, .99985, s) * 30. * (1. - uCloud) * step(0., uSunD.y + .02);
+      vec3 q = floor(d * 700.); float st = step(.9985, h(q)) * up * uNightS * (1. - uCloud);
+      c += vec3(st * 1.5);
+      gl_FragColor = vec4(c * uGain, 1.);
+    }` }));
+sky.scale.setScalar(200000); sky.frustumCulled = false; sky.renderOrder = -1; scene.add(sky);
 
 // --------------------------------------------------------------------- lifts
 const liftGroup = new THREE.Group(); scene.add(liftGroup);
@@ -91,7 +108,7 @@ const trees = new Trees(scene, TIER);
 treeMeta = await treeMetaP;
 let treeNote = '';
 async function loadBakedTrees() {
-  const buf = await (await fetch(`../data/trees/${RESORT}.bin?v=1797206752`)).arrayBuffer();
+  const buf = await (await fetch(`../data/trees/${RESORT}.bin?v=1797206897`)).arrayBuffer();
   const dv = new DataView(buf); const n = buf.byteLength / 6; const bb = treeMeta.bbox;
   const stride = Math.max(1, Math.ceil(n / TIER.treesMax));
   const out = new Float32Array(Math.ceil(n / stride) * 5); let k = 0;
@@ -256,12 +273,6 @@ function applyLook() {
   const golden = smooth(-0.04, 0.05, alt) * (1 - smooth(0.12, 0.32, alt));
   const storm = smooth(0.6, 1, cloud) * day;
   sky.material.uniforms.sunPosition.value.copy(dir);
-  const SU = sky.material.uniforms;
-  SU.turbidity.value = 1.2 + cloud * 9;
-  SU.rayleigh.value = 3 - cloud * 1.8 + golden * 0.6;
-  SU.mieCoefficient.value = 0.002 + cloud * 0.02;
-  SU.cloudCoverage.value = Math.min(1, cloud * 1.1);
-  SU.cloudDensity.value = 0.35 + cloud * 0.6;
   sky.material.uniforms.mieDirectionalG.value = 0.82;
   const warmth = smooth(0.0, 0.4, alt);
   sun.color.setRGB(1, 0.58 + 0.42 * warmth, 0.36 + 0.64 * warmth);
@@ -276,7 +287,16 @@ function applyLook() {
   sun.target.position.copy(mid); sun.position.copy(mid).addScaledVector(alt > 0.02 ? dir : new THREE.Vector3(0.3, 0.8, 0.2), 70000);
   // atmosphere: blue distance haze, warm toward the sun at golden hour, grey in storms
   atmo.uSunDir.value.copy(dir);
-  const haze = new THREE.Color().setRGB(0.42 + 0.08 * day, 0.55 + 0.09 * day, 0.82 + 0.08 * day).lerp(new THREE.Color(0.78, 0.8, 0.83), storm).lerp(new THREE.Color(0.05, 0.07, 0.13), night);
+  // sky palette by light: day, golden hour, night, storm (sRGB hex, blended in linear)
+  const P = (z, hh) => [new THREE.Color(z), new THREE.Color(hh)];
+  const looks = [[P(0x2a63b8, 0xb9d3ec), day * (1 - golden) * (1 - storm)], [P(0x34528f, 0xf0b48a), golden * (1 - storm)],
+    [P(0x040a17, 0x13233a), night], [P(0x7d8794, 0xb3bac3), storm]];
+  const tw = looks.reduce((a, l) => a + l[1], 0) || 1;
+  const zen = new THREE.Color(0, 0, 0); const hor = new THREE.Color(0, 0, 0);
+  for (const [[z, hh], w] of looks) { zen.r += z.r * w / tw; zen.g += z.g * w / tw; zen.b += z.b * w / tw; hor.r += hh.r * w / tw; hor.g += hh.g * w / tw; hor.b += hh.b * w / tw; }
+  skyU.uZen.value.copy(zen); skyU.uHor.value.copy(hor); skyU.uSunD.value.copy(dir); skyU.uNightS.value = night; skyU.uCloud.value = Math.min(1, cloud);
+  skyU.uSunC.value.setRGB(1, 0.62 + 0.3 * warmth, 0.4 + 0.45 * warmth); skyU.uGlow.value = 0.6 + golden * 1.2;
+  const haze = hor.clone().multiplyScalar(skyU.uGain.value);
   atmo.uHaze.value.copy(haze);
   atmo.uSunTint.value.setRGB(1, 0.72 + 0.2 * warmth, 0.5 + 0.35 * warmth);
   atmo.uDensity.value = Math.min(0.0012, 0.000011 + 0.06 / Math.max(1500, vis) + storm * 0.00015);
@@ -463,4 +483,4 @@ function tick() {
   requestAnimationFrame(tick);
 }
 requestAnimationFrame(tick);
-window.__v2 = { terr, sun, hemi, sky, atmo, snowU, treeU, renderer, scene, camera, controls, trees, post, profile: () => profile, treeMeta, applyLook };
+window.__v2 = { terr, sun, hemi, sky, skyU, atmo, snowU, treeU, renderer, scene, camera, controls, trees, post, profile: () => profile, treeMeta, applyLook };
