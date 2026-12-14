@@ -1,14 +1,14 @@
 // Ski Compare 3D, renderer v2: Breckenridge style frames and the base for the full build.
 import { THREE, MapControls, SunCalc } from './vendor.js';
-import { Frame, loadHeightfield, loadImagery, loadOsm } from './geo.js?v=1797208897';
-import { atmo, withAtmo } from './atmo.js?v=1797208897';
-import { buildTerrain, buildRunMask, snowU } from './terrain.js?v=1797208897';
-import { Trees, treeU, treesFromImagery } from './trees.js?v=1797208897';
-import { buildLifts } from './lifts.js?v=1797208897';
-import { Labels } from './labels.js?v=1797208897';
-import { NearGround } from './near.js?v=1797208897';
-import { buildTown } from './town.js?v=1797208897';
-import { buildPost } from './post.js?v=1797208897';
+import { Frame, loadHeightfield, loadImagery, loadOsm } from './geo.js?v=1797209021';
+import { atmo, withAtmo } from './atmo.js?v=1797209021';
+import { buildTerrain, buildRunMask, snowU } from './terrain.js?v=1797209021';
+import { Trees, treeU, treesFromImagery } from './trees.js?v=1797209021';
+import { buildLifts } from './lifts.js?v=1797209021';
+import { Labels } from './labels.js?v=1797209021';
+import { NearGround } from './near.js?v=1797209021';
+import { buildTown } from './town.js?v=1797209021';
+import { buildPost } from './post.js?v=1797209021';
 import { refreshWeather, getWeather, snowingNow, freshSnow } from '../js/weather.js';
 import { snowProfile, runCoverage } from '../js/snowmodel.js';
 
@@ -23,7 +23,7 @@ const QI = { low: 0, med: 1, high: 2 }[qs.get('q')] ?? (coarse ? 1 : 2);
 const TIER = [
   { name: 'Low', demZ: 12, seg: 260, innerZ: 14, outerZ: 12, shadows: false, dpr: 1, ao: false, bloom: false, msaa: 0, treesMax: 120000, treesNear: 6000, treesMid: 25000, treeNearR: 350, treeMidR: 2200, treesHero: 0, treeHeroR: 0, nearN: 0, nearStep: 2, cars: 40, people: 60, skiers: 80, chimneys: 30 },
   { name: 'Medium', demZ: 13, seg: 420, innerZ: 14, outerZ: 13, shadows: false, dpr: 1.5, ao: false, bloom: true, msaa: 0, treesMax: 350000, treesNear: 15000, treesMid: 80000, treeNearR: 600, treeMidR: 3500, treesHero: 1200, treeHeroR: 130, nearN: 200, nearStep: 2, cars: 110, people: 180, skiers: 200, chimneys: 80 },
-  { name: 'High', demZ: 13, seg: 820, innerZ: 15, outerZ: 13, shadows: true, dpr: 2, ao: true, bloom: true, msaa: 4, treesMax: 1500000, treesNear: 60000, treesMid: 320000, treeNearR: 1100, treeMidR: 6500, treesHero: 4500, treeHeroR: 230, nearN: 320, nearStep: 1.5, cars: 240, people: 420, skiers: 420, chimneys: 160 },
+  { name: 'High', demZ: 13, seg: 820, innerZ: 15, outerZ: 13, shadows: true, dpr: 2, ao: true, bloom: true, msaa: 4, treesMax: 1500000, treesNear: 60000, treesMid: 320000, treeNearR: 1100, treeMidR: 6500, treesHero: 2600, treeHeroR: 200, nearN: 320, nearStep: 1.5, cars: 240, people: 420, skiers: 420, chimneys: 160 },
 ][QI];
 
 // ---------------------------------------------------------------- renderer
@@ -53,7 +53,7 @@ const inner = new Frame([b[0] - 0.04, b[1] - 0.03, b[2] + 0.04, b[3] + 0.03]);
 const frame = new Frame([b[0] - 0.13, b[1] - 0.1, b[2] + 0.13, b[3] + 0.1]);
 refreshWeather([meta]).catch(() => {});
 let treeMeta = null;
-const treeMetaP = fetch(`../data/trees/${RESORT}.json?v=1797208897`).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+const treeMetaP = fetch(`../data/trees/${RESORT}.json?v=1797209021`).then((r) => (r.ok ? r.json() : null)).catch(() => null);
 status('Terrain');
 const hf = await loadHeightfield(frame, TIER.demZ, (d, n) => status(`Terrain ${d}/${n}`));
 status('Aerial imagery');
@@ -142,7 +142,7 @@ const trees = new Trees(scene, TIER);
 treeMeta = await treeMetaP;
 let treeNote = '';
 async function loadBakedTrees() {
-  const buf = await (await fetch(`../data/trees/${RESORT}.bin?v=1797208897`)).arrayBuffer();
+  const buf = await (await fetch(`../data/trees/${RESORT}.bin?v=1797209021`)).arrayBuffer();
   const dv = new DataView(buf); const n = buf.byteLength / 6; const bb = treeMeta.bbox;
   const stride = Math.max(1, Math.ceil(n / TIER.treesMax));
   const out = new Float32Array(Math.ceil(n / stride) * 5); let k = 0;

@@ -3,7 +3,7 @@
 // data (real positions and heights) or, until that exists, by an approximation
 // from the aerial photo, which the UI labels as approximate.
 import { THREE, mergeGeometries } from './vendor.js';
-import { ATMO_GLSL, atmo, withAtmo } from './atmo.js?v=1797208897';
+import { ATMO_GLSL, atmo, withAtmo } from './atmo.js?v=1797209021';
 
 export const treeU = { uTime: { value: 0 }, uWind: { value: 0.3 }, uTreeSnow: { value: 0.5 }, uSunDirT: { value: new THREE.Vector3(0, 1, 0) }, uNightT: { value: 0 } };
 const CONIFER = 0; const ASPEN = 1;
@@ -74,7 +74,7 @@ function treeVertex(widthK) {
 }
 
 function meshMaterial(widthK, aspen) {
-  const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, flatShading: false, alphaHash: aspen });
+  const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, flatShading: false, alphaHash: aspen, envMapIntensity: 0.35 });
   withAtmo(m, (sh) => {
     Object.assign(sh.uniforms, treeU);
     sh.vertexShader = sh.vertexShader
@@ -88,9 +88,9 @@ function meshMaterial(widthK, aspen) {
       .replace('#include <common>', '#include <common>\nuniform float uTreeSnow; varying vec3 vTN; varying float vTY; varying float vSd;')
       .replace('#include <color_fragment>', `#include <color_fragment>
         float up = smoothstep(.15, .75, vTN.y);
-        float speck = fract(sin(dot(floor(vWPos.xz * 2.) + floor(vWPos.y * 2.), vec2(12.9898, 78.233))) * 43758.5453);
+        float speck = .5 + .5 * sin(vWPos.x * 1.7 + sin(vWPos.y * 2.3) * 2.) * sin(vWPos.z * 1.9 + vWPos.y * 1.1);
         // needle clumps, darker undersides, a little hue variety per tree
-        float clump = fract(sin(dot(floor(vWPos * 5.), vec3(12.9898, 78.233, 37.719))) * 43758.5453);
+        float clump = .5 + .5 * sin(vWPos.x * 4.1 + vWPos.y * 3.3) * sin(vWPos.z * 3.7 - vWPos.y * 2.9);
         diffuseColor.rgb *= (.72 + .5 * clump) * mix(.5, 1., smoothstep(-.3, .5, vTN.y)) * (.85 + .3 * vSd);
         diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(.85, 1., 1.15), step(.5, fract(vSd * 7.)));
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.86, .89, .95), uTreeSnow * up * (.55 + .45 * speck) * step(.18, vTY));`);
@@ -210,22 +210,23 @@ function heroConifer() {
   for (let k = 0; k < TS; k++) { const a = k * 2; I.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
   // dense inner core so the crown doesn't read as see-through
   const CS = 10; const c0 = P.length / 3; const rows = 6;
-  for (let j = 0; j <= rows; j++) { const y = 0.1 + 0.88 * j / rows; const r = radius(y) * 0.5; for (let k = 0; k <= CS; k++) { const a = k / CS * Math.PI * 2; push([Math.cos(a) * r, y, Math.sin(a) * r], [Math.cos(a) * 0.8, 0.6, Math.sin(a) * 0.8], [0.47 + (k / CS) * 0.06, 0.1 + 0.6 * j / rows], [0.7, 0.7, 0.7]); } }
+  for (let j = 0; j <= rows; j++) { const y = 0.1 + 0.88 * j / rows; const r = radius(y) * 0.32; for (let k = 0; k <= CS; k++) { const a = k / CS * Math.PI * 2; push([Math.cos(a) * r, y, Math.sin(a) * r], [Math.cos(a), 0.15, Math.sin(a)], [0.47 + (k / CS) * 0.06, 0.1 + 0.6 * j / rows], [0.4, 0.4, 0.4]); } }
   for (let j = 0; j < rows; j++) for (let k = 0; k < CS; k++) { const a = c0 + j * (CS + 1) + k; const b = a + CS + 1; I.push(a, b, a + 1, a + 1, b, b + 1); }
   // boughs: drooping alpha-tested needle sprays in whorls
-  const T = 19;
+  const T = 24;
   for (let i = 0; i < T; i++) {
     const y0 = 0.07 + 0.9 * Math.pow(i / (T - 1), 1.08);
-    const R = radius(y0); const nb = Math.max(4, Math.round(5 + R / 0.13 * 4));
+    const R = radius(y0); const nb = Math.max(5, Math.round(6 + R / 0.13 * 5));
     const droop = 0.42 - 0.3 * (i / T);
     for (let b = 0; b < nb; b++) {
       const a = i * 2.39996 + b * (Math.PI * 2 / nb) + (rnd() - 0.5) * 0.5;
       const L = R * (0.85 + rnd() * 0.35); const dx = Math.cos(a); const dz = Math.sin(a);
-      const ax = -dz; const az = dx; const bank = (rnd() - 0.5) * 0.5;
+      for (const tilt of [0, 1]) {
+      const ax = -dz; const az = dx; const bank = tilt ? 0.85 * (rnd() < 0.5 ? -1 : 1) : (rnd() - 0.5) * 0.35;
       const S = 4; const base = P.length / 3;
       for (let k = 0; k <= S; k++) {
         const t = k / S; const h = t * L; const y = y0 - droop * L * Math.pow(t, 1.6) + 0.06 * L * Math.pow(t, 4);
-        const w = L * 0.62 * (0.35 + 0.65 * Math.sin(Math.PI * Math.min(1, 0.15 + t * 0.95)));
+        const w = L * (tilt ? 0.55 : 0.85) * (0.35 + 0.65 * Math.sin(Math.PI * Math.min(1, 0.15 + t * 0.95)));
         const cxp = dx * h; const czp = dz * h;
         // soft "volume" normal: outward from the crown axis, biased up, so needles light like a canopy not a card
         const nrm = (sx) => { const nx = dx * 0.7 + ax * sx * 0.3; const nz = dz * 0.7 + az * sx * 0.3; const ny = 0.55 + bank * sx; const l = Math.hypot(nx, ny, nz); return [nx / l, ny / l, nz / l]; };
@@ -234,6 +235,7 @@ function heroConifer() {
         push([cxp - ax * w * 0.5, y - bank * w * 0.5, czp - az * w * 0.5], nrm(-1), [0, t * 0.74], [shade, shade, shade]);
       }
       for (let k = 0; k < S; k++) { const q = base + k * 2; I.push(q, q + 2, q + 1, q + 1, q + 2, q + 3); }
+      }
     }
   }
   const g = new THREE.BufferGeometry();
@@ -270,7 +272,7 @@ function heroAspen() {
 }
 
 function heroMaterial(widthK) {
-  const m = new THREE.MeshStandardMaterial({ map: treeAtlas(), vertexColors: true, roughness: 0.85, alphaTest: 0.42, side: THREE.DoubleSide });
+  const m = new THREE.MeshStandardMaterial({ map: treeAtlas(), vertexColors: true, roughness: 0.85, alphaTest: 0.42, side: THREE.DoubleSide, envMapIntensity: 0.35 });
   m.alphaToCoverage = true;
   withAtmo(m, (sh) => {
     Object.assign(sh.uniforms, treeU);
@@ -286,8 +288,12 @@ function heroMaterial(widthK) {
         diffuseColor.rgb *= .85 + .3 * vSd;
         // snow sits on the tops of boughs, in clumps, more on the lower, wider whorls
         float foliage = step(vMapUv.y, .75);
-        float clumpS = fract(sin(dot(floor(vWPos * 3.), vec3(12.9898, 78.233, 37.719))) * 43758.5453);
-        float snowA = uTreeSnow * smoothstep(.35, .8, vTN.y) * smoothstep(.25, .75, clumpS + uTreeSnow * .4) * foliage * (gl_FrontFacing ? 1. : .4);
+        vec3 q3 = vWPos * 1.7; vec3 qi = floor(q3); vec3 qf = fract(q3); qf = qf * qf * (3. - 2. * qf);
+        #define H3(o) fract(sin(dot(qi + o, vec3(12.9898, 78.233, 37.719))) * 43758.5453)
+        float clumpS = mix(mix(mix(H3(vec3(0,0,0)), H3(vec3(1,0,0)), qf.x), mix(H3(vec3(0,1,0)), H3(vec3(1,1,0)), qf.x), qf.y),
+                           mix(mix(H3(vec3(0,0,1)), H3(vec3(1,0,1)), qf.x), mix(H3(vec3(0,1,1)), H3(vec3(1,1,1)), qf.x), qf.y), qf.z);
+        float isBough = step(.7, vColor.r);
+        float snowA = uTreeSnow * smoothstep(.3, .75, vTN.y) * smoothstep(.35, .7, clumpS + uTreeSnow * .35) * foliage * isBough * (gl_FrontFacing ? 1. : .5);
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.9, .93, .98), snowA);`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
         // light through the needles when the sun is behind the tree
