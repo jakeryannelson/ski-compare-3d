@@ -3,7 +3,7 @@
 // on top of them (cars, people, chimney smoke, holiday lights, skiers on the runs)
 // is illustrative animation, labeled as such in the UI.
 import { THREE, mergeGeometries } from './vendor.js';
-import { withAtmo } from './atmo.js?v=1797209021';
+import { withAtmo } from './atmo.js?v=1797209164';
 
 const PALETTE = [0xc9b79c, 0x8e5b4f, 0x5f7a83, 0xd8d2c4, 0x6f7f5c, 0xb8894f, 0x3f4e5c, 0xa65f3e, 0xe2ddd2, 0x7d6a8a];
 const CARS = [0xf4f4f2, 0x1d1f22, 0xb8bcc2, 0x9a1b1e, 0x1f4e8c, 0x2f5d3a, 0xd9a521, 0x5a5f66, 0xe8e4da, 0x7a2b3c];
@@ -138,7 +138,7 @@ export function buildTown({ scene, frame, osm, groundY, heightAt, center, radius
         .replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvRoof = aRoof; vLit = aLit; vBN = normalize(mat3(modelMatrix) * objectNormal);');
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uNightB, uRoofSnow; varying float vRoof, vLit; varying vec3 vBN;')
         .replace('#include <color_fragment>', `#include <color_fragment>
-          float sn = vRoof * uRoofSnow * smoothstep(.2, .6, vBN.y) * (.85 + .15 * fract(sin(dot(floor(vWPos.xz * .7), vec2(12.9898, 78.233))) * 43758.5453));
+          float sn = vRoof * uRoofSnow * smoothstep(.2, .6, abs(vBN.y)) * (.85 + .15 * fract(sin(dot(floor(vWPos.xz * .7), vec2(12.9898, 78.233))) * 43758.5453));
           diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.92, .94, .99), clamp(sn * 1.2, 0., 1.));
           // trim and corner boards on walls
           float trim = (1. - vRoof) * step(.92, fract(vWPos.y / 3.0)) ;
@@ -148,8 +148,8 @@ export function buildTown({ scene, frame, osm, groundY, heightAt, center, radius
             vec2 w = vec2((vWPos.x + vWPos.z) / 2.4, vWPos.y / 3.0);
             float win = step(.32, fract(w.x)) * step(fract(w.x), .74) * step(.3, fract(w.y)) * step(fract(w.y), .78);
             float on = step(.36, fract(sin(dot(floor(w), vec2(12.9898, 78.233)) + vLit * 43.1) * 43758.5453));
-            totalEmissiveRadiance += vec3(1., .64, .3) * 3.4 * win * on * uNightB;
-            diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.22, .27, .33), win * (1. - uNightB) * .8);
+            totalEmissiveRadiance += vec3(1., .48, .16) * 2.2 * win * on * uNightB;
+            diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.25, .3, .36), win * (1. - uNightB) * .45);
           }`);
     });
     const mesh = new THREE.Mesh(g, m); mesh.castShadow = tier.shadows; mesh.receiveShadow = tier.shadows; group.add(mesh);
@@ -159,7 +159,7 @@ export function buildTown({ scene, frame, osm, groundY, heightAt, center, radius
   const key = (p) => `${Math.round(p[0] / 4)},${Math.round(p[1] / 4)}`;
   const nodes = new Map();
   lines.forEach((ln, i) => { for (const [end, s] of [[ln.L.pts[0], 0], [ln.L.pts[ln.L.pts.length - 1], 1]]) { const k = key(end); if (!nodes.has(k)) nodes.set(k, []); nodes.get(k).push([i, s]); } });
-  const drivable = lines.map((l, i) => i).filter((i) => lines[i].L.len > 40);
+  const drivable = lines.map((l, i) => i).filter((i) => lines[i].L.len > 40 && inTown(lines[i].L.pts[0][0], lines[i].L.pts[0][1], 0.62));
   const tmp = [0, 0, 0, 0];
 
   // cars: toy bodies, real streets, headlights and taillights after dark
@@ -243,7 +243,7 @@ export function buildTown({ scene, frame, osm, groundY, heightAt, center, radius
   const smokeMat = new THREE.ShaderMaterial({
     uniforms: { uMap: { value: puff() }, uNight: U.uNightB, uScale: { value: innerHeight / 2 } }, transparent: true, depthWrite: false,
     vertexShader: 'attribute float aA, aS; varying float vA; uniform float uScale; void main(){ vA = aA; vec4 mv = modelViewMatrix * vec4(position, 1.); gl_PointSize = aS * uScale / -mv.z; gl_Position = projectionMatrix * mv; }',
-    fragmentShader: 'uniform sampler2D uMap; uniform float uNight; varying float vA; void main(){ vec4 t = texture2D(uMap, gl_PointCoord); vec3 c = mix(vec3(.86, .88, .92), vec3(.22, .24, .3), uNight); gl_FragColor = vec4(c, t.a * vA); }',
+    fragmentShader: 'uniform sampler2D uMap; uniform float uNight; varying float vA; void main(){ vec4 t = texture2D(uMap, gl_PointCoord); vec3 c = mix(vec3(.62, .65, .72), vec3(.3, .32, .4), uNight); gl_FragColor = vec4(c, t.a * vA); }',
   });
   const smoke = new THREE.Points(smGeo, smokeMat); smoke.frustumCulled = false; smoke.visible = NSm > 0; group.add(smoke);
 
@@ -256,7 +256,7 @@ export function buildTown({ scene, frame, osm, groundY, heightAt, center, radius
   const mkPts = (arr, col, size) => {
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(arr.length ? arr : [0, -1e5, 0], 3));
     if (col) g.setAttribute('color', new THREE.Float32BufferAttribute(col.length ? col : [0, 0, 0], 3));
-    const m = new THREE.PointsMaterial({ size, map: dot, color: col ? 0xffffff : 0xffc27a, vertexColors: !!col, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0 });
+    const m = new THREE.PointsMaterial({ size, map: dot, color: col ? 0xffffff : 0xff9a3c, vertexColors: !!col, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0 });
     const p = new THREE.Points(g, m); p.frustumCulled = false; group.add(p); return p;
   };
   const street = mkPts(SL, null, 9); const holiday = mkPts(HL, HC, 2.4);
@@ -284,7 +284,7 @@ export function buildTown({ scene, frame, osm, groundY, heightAt, center, radius
       const hx = tmp[2] * c.dir; const hz = tmp[3] * c.dir;
       const x = tmp[0] - hz * 2.3; const z = tmp[1] + hx * 2.3; // keep right
       const y = groundY(x, z) + 1.2;
-      const k = lodScale(x, y, z, cam, 700, 3.5);
+      const k = lodScale(x, y, z, cam, 320, 6);
       e.set(0, Math.atan2(hx, hz), 0); q.setFromEuler(e); sc.set(k, k, k); p3.set(x, y, z);
       m4.compose(p3, q, sc); cars.setMatrixAt(i, m4);
       const fx = hx * 2.2 * k; const fz = hz * 2.2 * k; const sx = -hz * 0.7 * k; const sz = hx * 0.7 * k; const ly = y + 0.7 * k;
@@ -298,7 +298,7 @@ export function buildTown({ scene, frame, osm, groundY, heightAt, center, radius
       pp.s += pp.v * dt * pp.dir; if (pp.s < 0 || pp.s > ln.len) { pp.dir *= -1; pp.s = Math.min(ln.len, Math.max(0, pp.s)); }
       along(ln, pp.s, tmp);
       const x = tmp[0] - tmp[3] * 6.2 * pp.side; const z = tmp[1] + tmp[2] * 6.2 * pp.side; const y = groundY(x, z) + 1.0;
-      const k = lodScale(x, y, z, cam, 260, 3);
+      const k = lodScale(x, y, z, cam, 140, 6);
       const bob = Math.abs(Math.sin(t * 6 * pp.v + pp.ph)) * 0.06;
       e.set(0, Math.atan2(tmp[2] * pp.dir, tmp[3] * pp.dir), Math.sin(t * 6 * pp.v + pp.ph) * 0.05); q.setFromEuler(e); sc.set(k, k, k); p3.set(x, y + bob, z);
       m4.compose(p3, q, sc); people.setMatrixAt(i, m4);
@@ -314,7 +314,7 @@ export function buildTown({ scene, frame, osm, groundY, heightAt, center, radius
       const x = tmp[0] - tmp[3] * lat; const z = tmp[1] + tmp[2] * lat;
       const hx = tmp[2] - tmp[3] * dl; const hz = tmp[3] + tmp[2] * dl;
       const y = (heightAt ? heightAt(x, z) : groundY(x, z)) + 0.05;
-      const k = lodScale(x, y, z, cam, 420, 4);
+      const k = lodScale(x, y, z, cam, 190, 7);
       e.set(0, Math.atan2(hx, hz), -Math.sin(ph) * 0.45, 'YXZ'); q.setFromEuler(e); sc.set(k, k, k); p3.set(x, y, z);
       m4.compose(p3, q, sc); skiers.setMatrixAt(i, m4);
     }
@@ -326,7 +326,7 @@ export function buildTown({ scene, frame, osm, groundY, heightAt, center, radius
         const life = ((t * 0.09 + j / PPC + c * 0.137) % 1);
         const k = c * PPC + j;
         smPos[k * 3] = ch[0] + wind[0] * life * 14 + Math.sin(t + j) * 0.6; smPos[k * 3 + 1] = ch[1] + life * 16; smPos[k * 3 + 2] = ch[2] + wind[1] * life * 14;
-        smA[k] = Math.sin(life * Math.PI) * 0.55; smS[k] = 2.5 + life * 9;
+        smA[k] = Math.sin(life * Math.PI) * 0.7; smS[k] = 4 + life * 14;
       }
     }
     if (NSm) { smGeo.attributes.position.needsUpdate = true; smGeo.attributes.aA.needsUpdate = true; smGeo.attributes.aS.needsUpdate = true; smokeMat.uniforms.uScale.value = innerHeight * Math.min(2, devicePixelRatio || 1) / 2 / Math.tan(camera.fov * Math.PI / 360); }

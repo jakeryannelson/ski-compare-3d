@@ -1,14 +1,14 @@
 // Ski Compare 3D, renderer v2: Breckenridge style frames and the base for the full build.
 import { THREE, MapControls, SunCalc } from './vendor.js';
-import { Frame, loadHeightfield, loadImagery, loadOsm } from './geo.js?v=1797209021';
-import { atmo, withAtmo } from './atmo.js?v=1797209021';
-import { buildTerrain, buildRunMask, snowU } from './terrain.js?v=1797209021';
-import { Trees, treeU, treesFromImagery } from './trees.js?v=1797209021';
-import { buildLifts } from './lifts.js?v=1797209021';
-import { Labels } from './labels.js?v=1797209021';
-import { NearGround } from './near.js?v=1797209021';
-import { buildTown } from './town.js?v=1797209021';
-import { buildPost } from './post.js?v=1797209021';
+import { Frame, loadHeightfield, loadImagery, loadOsm } from './geo.js?v=1797209164';
+import { atmo, withAtmo } from './atmo.js?v=1797209164';
+import { buildTerrain, buildRunMask, snowU } from './terrain.js?v=1797209164';
+import { Trees, treeU, treesFromImagery } from './trees.js?v=1797209164';
+import { buildLifts } from './lifts.js?v=1797209164';
+import { Labels } from './labels.js?v=1797209164';
+import { NearGround } from './near.js?v=1797209164';
+import { buildTown } from './town.js?v=1797209164';
+import { buildPost } from './post.js?v=1797209164';
 import { refreshWeather, getWeather, snowingNow, freshSnow } from '../js/weather.js';
 import { snowProfile, runCoverage } from '../js/snowmodel.js';
 
@@ -53,7 +53,7 @@ const inner = new Frame([b[0] - 0.04, b[1] - 0.03, b[2] + 0.04, b[3] + 0.03]);
 const frame = new Frame([b[0] - 0.13, b[1] - 0.1, b[2] + 0.13, b[3] + 0.1]);
 refreshWeather([meta]).catch(() => {});
 let treeMeta = null;
-const treeMetaP = fetch(`../data/trees/${RESORT}.json?v=1797209021`).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+const treeMetaP = fetch(`../data/trees/${RESORT}.json?v=1797209164`).then((r) => (r.ok ? r.json() : null)).catch(() => null);
 status('Terrain');
 const hf = await loadHeightfield(frame, TIER.demZ, (d, n) => status(`Terrain ${d}/${n}`));
 status('Aerial imagery');
@@ -142,7 +142,7 @@ const trees = new Trees(scene, TIER);
 treeMeta = await treeMetaP;
 let treeNote = '';
 async function loadBakedTrees() {
-  const buf = await (await fetch(`../data/trees/${RESORT}.bin?v=1797209021`)).arrayBuffer();
+  const buf = await (await fetch(`../data/trees/${RESORT}.bin?v=1797209164`)).arrayBuffer();
   const dv = new DataView(buf); const n = buf.byteLength / 6; const bb = treeMeta.bbox;
   const stride = Math.max(1, Math.ceil(n / TIER.treesMax));
   const out = new Float32Array(Math.ceil(n / stride) * 5); let k = 0;
@@ -401,6 +401,7 @@ const SHOTS = {
   hero: { pos: look.clone().add(new THREE.Vector3(-Math.sin(bearing) * 5200 + 1400, 1900, -Math.cos(bearing) * 5200 + 600)), target: look.clone().add(new THREE.Vector3(0, 250, 0)) },
   peaks: { pos: summit.clone().add(new THREE.Vector3(2500, 900, 3200)), target: summit.clone().add(new THREE.Vector3(-1200, -300, -800)) },
   town: { pos: base.clone().add(new THREE.Vector3(900, 650, 1500)), target: base.clone().add(new THREE.Vector3(-400, 0, -600)) },
+  street: { pos: townCenter.clone().add(new THREE.Vector3(260, 120, 330)), target: townCenter.clone().add(new THREE.Vector3(-60, 0, -40)) },
 };
 if (window.__runShot) { SHOTS.run = window.__runShot; SHOTS.eye = window.__hudShot; }
 const shot = SHOTS[qs.get('shot')] || (qs.get('mock') === 'hud' ? SHOTS.eye : qs.get('mock') === 'card' ? SHOTS.run : SHOTS.hero);

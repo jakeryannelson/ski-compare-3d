@@ -3,7 +3,7 @@
 // data (real positions and heights) or, until that exists, by an approximation
 // from the aerial photo, which the UI labels as approximate.
 import { THREE, mergeGeometries } from './vendor.js';
-import { ATMO_GLSL, atmo, withAtmo } from './atmo.js?v=1797209021';
+import { ATMO_GLSL, atmo, withAtmo } from './atmo.js?v=1797209164';
 
 export const treeU = { uTime: { value: 0 }, uWind: { value: 0.3 }, uTreeSnow: { value: 0.5 }, uSunDirT: { value: new THREE.Vector3(0, 1, 0) }, uNightT: { value: 0 } };
 const CONIFER = 0; const ASPEN = 1;
