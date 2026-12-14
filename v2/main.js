@@ -1,15 +1,15 @@
 // Ski Compare 3D, renderer v2: Breckenridge style frames and the base for the full build.
 import { THREE, MapControls, SunCalc } from './vendor.js';
-import { Frame, loadHeightfield, loadImagery, loadOsm } from './geo.js?v=1797210624';
-import { atmo, withAtmo } from './atmo.js?v=1797210624';
-import { buildTerrain, buildRunMask, snowU } from './terrain.js?v=1797210624';
-import { Trees, treeU, treesFromImagery } from './trees.js?v=1797210624';
-import { buildLifts } from './lifts.js?v=1797210624';
-import { Labels } from './labels.js?v=1797210624';
-import { NearGround } from './near.js?v=1797210624';
-import { fetch3dep, toMerc } from './dem3dep.js?v=1797210624';
-import { buildTown } from './town.js?v=1797210624';
-import { buildPost } from './post.js?v=1797210624';
+import { Frame, loadHeightfield, loadImagery, loadOsm } from './geo.js?v=1797210837';
+import { atmo, withAtmo } from './atmo.js?v=1797210837';
+import { buildTerrain, buildRunMask, snowU } from './terrain.js?v=1797210837';
+import { Trees, treeU, treesFromImagery } from './trees.js?v=1797210837';
+import { buildLifts } from './lifts.js?v=1797210837';
+import { Labels } from './labels.js?v=1797210837';
+import { NearGround } from './near.js?v=1797210837';
+import { fetch3dep, toMerc } from './dem3dep.js?v=1797210837';
+import { buildTown } from './town.js?v=1797210837';
+import { buildPost } from './post.js?v=1797210837';
 import { refreshWeather, getWeather, snowingNow, freshSnow } from '../js/weather.js';
 import { snowProfile, runCoverage } from '../js/snowmodel.js';
 
@@ -54,7 +54,7 @@ const inner = new Frame([b[0] - 0.04, b[1] - 0.03, b[2] + 0.04, b[3] + 0.03]);
 const frame = new Frame([b[0] - 0.13, b[1] - 0.1, b[2] + 0.13, b[3] + 0.1]);
 refreshWeather([meta]).catch(() => {});
 let treeMeta = null;
-const treeMetaP = fetch(`../data/trees/${RESORT}.json?v=1797210624`).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+const treeMetaP = fetch(`../data/trees/${RESORT}.json?v=1797210837`).then((r) => (r.ok ? r.json() : null)).catch(() => null);
 status('Terrain');
 const hf = await loadHeightfield(frame, TIER.demZ, (d, n) => status(`Terrain ${d}/${n}`));
 status('Aerial imagery');
@@ -68,7 +68,7 @@ let treesLL = null;
 if (treeMeta && treeMeta.count) {
   try {
     status('Trees');
-    const buf = await (await fetch(`../data/trees/${RESORT}.bin?v=1797210624`)).arrayBuffer();
+    const buf = await (await fetch(`../data/trees/${RESORT}.bin?v=1797210837`)).arrayBuffer();
     const dv = new DataView(buf); const n = buf.byteLength / 6; const bb = treeMeta.bbox;
     treesLL = { n, lon: new Float64Array(n), lat: new Float64Array(n), h: new Float32Array(n), t: new Uint8Array(n) };
     for (let i = 0; i < n; i++) { const o = i * 6; treesLL.lon[i] = bb[0] + dv.getUint16(o, true) / 65535 * (bb[2] - bb[0]); treesLL.lat[i] = bb[1] + dv.getUint16(o + 2, true) / 65535 * (bb[3] - bb[1]); treesLL.h[i] = dv.getUint8(o + 4) / 4; treesLL.t[i] = dv.getUint8(o + 5); }

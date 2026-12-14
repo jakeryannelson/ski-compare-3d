@@ -2,7 +2,7 @@
 // shader, runs painted into the snow (edges, corduroy, moguls), micro detail and
 // sparkle, all inside the shared atmosphere.
 import { THREE } from './vendor.js';
-import { ATMO_GLSL, atmo } from './atmo.js?v=1797210624';
+import { ATMO_GLSL, atmo } from './atmo.js?v=1797210837';
 
 export const snowU = {
   uOk: { value: 0 }, uD0: { value: 0 }, uE0: { value: 3000 }, uGrad: { value: 0 }, uEb: { value: 2900 }, uEs: { value: 3900 },
@@ -176,7 +176,7 @@ export function buildTerrain({ frame, hf, seg, outerImg, innerImg, runMask, rend
         snow *= .97 + .05 * rip * (1. - gRun);
         // runs read as groomed, brighter corridors; difficulty color at the edges
         // difficulty color at run edges is a map cue: it fades out up close so eye level reads as plain snow
-        float edge = smoothstep(.12, .45, gRun) * (1. - smoothstep(.45, .9, gRun)) * smoothstep(120., 500., length(vWPos - uCam));
+        float edge = smoothstep(.12, .45, gRun) * (1. - smoothstep(.45, .9, gRun)) * smoothstep(1400., 2800., length(vWPos - uCam));
         snow = mix(snow, snow * 1.05 + .02, smoothstep(.4, .9, gRun) * step(gDiff, 2.5));
         // --- the snow surface reads the weather (approximate look, driven by measured data) ---
         float hlen = length(n.xz) + 1e-4; vec2 nd = n.xz / hlen; float steep = smoothstep(.08, .45, hlen);
@@ -211,7 +211,7 @@ export function buildTerrain({ frame, hf, seg, outerImg, innerImg, runMask, rend
         float ang = rm.b * 3.14159;
         vec2 dir = vec2(cos(ang), sin(ang));
         vec2 across = vec2(-dir.y, dir.x);
-        float fade = 1. - smoothstep(150., 900., length(vWPos - uCam));
+        float fade = 1. - smoothstep(60., 320., length(vWPos - uCam));
         float cph = dot(vWPos.xz, across) * 10.47;
         float caa = 1. - smoothstep(.6, 1.8, fwidth(cph)); // fade before the 0.6 m ridges alias into moire
         float cord = sin(cph) * caa * smoothstep(.5, .9, gRun) * step(gDiff, 2.5);
