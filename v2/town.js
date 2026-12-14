@@ -3,7 +3,7 @@
 // on top of them (cars, people, chimney smoke, holiday lights, skiers on the runs)
 // is illustrative animation, labeled as such in the UI.
 import { THREE, mergeGeometries } from './vendor.js';
-import { withAtmo, atmo, ATMO_GLSL as ATMO } from './atmo.js?v=1797212274';
+import { withAtmo, atmo, ATMO_GLSL as ATMO } from './atmo.js?v=1797212497';
 
 const PALETTE = [0xf2c14e, 0xe76f51, 0x6cb4c7, 0xf4ede1, 0x8fc49a, 0xf4a259, 0x5b8bd9, 0xd96b6b, 0xfaf3e3, 0xb69ad6];
 const LODGE = [0x8a5a3c, 0x9c4f34, 0x6e4b33, 0xa86b45];
@@ -272,7 +272,7 @@ export function buildTown({ scene, frame, osm, groundY, heightAt, center, radius
           #define ATL(c, p) texture2D(uAtlas, vec2((c).x + ((p).x + .5) / 32., 7. - (c).y + ((p).y + .5) / 32.) / 8.)
           vec4 tex = ATL(cell, px);
           vec3 col = tex.rgb;
-          float glass = step(distance(tex.rgb, vec3(42., 60., 90.) / 255.), .06);
+          float glass = step(distance(tex.rgb, vec3(.023, .045, .102)), .02); // window glass (42,60,90) in linear
           if (vKind > .5 && vKind < 1.5) { // roofs: dithered pixel snow
             float sn = uRoofSnow * smoothstep(.2, .6, abs(vBN.y));
             vec4 snowT = ATL(vec2(4. + mod(floor(vT.x), 2.), 2.), px);
@@ -392,7 +392,7 @@ export function buildTown({ scene, frame, osm, groundY, heightAt, center, radius
     const m = new THREE.PointsMaterial({ size, map: dot, color: col ? 0xffffff : 0xff9a3c, vertexColors: !!col, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0 });
     const p = new THREE.Points(g, m); p.frustumCulled = false; group.add(p); return p;
   };
-  const street = mkPts(SL, null, 9); const holiday = mkPts(HL, HC, 2.4);
+  const street = mkPts(SL, null, 4.5); const holiday = mkPts(HL, HC, 2.4);
   const NL = Math.min(SL.length / 3, 900);
   const lampGeo = (() => { const post = new THREE.BoxGeometry(0.22, 6.2, 0.22); post.translate(0, 3.1, 0); const arm = new THREE.BoxGeometry(0.16, 0.16, 1.1); arm.translate(0, 6.1, 0.45); const lamp = new THREE.BoxGeometry(0.55, 0.5, 0.55); lamp.translate(0, 6.4, 0.95);
     return mergeGeometries([colorize(plain(post), 0x1d2a33), colorize(plain(arm), 0x1d2a33), colorize(plain(lamp), 0xffe2a8)]); })();
