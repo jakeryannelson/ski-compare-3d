@@ -3,8 +3,8 @@
 // slope and elevation; the individual rocks are an approximation (no public dataset
 // maps single boulders), so the UI calls them approximate.
 import { THREE } from './vendor.js';
-import { lightPatch } from './lightbake.js?v=1797214307';
-import { withAtmo } from './atmo.js?v=1797214307';
+import { lightPatch } from './lightbake.js?v=1797214477';
+import { withAtmo } from './atmo.js?v=1797214477';
 
 export const rockU = { uRockSnow: { value: 0.7 } };
 
@@ -49,11 +49,18 @@ export function buildRocks({ scene, terr, inner, frame, runMask, tier, shadows }
     Object.assign(sh.uniforms, rockU);
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vRN;')
       .replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvRN = normalize(mat3(modelMatrix) * mat3(instanceMatrix) * objectNormal);');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uRockSnow; varying vec3 vRN;')
+    Object.assign(sh.uniforms, { uRA: { value: terr.rockTex.a }, uRN: { value: terr.rockTex.n } });
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uRockSnow; uniform sampler2D uRA, uRN; varying vec3 vRN;')
       .replace('#include <color_fragment>', `#include <color_fragment>
-        float lich = fract(sin(dot(floor(vWPos * 1.7), vec3(12.9898, 78.233, 37.719))) * 43758.5453);
-        diffuseColor.rgb *= .7 + .45 * lich;
-        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.9, .93, .98), uRockSnow * smoothstep(.45, .8, vRN.y));`);
+        vec3 tw = pow(abs(vRN), vec3(4.)); tw /= tw.x + tw.y + tw.z; vec3 q = vWPos / 3.5;
+        vec3 rt = texture2D(uRA, q.zy).rgb * tw.x + texture2D(uRA, q.xz).rgb * tw.y + texture2D(uRA, q.xy).rgb * tw.z;
+        diffuseColor.rgb = rt * 1.05;
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.9, .93, .98), uRockSnow * smoothstep(.45, .8, vRN.y));`)
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+        { vec3 tw = pow(abs(vRN), vec3(4.)); tw /= tw.x + tw.y + tw.z; vec3 q = vWPos / 3.5;
+          vec3 ax = texture2D(uRN, q.zy).xyz * 2. - 1.; vec3 ay = texture2D(uRN, q.xz).xyz * 2. - 1.; vec3 az = texture2D(uRN, q.xy).xyz * 2. - 1.;
+          vec3 wn = normalize(vRN + (vec3(0., ax.y, ax.x) * tw.x + vec3(ay.x, 0., ay.y) * tw.y + vec3(az.x, az.y, 0.) * tw.z) * .9);
+          normal = normalize((viewMatrix * vec4(wn, 0.)).xyz); }`);
     lightPatch(sh);
   }), Math.max(1, N));
   const m4 = new THREE.Matrix4(); const q = new THREE.Quaternion(); const e = new THREE.Euler(); const sc = new THREE.Vector3(); const p3 = new THREE.Vector3();

@@ -2,8 +2,8 @@
 // shader, runs painted into the snow (edges, corduroy, moguls), micro detail and
 // sparkle, all inside the shared atmosphere.
 import { THREE } from './vendor.js';
-import { lightPatch } from './lightbake.js?v=1797214307';
-import { ATMO_GLSL, atmo } from './atmo.js?v=1797214307';
+import { lightPatch } from './lightbake.js?v=1797214477';
+import { ATMO_GLSL, atmo } from './atmo.js?v=1797214477';
 
 export const snowU = {
   uOk: { value: 0 }, uD0: { value: 0 }, uE0: { value: 3000 }, uGrad: { value: 0 }, uEb: { value: 2900 }, uEs: { value: 3900 },
@@ -283,10 +283,13 @@ export function buildTerrain({ frame, hf, seg, outerImg, innerImg, runMask, rend
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
         {
           // sparkle: tiny bright glints on sunlit snow, toward the sun
-          float sp = step(.985 - .008 * uFresh72, hash12(floor(vWPos.xz * 3.) + floor(uTime * 2.))) * (1. - uNight) * (1. - uLens);
+          // sparkle: sub-pixel glints, only close to the camera
+          vec2 gp = vWPos.xz * 16.; vec2 gc = floor(gp); vec2 gf = fract(gp) - .5;
+          float sp = step(.994 - .004 * uFresh72, hash12(gc + floor(uTime * 1.5))) * smoothstep(.22, .05, length(gf)) * (1. - uNight) * (1. - uLens)
+                   * (1. - smoothstep(15., 90., length(vWPos - uCam))) * (1. - gRockK);
           vec3 v = normalize(uCam - vWPos);
           float facing = pow(max(dot(reflect(-uSunDir, normalize(vWN)), v), 0.), 12.);
-          totalEmissiveRadiance += vec3(1.) * sp * facing * 1.4 * (1. - smoothstep(200., 1500., length(vWPos - uCam)));
+          totalEmissiveRadiance += vec3(1.) * sp * facing * 2.2;
           // lens: runs glow softly so they read at any distance; fresh snow glows brighter
           totalEmissiveRadiance += gLensC * gRunK * uLens * (.28 + .3 * uFresh72);
         }`)
@@ -323,7 +326,7 @@ export function buildTerrain({ frame, hf, seg, outerImg, innerImg, runMask, rend
     t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.anisotropy = renderer.capabilities.getMaxAnisotropy(); t.needsUpdate = true;
     U.uDet.value = t; U.uDetBox.value.set(box[0], box[1], box[2], box[3]); U.uDetOn.value = 1;
   }
-  return { mesh, groundY, smoothY, outerUv, makeMat, setFine, setDetail, hasFine: () => !!F, grid, segX, segZ, x0, x1, z0, z1, uniforms: U };
+  return { mesh, groundY, smoothY, outerUv, makeMat, setFine, setDetail, rockTex: { a: U.uRockA.value, n: U.uRockN.value }, hasFine: () => !!F, grid, segX, segZ, x0, x1, z0, z1, uniforms: U };
 }
 
 /** Rasterize runs into a mask over the frame: coverage, difficulty, direction. */
