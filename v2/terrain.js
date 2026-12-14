@@ -2,7 +2,7 @@
 // shader, runs painted into the snow (edges, corduroy, moguls), micro detail and
 // sparkle, all inside the shared atmosphere.
 import { THREE } from './vendor.js';
-import { ATMO_GLSL, atmo } from './atmo.js?v=1797207443';
+import { ATMO_GLSL, atmo } from './atmo.js?v=1797207574';
 
 export const snowU = {
   uOk: { value: 0 }, uD0: { value: 0 }, uE0: { value: 3000 }, uGrad: { value: 0 }, uEb: { value: 2900 }, uEs: { value: 3900 },
@@ -110,7 +110,9 @@ export function buildTerrain({ frame, hf, seg, outerImg, innerImg, runMask, rend
         float tree = smoothstep(.085, .035, lum) * smoothstep(-.004, .012, img.g - img.r * .95) * (1. - gRun);
         float grain = fbm(vWPos.xz * .8);
         // real 3D trees stand on top now, so the forest floor is snow in shade, not the dark canopy photo
-        float c = mix(cover, cover * (.7 + .2 * grain), tree);
+        // far away the instanced trees thin out, so the canopy photo carries the forest; close in, the floor is snow in shade
+        float farK = smoothstep(900., 3200., length(vWPos - uCam));
+        float c = mix(cover, mix(cover * (.7 + .2 * grain), cover * .3 * smoothstep(.35, .8, grain), farK), tree);
         img = mix(img, img * vec3(.82, 1.06, .9) * 1.2, tree);
         // snow: soft, cold, faintly blue; fresh snow brighter
         vec3 snow = mix(vec3(.80, .84, .91), vec3(.88, .91, .96), uFresh) * (.95 + .05 * vnoise(vWPos.xz * .12));
