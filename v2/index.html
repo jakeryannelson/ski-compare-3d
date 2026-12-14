@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#12263a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Breckenridge in 3D · Ski Compare</title>
 <style>
 @font-face { font-family: 'Barlow'; src: url(fonts/barlow-latin-400-normal.woff2) format('woff2'); font-weight: 400; font-display: swap; }
@@ -139,6 +142,18 @@ button, select, input { font: inherit; color: inherit; }
 #foot-d[open] summary { display: none; }
 #tree-note, #life-note { display: block; }
 
+
+/* Clean view: hide every panel, keep the mountain and the OSM credit */
+#clean { position: fixed; z-index: 7; right: var(--s4); top: calc(var(--s4) + var(--safe-t)); width: 44px; height: 44px; display: grid; place-items: center; padding: 0; color: var(--text); cursor: pointer; }
+#clean svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+#clean .i-show { display: none; }
+.clean #clean .i-hide { display: none; } .clean #clean .i-show { display: block; }
+#top, #side, #look, #season, #legend, #tod, #foot { transition: opacity .3s var(--ease-out), visibility 0s; }
+.clean #top, .clean #side, .clean #look, .clean #season, .clean #legend, .clean #tod { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .3s var(--ease-out), visibility 0s .3s; }
+.clean #foot { top: auto; bottom: calc(8px + var(--safe-b)); right: 12px; max-width: 70vw; }
+.clean #clean { background: rgba(10, 24, 40, .45); color: #fff; border-color: rgba(255, 255, 255, .28); }
+#side { right: calc(var(--s4) + 52px); }
+
 /* Run card: the run's real profile is the hero of the card */
 #card { position: fixed; z-index: 6; right: var(--s4); top: calc(76px + var(--safe-t)); width: 340px; padding: var(--s4); display: none; }
 .mock-card #card { display: block; animation: cardIn .6s var(--ease-out) both; }
@@ -198,7 +213,8 @@ button, select, input { font: inherit; color: inherit; }
   #snow .base { padding-left: 12px; }
   #lens { margin-left: auto; min-height: 40px; padding: 0 10px; font-size: 14px; }
   #cond { display: none; }
-  #side { top: calc(10px + var(--safe-t)); right: 10px; bottom: auto; padding: 2px 6px; font-size: 12px; }
+  #clean { right: 10px; top: calc(10px + var(--safe-t)); }
+  #side { top: calc(10px + var(--safe-t)); right: 60px; bottom: auto; padding: 2px 6px; font-size: 12px; }
   #fps { min-width: 0; }
   #look { left: 10px; right: 10px; top: calc(var(--top-b, 190px) + 8px); max-width: none; flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
   #look::-webkit-scrollbar { display: none; }
@@ -262,6 +278,10 @@ button, select, input { font: inherit; color: inherit; }
   </div>
 </header>
 
+<button id="clean" class="glass" type="button" aria-pressed="false" aria-label="Hide controls" title="Hide controls (H)">
+  <svg class="i-hide" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+  <svg class="i-show" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>
+</button>
 <div id="side" class="glass">
   <label for="q" class="sr">Detail</label>
   <select id="q" aria-label="Graphics detail"><option value="0">Low detail</option><option value="1">Medium detail</option><option value="2">High detail</option></select>
@@ -320,9 +340,20 @@ button, select, input { font: inherit; color: inherit; }
   addEventListener('resize', m); addEventListener('DOMContentLoaded', () => {
     m(); const ro = new ResizeObserver(m); ['#top', '#look', '#season'].forEach((s) => q(s) && ro.observe(q(s)));
     if (matchMedia('(max-width: 720px)').matches) q('#foot-d')?.removeAttribute('open');
+    const b = q('#clean'); let footWasOpen = false;
+    const setClean = (on) => {
+      document.body.classList.toggle('clean', on); b.setAttribute('aria-pressed', String(on));
+      b.setAttribute('aria-label', on ? 'Show controls' : 'Hide controls'); b.title = on ? 'Show controls (H)' : 'Hide controls (H)';
+      const f = q('#foot-d'); if (on) { footWasOpen = f.open; f.open = false; } else f.open = footWasOpen;
+      try { const d = document; if (on && d.fullscreenEnabled && !d.fullscreenElement) d.documentElement.requestFullscreen().catch(() => {}); else if (!on && d.fullscreenElement) d.exitFullscreen().catch(() => {}); } catch (e) {}
+      setTimeout(m, 350);
+    };
+    b.addEventListener('click', () => setClean(!document.body.classList.contains('clean')));
+    addEventListener('keydown', (e) => { if ((e.key === 'h' || e.key === 'H') && !/INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName || '')) setClean(!document.body.classList.contains('clean')); if (e.key === 'Escape' && document.body.classList.contains('clean')) setClean(false); });
+    document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && document.body.classList.contains('clean')) setClean(false); });
   });
 })();
 </script>
-<script type="module" src="main.js?v=1797216497"></script>
+<script type="module" src="main.js?v=1797218480"></script>
 </body>
 </html>
