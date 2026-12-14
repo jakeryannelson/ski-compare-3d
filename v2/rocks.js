@@ -3,7 +3,8 @@
 // slope and elevation; the individual rocks are an approximation (no public dataset
 // maps single boulders), so the UI calls them approximate.
 import { THREE } from './vendor.js';
-import { withAtmo } from './atmo.js?v=1797212497';
+import { lightPatch } from './lightbake.js?v=1797213904';
+import { withAtmo } from './atmo.js?v=1797213904';
 
 export const rockU = { uRockSnow: { value: 0.7 } };
 
@@ -53,6 +54,7 @@ export function buildRocks({ scene, terr, inner, frame, runMask, tier, shadows }
         float lich = fract(sin(dot(floor(vWPos * 1.7), vec3(12.9898, 78.233, 37.719))) * 43758.5453);
         diffuseColor.rgb *= .7 + .45 * lich;
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.9, .93, .98), uRockSnow * smoothstep(.45, .8, vRN.y));`);
+    lightPatch(sh);
   }), Math.max(1, N));
   const m4 = new THREE.Matrix4(); const q = new THREE.Quaternion(); const e = new THREE.Euler(); const sc = new THREE.Vector3(); const p3 = new THREE.Vector3();
   let k = 0;

@@ -2,7 +2,8 @@
 // shader, runs painted into the snow (edges, corduroy, moguls), micro detail and
 // sparkle, all inside the shared atmosphere.
 import { THREE } from './vendor.js';
-import { ATMO_GLSL, atmo } from './atmo.js?v=1797212497';
+import { lightPatch } from './lightbake.js?v=1797213904';
+import { ATMO_GLSL, atmo } from './atmo.js?v=1797213904';
 
 export const snowU = {
   uOk: { value: 0 }, uD0: { value: 0 }, uE0: { value: 3000 }, uGrad: { value: 0 }, uEb: { value: 2900 }, uEs: { value: 3900 },
@@ -100,6 +101,7 @@ export function buildTerrain({ frame, hf, seg, outerImg, innerImg, runMask, rend
     uRuns: { value: tex(runMask.canvas, false) }, uRunBox: { value: box(runMask) },
     uNearC: { value: new THREE.Vector2() }, uNearR: { value: 1 }, uNearOn: { value: 0 },
     uMidBox: { value: new THREE.Vector4() }, uMidOn: { value: 0 },
+    uDet: { value: null }, uDetBox: { value: new THREE.Vector4(0, 0, 1, 1) }, uDetOn: { value: 0 },
   };
   U.uRuns.value.generateMipmaps = false;
   U.uRuns.value.minFilter = THREE.LinearFilter;
@@ -115,7 +117,7 @@ export function buildTerrain({ frame, hf, seg, outerImg, innerImg, runMask, rend
       .replace('#include <common>', `#include <common>
         varying vec3 vWPos; varying vec3 vWN;
         uniform float uOk, uD0, uE0, uGrad, uEb, uEs, uWarmB, uWarmS, uFresh, uTime, uNight, uFresh72, uWindK, uIce, uLens; uniform vec2 uWindV;
-        uniform sampler2D uInner, uRuns; uniform vec4 uInnerBox, uRunBox; uniform vec2 uNearC; uniform float uNearR, uNearOn; uniform vec4 uMidBox; uniform float uMidOn;
+        uniform sampler2D uInner, uRuns; uniform vec4 uInnerBox, uRunBox; uniform vec2 uNearC; uniform float uNearR, uNearOn; uniform vec4 uMidBox; uniform float uMidOn; uniform sampler2D uDet; uniform vec4 uDetBox; uniform float uDetOn;
         ${ATMO_GLSL}
         float hash12(vec2 p){ vec3 p3 = fract(vec3(p.xyx) * .1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
         float vnoise(vec2 p){ vec2 i = floor(p), f = fract(p); vec2 u = f*f*(3.-2.*f);
@@ -142,7 +144,7 @@ export function buildTerrain({ frame, hf, seg, outerImg, innerImg, runMask, rend
           float warm = mix(uWarmB, uWarmS, f); float a = south > 0. ? south : south * .25; float sf = clamp(slope / 20., 0., 1.);
           return depth * (1. - a * sf * (.12 + .5 * warm));
         }
-        float gIce = 0.; float gScour = 0.; float gRunK = 0.; vec3 gLensC = vec3(0.); float gRockK = 0.;
+        float gIce = 0.; float gScour = 0.; float gRunK = 0.; vec3 gLensC = vec3(0.); float gRockK = 0.; vec3 gBaseN = vec3(0., 1., 0.);
         vec2 boxUv(vec3 wp, vec4 b){ return vec2((wp.x - b.x) / (b.z - b.x), 1. - (wp.z - b.y) / (b.w - b.y)); }
         float inBox(vec2 uv, float e){ return smoothstep(0., e, uv.x) * smoothstep(1., 1. - e, uv.x) * smoothstep(0., e, uv.y) * smoothstep(1., 1. - e, uv.y); }
         vec3 diffColor(float d){ return d < 1.5 ? vec3(.10, .55, .25) : d < 2.5 ? vec3(.08, .36, .85) : vec3(.04, .045, .06); }
@@ -156,6 +158,14 @@ export function buildTerrain({ frame, hf, seg, outerImg, innerImg, runMask, rend
         vec2 iuv = boxUv(vWPos, uInnerBox);
         vec3 img = mix(diffuseColor.rgb, texture2D(uInner, iuv).rgb, inBox(iuv, .03));
         vec3 n = normalize(vWN);
+        // measured 3-4 m terrain detail (USGS 3DEP) as a normal map: ribs, gullies, rock bands
+        if (uDetOn > .5) {
+          vec2 duv = vec2((vWPos.x - uDetBox.x) / (uDetBox.z - uDetBox.x), (vWPos.z - uDetBox.y) / (uDetBox.w - uDetBox.y));
+          float dw = smoothstep(0., .015, duv.x) * smoothstep(1., .985, duv.x) * smoothstep(0., .015, duv.y) * smoothstep(1., .985, duv.y);
+          vec3 dn = texture2D(uDet, duv).xyz * 2. - 1.;
+          n = normalize(mix(n, normalize(dn), dw));
+        }
+        gBaseN = n;
         float cover = snowCover(vWPos, n);
         // runs: R = coverage, G = difficulty * 60, B = direction (0..pi)
         vec2 ruv = boxUv(vWPos, uRunBox);
@@ -245,7 +255,7 @@ export function buildTerrain({ frame, hf, seg, outerImg, innerImg, runMask, rend
         gNPert.xz += ((vec2(vnoise(rp), vnoise(rp + 13.)) - .5) * 1.1 * raa + (vec2(vnoise(rp * .25), vnoise(rp * .25 + 5.)) - .5) * .8) * gRockK;
       }`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
-        { vec3 wn = normalize(vWN + gNPert); normal = normalize((viewMatrix * vec4(wn, 0.)).xyz); }`)
+        { vec3 wn = normalize(gBaseN + gNPert); normal = normalize((viewMatrix * vec4(wn, 0.)).xyz); }`)
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
         roughnessFactor = mix(.95, mix(.62, .5, uFresh), smoothstep(.3, .9, gRun + .0));
         roughnessFactor = mix(roughnessFactor, .32, max(gIce * .8, gScour * .45));
@@ -261,7 +271,9 @@ export function buildTerrain({ frame, hf, seg, outerImg, innerImg, runMask, rend
           // lens: runs glow softly so they read at any distance; fresh snow glows brighter
           totalEmissiveRadiance += gLensC * gRunK * uLens * (.28 + .3 * uFresh72);
         }`)
-      .replace('#include <fog_fragment>', '{ vec3 cl = gl_FragColor.rgb; gl_FragColor.rgb = mix(applyAtmo(cl, vWPos), cl, uLens * gRunK * .75); }');
+      ;
+    lightPatch(sh);
+    sh.fragmentShader = sh.fragmentShader.replace('#include <fog_fragment>', '{ vec3 cl = gl_FragColor.rgb; gl_FragColor.rgb = mix(applyAtmo(cl, vWPos), cl, uLens * gRunK * .75); }');
   };
   mat.customProgramCacheKey = () => `terrain-v4-${near}`;
   return mat; };
@@ -286,7 +298,13 @@ export function buildTerrain({ frame, hf, seg, outerImg, innerImg, runMask, rend
     U.uMidBox.value.set(F.x0, F.z0, F.x1, F.z1); U.uMidOn.value = 1;
     return mid;
   }
-  return { mesh, groundY, smoothY, outerUv, makeMat, setFine, hasFine: () => !!F, grid, segX, segZ, x0, x1, z0, z1, uniforms: U };
+  /** Install a world-space normal map (rows north to south) over a box. */
+  function setDetail(data, W, H, box) {
+    const t = new THREE.DataTexture(data, W, H, THREE.RGBAFormat); t.flipY = false; t.generateMipmaps = true;
+    t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.anisotropy = renderer.capabilities.getMaxAnisotropy(); t.needsUpdate = true;
+    U.uDet.value = t; U.uDetBox.value.set(box[0], box[1], box[2], box[3]); U.uDetOn.value = 1;
+  }
+  return { mesh, groundY, smoothY, outerUv, makeMat, setFine, setDetail, hasFine: () => !!F, grid, segX, segZ, x0, x1, z0, z1, uniforms: U };
 }
 
 /** Rasterize runs into a mask over the frame: coverage, difficulty, direction. */

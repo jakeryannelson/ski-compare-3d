@@ -3,7 +3,8 @@
 // data (real positions and heights) or, until that exists, by an approximation
 // from the aerial photo, which the UI labels as approximate.
 import { THREE, mergeGeometries } from './vendor.js';
-import { ATMO_GLSL, atmo, withAtmo } from './atmo.js?v=1797212497';
+import { lightU, lightPatch, LIGHT_GLSL } from './lightbake.js?v=1797213904';
+import { ATMO_GLSL, atmo, withAtmo } from './atmo.js?v=1797213904';
 
 export const treeU = { uTime: { value: 0 }, uWind: { value: 0.3 }, uTreeSnow: { value: 0.5 }, uSunDirT: { value: new THREE.Vector3(0, 1, 0) }, uNightT: { value: 0 }, uLensT: { value: 0 } };
 const CONIFER = 0; const ASPEN = 1;
@@ -96,13 +97,14 @@ function meshMaterial(widthK, aspen) {
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.86, .89, .95), uTreeSnow * up * (.55 + .45 * speck) * step(.18, vTY));
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(.3, .59, .11)) * 1.4 + .05), uLensT * .85);`);
   });
+  { const prev = m.onBeforeCompile; m.onBeforeCompile = (sh, r) => { prev(sh, r); lightPatch(sh); }; }
   m.customProgramCacheKey = () => `tree-mesh-${aspen ? 'a' : 'c'}`;
   return m;
 }
 
 function impostorMaterial(aspen) {
   return new THREE.ShaderMaterial({
-    uniforms: { ...treeU, ...atmo },
+    uniforms: { ...treeU, ...atmo, ...lightU },
     vertexShader: /* glsl */`
       attribute vec4 aTree; attribute float aSeed;
       uniform vec3 uCam; uniform float uTime, uWind;
@@ -120,6 +122,7 @@ function impostorMaterial(aspen) {
       }`,
     fragmentShader: /* glsl */`
       ${ATMO_GLSL}
+      ${LIGHT_GLSL}
       uniform float uTreeSnow, uNightT, uLensT; uniform vec3 uSunDirT;
       varying vec2 vUv; varying vec3 vWPos; varying float vSeed; varying vec3 vRight;
       float h1(float n){ return fract(sin(n) * 43758.5453); }
@@ -140,6 +143,7 @@ function impostorMaterial(aspen) {
         `}
         float lit = .65 + .5 * x * dot(vRight, normalize(vec3(uSunDirT.x, 0., uSunDirT.z))) * 2. ;
         lit *= mix(1., .25, uNightT) * clamp(uSunDirT.y * 2. + .35, .25, 1.15);
+        { vec2 bl = bakedLight(vWPos); lit *= mix(.45, 1., bl.r) * mix(.7, 1.05, bl.g); }
         vec3 c = col * lit;
         c = mix(c, vec3(dot(c, vec3(.3, .59, .11)) * 1.4 + .05), uLensT * .85);
         gl_FragColor = vec4(applyAtmo(c, vWPos), 1.);
@@ -303,6 +307,7 @@ function heroMaterial(widthK) {
         { vec3 V = normalize(uCam - vWPos); float back = pow(max(dot(-V, uSunDirT), 0.), 4.) * (1. - uNightT);
           totalEmissiveRadiance += diffuseColor.rgb * vec3(.6, .9, .5) * back * .6 * step(vMapUv.y, .75); }`);
   });
+  { const prev = m.onBeforeCompile; m.onBeforeCompile = (sh, r) => { prev(sh, r); lightPatch(sh); }; }
   m.customProgramCacheKey = () => `tree-hero-${widthK}`;
   return m;
 }

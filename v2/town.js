@@ -3,7 +3,7 @@
 // on top of them (cars, people, chimney smoke, holiday lights, skiers on the runs)
 // is illustrative animation, labeled as such in the UI.
 import { THREE, mergeGeometries } from './vendor.js';
-import { withAtmo, atmo, ATMO_GLSL as ATMO } from './atmo.js?v=1797212497';
+import { withAtmo, atmo, ATMO_GLSL as ATMO } from './atmo.js?v=1797213904';
 
 const PALETTE = [0xf2c14e, 0xe76f51, 0x6cb4c7, 0xf4ede1, 0x8fc49a, 0xf4a259, 0x5b8bd9, 0xd96b6b, 0xfaf3e3, 0xb69ad6];
 const LODGE = [0x8a5a3c, 0x9c4f34, 0x6e4b33, 0xa86b45];
@@ -128,7 +128,7 @@ function along(L, s, out) {
   return out;
 }
 
-export function buildTown({ scene, frame, osm, groundY, heightAt, center, radius, tier, data, mountain = null }) {
+export function buildTown({ scene, frame, osm, groundY, heightAt, center, radius, tier, data, mountain = null, pixel = true }) {
   const U = { uNightB: { value: 0 }, uRoofSnow: { value: 1 }, uTownC: { value: new THREE.Vector3(center.x, 0, center.z) }, uTownR: { value: radius } };
   const toXZ = (uv) => [frame.x(uv[0]), frame.z(uv[1])];
   const inTown = (x, z, k = 1) => Math.hypot(x - center.x, z - center.z) < radius * k;
@@ -175,6 +175,7 @@ export function buildTown({ scene, frame, osm, groundY, heightAt, center, radius
   // clapboard, brick storefronts, log cabins), Main Street gets false-front facades,
   // roofs carry dithered pixel snow, windows glow at night.
   const atlas = pixelAtlas();
+  if (!pixel) { atlas.magFilter = THREE.LinearFilter; atlas.minFilter = THREE.LinearMipmapLinearFilter; }
   const mainsXZ = (osm.streets || []).filter((st) => /^main street$/i.test(st.name)).map((st) => st.pts.map(toXZ));
   const distMain = (x, z) => { let best = 1e9; for (const pts of mainsXZ) for (let i = 1; i < pts.length; i++) { const [ax, az] = pts[i - 1]; const [bx, bz] = pts[i]; const vx = bx - ax; const vz = bz - az; const L2 = vx * vx + vz * vz || 1; const t = Math.max(0, Math.min(1, ((x - ax) * vx + (z - az) * vz) / L2)); best = Math.min(best, Math.hypot(ax + vx * t - x, az + vz * t - z)); } return best; };
   const chimneys = [];
@@ -270,20 +271,20 @@ export function buildTown({ scene, frame, osm, groundY, heightAt, center, radius
           vec2 tf = fract(vT); vec2 px = floor(tf * 32.);
           // canvas textures are flipped: atlas row r (from the top) sits at v = (7 - r) / 8
           #define ATL(c, p) texture2D(uAtlas, vec2((c).x + ((p).x + .5) / 32., 7. - (c).y + ((p).y + .5) / 32.) / 8.)
-          vec4 tex = ATL(cell, px);
+          vec4 tex = ${pixel ? 'ATL(cell, px)' : 'texture2D(uAtlas, vec2(cell.x + clamp(tf.x, .02, .98), 7. - cell.y + clamp(tf.y, .02, .98)) / 8.)'};
           vec3 col = tex.rgb;
           float glass = step(distance(tex.rgb, vec3(.023, .045, .102)), .02); // window glass (42,60,90) in linear
           if (vKind > .5 && vKind < 1.5) { // roofs: dithered pixel snow
             float sn = uRoofSnow * smoothstep(.2, .6, abs(vBN.y));
             vec4 snowT = ATL(vec2(4. + mod(floor(vT.x), 2.), 2.), px);
-            col = mix(col, snowT.rgb, step(bayer4(px), sn));
+            col = mix(col, snowT.rgb, ${pixel ? 'step(bayer4(px), sn)' : 'clamp(sn * 1.15, 0., 1.)'});
           }
           diffuseColor.rgb = col;`)
         .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
           { float on = step(.38, fract(sin(dot(floor(vT), vec2(12.9898, 78.233)) + vLit * 43.1) * 43758.5453));
             totalEmissiveRadiance += vec3(1., .55, .2) * 2.4 * glass * on * uNightB; }`);
     });
-    m.customProgramCacheKey = () => 'pixel-town-v1';
+    m.customProgramCacheKey = () => `pixel-town-v2-${pixel}`;
     const mesh = new THREE.Mesh(g, m); mesh.castShadow = tier.shadows; mesh.receiveShadow = tier.shadows; group.add(mesh);
   }
 
