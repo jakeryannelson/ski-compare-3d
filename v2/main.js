@@ -1,14 +1,14 @@
 // Ski Compare 3D, renderer v2: Breckenridge style frames and the base for the full build.
 import { THREE, MapControls, SunCalc } from './vendor.js';
-import { Frame, loadHeightfield, loadImagery, loadOsm } from './geo.js?v=1797208805';
-import { atmo, withAtmo } from './atmo.js?v=1797208805';
-import { buildTerrain, buildRunMask, snowU } from './terrain.js?v=1797208805';
-import { Trees, treeU, treesFromImagery } from './trees.js?v=1797208805';
-import { buildLifts } from './lifts.js?v=1797208805';
-import { Labels } from './labels.js?v=1797208805';
-import { NearGround } from './near.js?v=1797208805';
-import { buildTown } from './town.js?v=1797208805';
-import { buildPost } from './post.js?v=1797208805';
+import { Frame, loadHeightfield, loadImagery, loadOsm } from './geo.js?v=1797208897';
+import { atmo, withAtmo } from './atmo.js?v=1797208897';
+import { buildTerrain, buildRunMask, snowU } from './terrain.js?v=1797208897';
+import { Trees, treeU, treesFromImagery } from './trees.js?v=1797208897';
+import { buildLifts } from './lifts.js?v=1797208897';
+import { Labels } from './labels.js?v=1797208897';
+import { NearGround } from './near.js?v=1797208897';
+import { buildTown } from './town.js?v=1797208897';
+import { buildPost } from './post.js?v=1797208897';
 import { refreshWeather, getWeather, snowingNow, freshSnow } from '../js/weather.js';
 import { snowProfile, runCoverage } from '../js/snowmodel.js';
 
@@ -53,7 +53,7 @@ const inner = new Frame([b[0] - 0.04, b[1] - 0.03, b[2] + 0.04, b[3] + 0.03]);
 const frame = new Frame([b[0] - 0.13, b[1] - 0.1, b[2] + 0.13, b[3] + 0.1]);
 refreshWeather([meta]).catch(() => {});
 let treeMeta = null;
-const treeMetaP = fetch(`../data/trees/${RESORT}.json?v=1797208805`).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+const treeMetaP = fetch(`../data/trees/${RESORT}.json?v=1797208897`).then((r) => (r.ok ? r.json() : null)).catch(() => null);
 status('Terrain');
 const hf = await loadHeightfield(frame, TIER.demZ, (d, n) => status(`Terrain ${d}/${n}`));
 status('Aerial imagery');
@@ -67,8 +67,8 @@ const runMask = buildRunMask(inner, data, QI === 2 ? 3 : 5);
 const terr = buildTerrain({ frame, hf, seg: TIER.seg, outerImg, innerImg, runMask, renderer });
 const { groundY } = terr;
 scene.add(terr.mesh);
-const near = new NearGround({ terr, runMask, tier: TIER, scene });
-const surfaceY = (x, z) => near.heightAt(x, z);
+const nearGround = new NearGround({ terr, runMask, tier: TIER, scene });
+const surfaceY = (x, z) => nearGround.heightAt(x, z);
 
 // ---------------------------------------------------------------- lighting
 const sun = new THREE.DirectionalLight(0xffffff, 3);
@@ -142,7 +142,7 @@ const trees = new Trees(scene, TIER);
 treeMeta = await treeMetaP;
 let treeNote = '';
 async function loadBakedTrees() {
-  const buf = await (await fetch(`../data/trees/${RESORT}.bin?v=1797208805`)).arrayBuffer();
+  const buf = await (await fetch(`../data/trees/${RESORT}.bin?v=1797208897`)).arrayBuffer();
   const dv = new DataView(buf); const n = buf.byteLength / 6; const bb = treeMeta.bbox;
   const stride = Math.max(1, Math.ceil(n / TIER.treesMax));
   const out = new Float32Array(Math.ceil(n / stride) * 5); let k = 0;
@@ -446,7 +446,7 @@ function tick() {
   if (Math.abs(near - camera.near) / camera.near > 0.15) { camera.near = near; camera.updateProjectionMatrix(); }
   atmo.uCam.value.copy(camera.position);
   snowU.uTime.value = t; treeU.uTime.value = t;
-  near.update(camera);
+  nearGround.update(camera);
   if (qs.get('mock') === 'hud' && introT >= 1) { const sy = surfaceY(camera.position.x, camera.position.z) + 1.7; if (Math.abs(camera.position.y - sy) > 0.05 && !controls.__dragging) camera.position.y = sy; }
   trees.update(camera, performance.now());
   lifts.update(dt);
@@ -465,4 +465,4 @@ function tick() {
   requestAnimationFrame(tick);
 }
 requestAnimationFrame(tick);
-window.__v2 = { terr, sun, hemi, sky, skyU, atmo, snowU, treeU, renderer, scene, camera, controls, trees, post, profile: () => profile, treeMeta, applyLook };
+window.__v2 = { nearGround, town, terr, sun, hemi, sky, skyU, atmo, snowU, treeU, renderer, scene, camera, controls, trees, post, profile: () => profile, treeMeta, applyLook };
