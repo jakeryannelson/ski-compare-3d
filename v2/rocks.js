@@ -3,7 +3,7 @@
 // slope and elevation; the individual rocks are an approximation (no public dataset
 // maps single boulders), so the UI calls them approximate.
 import { THREE } from './vendor.js';
-import { withAtmo } from './atmo.js?v=1797212243';
+import { withAtmo } from './atmo.js?v=1797212274';
 
 export const rockU = { uRockSnow: { value: 0.7 } };
 
@@ -32,13 +32,13 @@ export function buildRocks({ scene, terr, inner, frame, runMask, tier, shadows }
     const dx = terr.groundY(x + 4, z) - terr.groundY(x - 4, z); const dz = terr.groundY(x, z + 4) - terr.groundY(x, z - 4);
     const slope = Math.atan(Math.hypot(dx, dz) / 8) * 180 / Math.PI;
     const alpine = Math.min(1, Math.max(0, (y - 3480) / 150));
-    let p = Math.min(1, Math.max(0, (slope - 28) / 16)) * 0.75 + alpine * 0.22;
+    let p = Math.min(1, Math.max(0, (slope - 26) / 14)) * 0.9 + alpine * 0.3;
     if (p <= 0.02) continue;
     if (runMask.sample(x, z) > 0.15) p *= 0.08; // keep the runs clean
-    const n = rnd() < p ? 1 + Math.floor(rnd() * 3 * p) : 0;
+    const n = rnd() < p ? 1 + Math.floor(rnd() * 4 * p) : 0;
     for (let k = 0; k < n; k++) {
       const px = x + (rnd() - 0.5) * step; const pz = z + (rnd() - 0.5) * step;
-      const s = 0.5 + Math.pow(rnd(), 2.2) * (2.2 + 2 * Math.min(1, (slope - 25) / 20));
+      const s = 0.7 + Math.pow(rnd(), 1.7) * (2.6 + 3.2 * Math.min(1, Math.max(0, (slope - 25) / 20)) + 1.5 * alpine);
       out.push(px, terr.groundY(px, pz) - s * 0.3, pz, s, rnd());
     }
   }

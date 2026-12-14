@@ -2,7 +2,7 @@
 // shader, runs painted into the snow (edges, corduroy, moguls), micro detail and
 // sparkle, all inside the shared atmosphere.
 import { THREE } from './vendor.js';
-import { ATMO_GLSL, atmo } from './atmo.js?v=1797212243';
+import { ATMO_GLSL, atmo } from './atmo.js?v=1797212274';
 
 export const snowU = {
   uOk: { value: 0 }, uD0: { value: 0 }, uE0: { value: 3000 }, uGrad: { value: 0 }, uEb: { value: 2900 }, uEs: { value: 3900 },
@@ -198,8 +198,10 @@ export function buildTerrain({ frame, hf, seg, outerImg, innerImg, runMask, rend
         // rugged rock: cliffs and steep faces show layered granite with snow caught on the ledges
         float slopeD = degrees(acos(clamp(n.y, 0., 1.)));
         float rockK = smoothstep(33., 46., slopeD + (fbm(vWPos.xz * .05) - .5) * 10.) * (1. - gRunK0);
-        float strata = fbm(vec2(vWPos.y * .42 + fbm(vWPos.xz * .015) * 7., dot(vWPos.xz, vec2(.004, .003))));
-        vec3 rock = mix(vec3(.16, .155, .15), vec3(.46, .44, .41), smoothstep(.25, .75, strata));
+        float warp = fbm(vWPos.xz * .015) * 9. + fbm(vWPos.xz * .06) * 3.;
+        float strata = fbm(vec2(vWPos.y * .38 + warp, dot(vWPos.xz, vec2(.004, .003)) + warp * .2));
+        vec3 rock = mix(vec3(.14, .14, .145), vec3(.43, .42, .41), smoothstep(.2, .8, strata));
+        rock = mix(rock, rock * vec3(1.12, .98, .86), smoothstep(.55, .8, fbm(vWPos.xz * .03 + 3.)));
         rock *= .8 + .35 * vnoise(vWPos.xz * .9 + vWPos.y * .3);
         rock = mix(rock, img * 1.1, .25);
         float ledge = smoothstep(.5, .72, fbm(vWPos.xz * .22 + vWPos.y * .05)) * c;
