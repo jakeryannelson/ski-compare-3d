@@ -1,21 +1,21 @@
 // Ski Compare 3D, renderer v2: Breckenridge style frames and the base for the full build.
 import { THREE, MapControls, SunCalc } from './vendor.js';
-import { Frame, loadHeightfield, loadImagery, loadOsm } from './geo.js?v=1797216109';
-import { atmo, withAtmo } from './atmo.js?v=1797216109';
-import { buildTerrain, buildRunMask, snowU } from './terrain.js?v=1797216109';
-import { Trees, treeU, treesFromImagery } from './trees.js?v=1797216109';
-import { buildLifts } from './lifts.js?v=1797216109';
-import { Labels } from './labels.js?v=1797216109';
-import { NearGround } from './near.js?v=1797216109';
-import { fetch3dep, toMerc } from './dem3dep.js?v=1797216109';
-import { buildBoundary } from './boundary.js?v=1797216109';
-import { buildRocks, rockU } from './rocks.js?v=1797216109';
-import { LightBake } from './lightbake.js?v=1797216109';
-import { buildTown } from './town.js?v=1797216109';
-import { buildPost } from './post.js?v=1797216109';
+import { Frame, loadHeightfield, loadImagery, loadOsm } from './geo.js?v=1797216497';
+import { atmo, withAtmo } from './atmo.js?v=1797216497';
+import { buildTerrain, buildRunMask, snowU } from './terrain.js?v=1797216497';
+import { Trees, treeU, treesFromImagery } from './trees.js?v=1797216497';
+import { buildLifts } from './lifts.js?v=1797216497';
+import { Labels } from './labels.js?v=1797216497';
+import { NearGround } from './near.js?v=1797216497';
+import { fetch3dep, toMerc } from './dem3dep.js?v=1797216497';
+import { buildBoundary } from './boundary.js?v=1797216497';
+import { buildRocks, rockU } from './rocks.js?v=1797216497';
+import { LightBake } from './lightbake.js?v=1797216497';
+import { buildTown } from './town.js?v=1797216497';
+import { buildPost } from './post.js?v=1797216497';
 import { refreshWeather, getWeather, snowingNow, freshSnow } from '../js/weather.js';
 import { snowProfile, runCoverage } from '../js/snowmodel.js';
-import { loadSeasons, readDay, drawSeason } from './season.js?v=1797216109';
+import { loadSeasons, readDay, drawSeason } from './season.js?v=1797216497';
 
 const RESORT = 'breckenridge';
 const qs = new URLSearchParams(location.search);
@@ -58,7 +58,7 @@ const inner = new Frame([b[0] - 0.04, b[1] - 0.03, b[2] + 0.04, b[3] + 0.03]);
 const frame = new Frame([b[0] - 0.13, b[1] - 0.1, b[2] + 0.13, b[3] + 0.1]);
 refreshWeather([meta]).catch(() => {});
 let treeMeta = null;
-const treeMetaP = fetch(`../data/trees/${RESORT}.json?v=1797216109`).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+const treeMetaP = fetch(`../data/trees/${RESORT}.json?v=1797216497`).then((r) => (r.ok ? r.json() : null)).catch(() => null);
 status('Terrain');
 const hf = await loadHeightfield(frame, TIER.demZ, (d, n) => status(`Terrain ${d}/${n}`));
 status('Aerial imagery');
@@ -72,7 +72,7 @@ let treesLL = null;
 if (treeMeta && treeMeta.count) {
   try {
     status('Trees');
-    const buf = await (await fetch(`../data/trees/${RESORT}.bin?v=1797216109`)).arrayBuffer();
+    const buf = await (await fetch(`../data/trees/${RESORT}.bin?v=1797216497`)).arrayBuffer();
     const dv = new DataView(buf); const n = buf.byteLength / 6; const bb = treeMeta.bbox;
     treesLL = { n, lon: new Float64Array(n), lat: new Float64Array(n), h: new Float32Array(n), t: new Uint8Array(n) };
     for (let i = 0; i < n; i++) { const o = i * 6; treesLL.lon[i] = bb[0] + dv.getUint16(o, true) / 65535 * (bb[2] - bb[0]); treesLL.lat[i] = bb[1] + dv.getUint16(o + 2, true) / 65535 * (bb[3] - bb[1]); treesLL.h[i] = dv.getUint8(o + 4) / 4; treesLL.t[i] = dv.getUint8(o + 5); }
@@ -89,6 +89,7 @@ scene.add(terr.mesh);
 let demNote = '';
 if (TIER.demTiles) {
   status('Measured terrain (USGS 3DEP)');
+  const slowNote = setTimeout(() => { if (!got) status('Measured terrain (USGS 3DEP). First visit downloads it, later visits load from your cache.'); }, 6000);
   const n = TIER.demTiles; const px = TIER.demPx;
   const aspect = inner.depth / inner.width; const w = px; const h = Math.round(px * aspect);
   const jobs = []; let got = 0;
@@ -96,9 +97,9 @@ if (TIER.demTiles) {
     const u0 = inner.uMin + (inner.uMax - inner.uMin) * i / n; const u1 = inner.uMin + (inner.uMax - inner.uMin) * (i + 1) / n;
     const v0 = inner.vMin + (inner.vMax - inner.vMin) * j / n; const v1 = inner.vMin + (inner.vMax - inner.vMin) * (j + 1) / n;
     const [mx0, my1] = toMerc(u0, v0); const [mx1, my0] = toMerc(u1, v1);
-    jobs.push(fetch3dep(mx0, my0, mx1, my1, w, h, { timeoutMs: 70000 }).then((d) => { got++; status(`Measured terrain (USGS 3DEP) ${got}/${n * n}`); return d; }));
+    jobs.push(fetch3dep(mx0, my0, mx1, my1, w, h, { timeoutMs: coarse ? 25000 : 60000 }).then((d) => { got++; status(`Measured terrain (USGS 3DEP) ${got}/${n * n}`); return d; }));
   }
-  const parts = await Promise.all(jobs);
+  const parts = await Promise.all(jobs); clearTimeout(slowNote);
   if (parts.every(Boolean)) {
     const W = w * n; const H = h * n; const data = new Float32Array(W * H);
     parts.forEach((d, k) => { const ti = k % n; const tj = Math.floor(k / n); for (let y = 0; y < h; y++) data.set(d.subarray(y * w, y * w + w), (tj * h + y) * W + ti * w); });

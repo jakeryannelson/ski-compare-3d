@@ -134,6 +134,9 @@ button, select, input { font: inherit; color: inherit; }
 
 #foot { position: fixed; z-index: 4; right: var(--s4); top: calc(150px + var(--safe-t)); max-width: 300px; text-align: right; font-size: 11px; color: rgba(255, 255, 255, .78); text-shadow: 0 1px 2px rgba(0, 0, 0, .7); }
 #foot a { color: inherit; }
+#foot summary { list-style: none; cursor: pointer; }
+#foot summary::-webkit-details-marker { display: none; }
+#foot-d[open] summary { display: none; }
 #tree-note, #life-note { display: block; }
 
 /* Run card: the run's real profile is the hero of the card */
@@ -181,17 +184,46 @@ button, select, input { font: inherit; color: inherit; }
 .frame-mode #tod { bottom: calc(var(--s4) + var(--safe-b)); }
 
 @media (max-width: 720px) {
-  #top { right: var(--s3); left: var(--s3); flex-direction: column; gap: var(--s2); }
-  #name h1 { font-size: 32px; }
-  #cond b { font-size: 24px; }
-  #snow b { font-size: 30px; }
+  #top { left: 10px; right: 10px; top: calc(10px + var(--safe-t)); flex-direction: column; gap: 8px; align-items: stretch; }
+  #name { align-self: flex-start; padding: 8px 12px; }
+  #name h1 { font-size: 26px; }
+  #name p { font-size: 12px; margin-top: 2px; }
+  #snow { padding: 8px 12px; gap: 12px; align-items: center; }
+  #snow .core { width: 16px; min-height: 52px; align-self: stretch; }
+  #snow b { font-size: 28px; }
+  #snow span { font-size: 11px; }
+  #snow small { font-size: 10px; }
+  #snow #s-src { display: none; }
+  #snow span, #lens { white-space: nowrap; }
+  #snow .base { padding-left: 12px; }
+  #lens { margin-left: auto; min-height: 40px; padding: 0 10px; font-size: 14px; }
   #cond { display: none; }
-  #cond div { padding: 0 var(--s2); }
-  #side { top: auto; bottom: calc(76px + var(--safe-b)); right: var(--s3); }
-  #look { left: var(--s3); right: var(--s3); transform: none; overflow-x: auto; }
-  #look input[type=range] { width: 110px; flex: none; }
-  #tod { bottom: calc(130px + var(--safe-b)); }
-  #foot { max-width: 60vw; bottom: calc(126px + var(--safe-b)); }
+  #side { top: calc(10px + var(--safe-t)); right: 10px; bottom: auto; padding: 2px 6px; font-size: 12px; }
+  #fps { min-width: 0; }
+  #look { left: 10px; right: 10px; top: calc(var(--top-b, 190px) + 8px); max-width: none; flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  #look::-webkit-scrollbar { display: none; }
+  #look button { flex: none; min-height: 36px; }
+  #look input[type=range] { width: 120px; flex: none; margin: 0 6px; }
+  #legend { left: 10px; right: 10px; max-width: none; top: calc(var(--look-b, 240px) + 8px); }
+  #season { width: calc(100vw - 20px); bottom: calc(8px + var(--safe-b)); padding: 8px 10px; }
+  #season .srow { flex-wrap: wrap; gap: 8px; }
+  #s-play { width: 36px; height: 36px; }
+  #s-read { order: 1; flex: 1; min-width: 0; margin-left: 0; gap: 8px; white-space: nowrap; overflow: hidden; }
+  #s-read b { font-size: 16px; }
+  #s-read span { font-size: 14px; }
+  #s-live { order: 2; }
+  #season .seg { order: 3; width: 100%; }
+  #season .seg button { flex: 1; padding: 0 4px; font-size: 12px; white-space: nowrap; }
+  #s-chart { height: 60px; }
+  #season .srow2 { flex-wrap: wrap; gap: 2px 10px; }
+  #season .srow2 input { max-width: none; }
+  #season .srow2 small { width: 100%; margin-left: 0; font-size: 10px; }
+  #tod { left: 12px; transform: none; bottom: calc(var(--dock-t, 200px) + 8px); font-size: 12px; }
+  #foot { top: auto; right: 10px; left: auto; bottom: calc(var(--dock-t, 200px) + 6px); max-width: calc(100vw - 20px); }
+  #foot-d[open] { max-height: 40vh; overflow-y: auto; padding: 10px 12px; border-radius: 12px; background: rgba(10, 24, 40, .86); text-shadow: none; text-align: left; }
+  #foot-d[open] summary { display: block; margin-bottom: 6px; font-weight: 600; }
+  #foot summary { padding: 4px 0; }
+  #foot { z-index: 6; }
   #card { left: 0; right: 0; top: auto; bottom: 0; width: auto; border-radius: 18px 18px 0 0; padding-bottom: calc(var(--s4) + var(--safe-b)); }
   @keyframes cardIn { from { opacity: 0; transform: translateY(40px); } }
   #hud .speed b { font-size: 84px; }
@@ -269,13 +301,28 @@ button, select, input { font: inherit; color: inherit; }
   <div class="strip glass"><svg id="h-profile" preserveAspectRatio="none" viewBox="0 0 1000 100"></svg></div>
 </div>
 
-<footer id="foot">
+<footer id="foot"><details id="foot-d" open><summary>© OpenStreetMap and other sources</summary>
   <span id="tree-note"></span>
   <span id="life-note">Skiers and lodge chimney smoke are illustrative animation, not live. Lodges, restaurants and the ski area boundary: OpenStreetMap. Boulders are placed by real slope and elevation; individual rocks are approximate.</span>
   Terrain: AWS Terrain Tiles (USGS 3DEP and others). Imagery: USGS National Map. Trees: Meta and WRI canopy height (CC BY 4.0, imagery © Maxar).
   Runs, lifts and buildings: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, via OpenFreeMap. Weather: Open-Meteo, NRCS SNOTEL.
-</footer>
+</details></footer>
 
-<script type="module" src="main.js?v=1797216109"></script>
+<script>
+(() => {
+  const r = document.documentElement.style; const q = (s) => document.querySelector(s);
+  const m = () => {
+    const t = q('#top'), l = q('#look'), d = q('#season');
+    if (t) r.setProperty('--top-b', t.getBoundingClientRect().bottom + 'px');
+    if (l) r.setProperty('--look-b', l.getBoundingClientRect().bottom + 'px');
+    if (d) r.setProperty('--dock-t', (innerHeight - d.getBoundingClientRect().top) + 'px');
+  };
+  addEventListener('resize', m); addEventListener('DOMContentLoaded', () => {
+    m(); const ro = new ResizeObserver(m); ['#top', '#look', '#season'].forEach((s) => q(s) && ro.observe(q(s)));
+    if (matchMedia('(max-width: 720px)').matches) q('#foot-d')?.removeAttribute('open');
+  });
+})();
+</script>
+<script type="module" src="main.js?v=1797216497"></script>
 </body>
 </html>
