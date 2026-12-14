@@ -2,12 +2,12 @@
 // shader, runs painted into the snow (edges, corduroy, moguls), micro detail and
 // sparkle, all inside the shared atmosphere.
 import { THREE } from './vendor.js';
-import { ATMO_GLSL, atmo } from './atmo.js?v=1797209961';
+import { ATMO_GLSL, atmo } from './atmo.js?v=1797210214';
 
 export const snowU = {
   uOk: { value: 0 }, uD0: { value: 0 }, uE0: { value: 3000 }, uGrad: { value: 0 }, uEb: { value: 2900 }, uEs: { value: 3900 },
   uWarmB: { value: 0 }, uWarmS: { value: 0 }, uFresh: { value: 0 }, uTime: { value: 0 },
-  uNight: { value: 0 },
+  uNight: { value: 0 }, uFresh72: { value: 0 }, uWindV: { value: new THREE.Vector2(1, 0) }, uWindK: { value: 0 }, uIce: { value: 0 }, uLens: { value: 0 },
 };
 
 export function buildTerrain({ frame, hf, seg, outerImg, innerImg, runMask, renderer }) {
@@ -114,7 +114,7 @@ export function buildTerrain({ frame, hf, seg, outerImg, innerImg, runMask, rend
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <common>', `#include <common>
         varying vec3 vWPos; varying vec3 vWN;
-        uniform float uOk, uD0, uE0, uGrad, uEb, uEs, uWarmB, uWarmS, uFresh, uTime, uNight;
+        uniform float uOk, uD0, uE0, uGrad, uEb, uEs, uWarmB, uWarmS, uFresh, uTime, uNight, uFresh72, uWindK, uIce, uLens; uniform vec2 uWindV;
         uniform sampler2D uInner, uRuns; uniform vec4 uInnerBox, uRunBox; uniform vec2 uNearC; uniform float uNearR, uNearOn; uniform vec4 uMidBox; uniform float uMidOn;
         ${ATMO_GLSL}
         float hash12(vec2 p){ vec3 p3 = fract(vec3(p.xyx) * .1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
@@ -135,6 +135,14 @@ export function buildTerrain({ frame, hf, seg, outerImg, innerImg, runMask, rend
           float c = smoothstep(2., 30., eff + (fbm(wp.xz * .015) - .5) * 14.) * uOk;
           return c * (1. - smoothstep(42., 60., slope));
         }
+        // effective snow depth in cm at a point: same estimate as js/snowmodel.js (used by the Snow lens)
+        float effDepth(vec3 wp, vec3 n){
+          float slope = degrees(acos(clamp(n.y, 0., 1.))); float hl = length(n.xz); float south = hl > 1e-4 ? n.z / hl : 0.;
+          float depth = max(0., uD0 + uGrad * (wp.y - uE0)); float f = clamp((wp.y - uEb) / max(1., uEs - uEb), 0., 1.);
+          float warm = mix(uWarmB, uWarmS, f); float a = south > 0. ? south : south * .25; float sf = clamp(slope / 20., 0., 1.);
+          return depth * (1. - a * sf * (.12 + .5 * warm));
+        }
+        float gIce = 0.; float gScour = 0.; float gRunK = 0.; vec3 gLensC = vec3(0.);
         vec2 boxUv(vec3 wp, vec4 b){ return vec2((wp.x - b.x) / (b.z - b.x), 1. - (wp.z - b.y) / (b.w - b.y)); }
         float inBox(vec2 uv, float e){ return smoothstep(0., e, uv.x) * smoothstep(1., 1. - e, uv.x) * smoothstep(0., e, uv.y) * smoothstep(1., 1. - e, uv.y); }
         vec3 diffColor(float d){ return d < 1.5 ? vec3(.10, .55, .25) : d < 2.5 ? vec3(.08, .36, .85) : vec3(.04, .045, .06); }
@@ -170,8 +178,33 @@ export function buildTerrain({ frame, hf, seg, outerImg, innerImg, runMask, rend
         // difficulty color at run edges is a map cue: it fades out up close so eye level reads as plain snow
         float edge = smoothstep(.12, .45, gRun) * (1. - smoothstep(.45, .9, gRun)) * smoothstep(120., 500., length(vWPos - uCam));
         snow = mix(snow, snow * 1.05 + .02, smoothstep(.4, .9, gRun) * step(gDiff, 2.5));
+        // --- the snow surface reads the weather (approximate look, driven by measured data) ---
+        float hlen = length(n.xz) + 1e-4; vec2 nd = n.xz / hlen; float steep = smoothstep(.08, .45, hlen);
+        // wind: slopes facing into the wind get scoured (grey, wind-packed, shiny); lee slopes get soft pillows
+        float windward = clamp(dot(nd, -uWindV) * 1.6, 0., 1.) * steep * uWindK;
+        float lee = clamp(dot(nd, uWindV) * 1.6, 0., 1.) * steep * uWindK;
+        gScour = windward * (1. - gRun);
+        snow = mix(snow, snow * vec3(.86, .9, .97), gScour * .55);
+        snow = mix(snow, min(vec3(1.), snow * 1.06), lee * .6 * (1. - gRun));
+        // fresh snow: brighter and untracked; old snow off-piste gets chopped up and tracked
+        snow *= 1. + .05 * uFresh72;
+        float chop = (1. - uFresh72) * (1. - gRun) * smoothstep(.45, .8, fbm(vWPos.xz * .32 + 7.));
+        snow *= 1. - .07 * chop;
+        // melt-freeze crust: sunny aspects glaze after warm days that refreeze
+        float southF = clamp(nd.y * 1.4, 0., 1.) * steep;
+        gIce = uIce * southF * (1. - uFresh72);
+        snow = mix(snow, snow * vec3(.9, .93, .98), gIce * .4);
         vec3 base = mix(img * 1.04, snow, max(c, gRun * uOk));
-        base = mix(base, diffColor(gDiff), edge * .85 * step(.5, gDiff));
+        base = mix(base, diffColor(gDiff), edge * .85 * step(.5, gDiff) * (1. - uLens));
+        // --- Snow lens: everything grey except runs, colored by estimated cover ---
+        gRunK = smoothstep(.3, .7, gRun);
+        if (uLens > .001) {
+          float lumL = dot(base, vec3(.299, .587, .114)); vec3 grey = vec3(lumL * .7 + .12);
+          float eff = effDepth(vWPos, n) * uOk;
+          vec3 lc = eff >= 50. ? vec3(.16, .7, .42) : eff >= 20. ? vec3(.96, .7, .18) : vec3(.92, .32, .22);
+          gLensC = lc;
+          base = mix(base, mix(grey, lc, gRunK * .9), uLens);
+        }
         diffuseColor.rgb = base;
         // normal detail: corduroy along groomers, moguls on blacks, ripples elsewhere
         float ang = rm.b * 3.14159;
@@ -196,14 +229,18 @@ export function buildTerrain({ frame, hf, seg, outerImg, innerImg, runMask, rend
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
         { vec3 wn = normalize(vWN + gNPert); normal = normalize((viewMatrix * vec4(wn, 0.)).xyz); }`)
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
-        roughnessFactor = mix(.95, mix(.62, .5, uFresh), smoothstep(.3, .9, gRun + .0));`)
+        roughnessFactor = mix(.95, mix(.62, .5, uFresh), smoothstep(.3, .9, gRun + .0));
+        roughnessFactor = mix(roughnessFactor, .32, max(gIce * .8, gScour * .45));
+        roughnessFactor = mix(roughnessFactor, 1., uLens * .6);`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
         {
           // sparkle: tiny bright glints on sunlit snow, toward the sun
-          float sp = step(.985, hash12(floor(vWPos.xz * 3.) + floor(uTime * 2.))) * (1. - uNight);
+          float sp = step(.985 - .008 * uFresh72, hash12(floor(vWPos.xz * 3.) + floor(uTime * 2.))) * (1. - uNight) * (1. - uLens);
           vec3 v = normalize(uCam - vWPos);
           float facing = pow(max(dot(reflect(-uSunDir, normalize(vWN)), v), 0.), 12.);
           totalEmissiveRadiance += vec3(1.) * sp * facing * 1.4 * (1. - smoothstep(200., 1500., length(vWPos - uCam)));
+          // lens: runs glow softly so they read at any distance; fresh snow glows brighter
+          totalEmissiveRadiance += gLensC * gRunK * uLens * (.18 + .25 * uFresh72);
         }`)
       .replace('#include <fog_fragment>', 'gl_FragColor.rgb = applyAtmo(gl_FragColor.rgb, vWPos);');
   };

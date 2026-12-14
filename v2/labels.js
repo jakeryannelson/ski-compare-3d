@@ -4,7 +4,7 @@ import { THREE } from './vendor.js';
 
 const KIND = { resort: 0, peak: 1, town: 1, lift: 2, run: 3, shield: 2, place: 3 };
 export class Labels {
-  constructor(host) { this.host = host; this.items = []; this.v = new THREE.Vector3(); this.v2 = new THREE.Vector3(); }
+  constructor(host, max = 14) { this.host = host; this.max = max; this.items = []; this.v = new THREE.Vector3(); this.v2 = new THREE.Vector3(); }
   add({ text, kind, pos, dirTo = null, cls = '', minD = 0, maxD = 20000, sub = '' }) {
     const el = document.createElement('div');
     el.className = `lbl lbl-${kind} ${cls}`;
@@ -34,7 +34,7 @@ export class Labels {
         ang = Math.max(-0.9, Math.min(0.9, ang));
       }
       const r = { x: it.sx - it.w / 2 - 4, y: it.sy - it.h / 2 - 3, w: it.w + 8, h: it.h + 6 };
-      const hit = placed.some((p) => r.x < p.x + p.w && r.x + r.w > p.x && r.y < p.y + p.h && r.y + r.h > p.y);
+      const hit = placed.length >= this.max || (this.only && !this.only.includes(it.kind)) || placed.some((p) => r.x < p.x + p.w && r.x + r.w > p.x && r.y < p.y + p.h && r.y + r.h > p.y);
       it.want = !hit;
       if (!hit) placed.push(r);
       it.ang = ang;

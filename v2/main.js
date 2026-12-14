@@ -1,15 +1,15 @@
 // Ski Compare 3D, renderer v2: Breckenridge style frames and the base for the full build.
 import { THREE, MapControls, SunCalc } from './vendor.js';
-import { Frame, loadHeightfield, loadImagery, loadOsm } from './geo.js?v=1797209961';
-import { atmo, withAtmo } from './atmo.js?v=1797209961';
-import { buildTerrain, buildRunMask, snowU } from './terrain.js?v=1797209961';
-import { Trees, treeU, treesFromImagery } from './trees.js?v=1797209961';
-import { buildLifts } from './lifts.js?v=1797209961';
-import { Labels } from './labels.js?v=1797209961';
-import { NearGround } from './near.js?v=1797209961';
-import { fetch3dep, toMerc } from './dem3dep.js?v=1797209961';
-import { buildTown } from './town.js?v=1797209961';
-import { buildPost } from './post.js?v=1797209961';
+import { Frame, loadHeightfield, loadImagery, loadOsm } from './geo.js?v=1797210214';
+import { atmo, withAtmo } from './atmo.js?v=1797210214';
+import { buildTerrain, buildRunMask, snowU } from './terrain.js?v=1797210214';
+import { Trees, treeU, treesFromImagery } from './trees.js?v=1797210214';
+import { buildLifts } from './lifts.js?v=1797210214';
+import { Labels } from './labels.js?v=1797210214';
+import { NearGround } from './near.js?v=1797210214';
+import { fetch3dep, toMerc } from './dem3dep.js?v=1797210214';
+import { buildTown } from './town.js?v=1797210214';
+import { buildPost } from './post.js?v=1797210214';
 import { refreshWeather, getWeather, snowingNow, freshSnow } from '../js/weather.js';
 import { snowProfile, runCoverage } from '../js/snowmodel.js';
 
@@ -54,7 +54,7 @@ const inner = new Frame([b[0] - 0.04, b[1] - 0.03, b[2] + 0.04, b[3] + 0.03]);
 const frame = new Frame([b[0] - 0.13, b[1] - 0.1, b[2] + 0.13, b[3] + 0.1]);
 refreshWeather([meta]).catch(() => {});
 let treeMeta = null;
-const treeMetaP = fetch(`../data/trees/${RESORT}.json?v=1797209961`).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+const treeMetaP = fetch(`../data/trees/${RESORT}.json?v=1797210214`).then((r) => (r.ok ? r.json() : null)).catch(() => null);
 status('Terrain');
 const hf = await loadHeightfield(frame, TIER.demZ, (d, n) => status(`Terrain ${d}/${n}`));
 status('Aerial imagery');
@@ -68,7 +68,7 @@ let treesLL = null;
 if (treeMeta && treeMeta.count) {
   try {
     status('Trees');
-    const buf = await (await fetch(`../data/trees/${RESORT}.bin?v=1797209961`)).arrayBuffer();
+    const buf = await (await fetch(`../data/trees/${RESORT}.bin?v=1797210214`)).arrayBuffer();
     const dv = new DataView(buf); const n = buf.byteLength / 6; const bb = treeMeta.bbox;
     treesLL = { n, lon: new Float64Array(n), lat: new Float64Array(n), h: new Float32Array(n), t: new Uint8Array(n) };
     for (let i = 0; i < n; i++) { const o = i * 6; treesLL.lon[i] = bb[0] + dv.getUint16(o, true) / 65535 * (bb[2] - bb[0]); treesLL.lat[i] = bb[1] + dv.getUint16(o + 2, true) / 65535 * (bb[3] - bb[1]); treesLL.h[i] = dv.getUint8(o + 4) / 4; treesLL.t[i] = dv.getUint8(o + 5); }
@@ -275,6 +275,11 @@ function applyLook() {
   const warm = p.ok ? Math.max(p.warmB, p.warmS) : 0;
   treeU.uTreeSnow.value = Math.max(0.15, Math.min(1, f72 / 15) * (1 - Math.min(1, Math.max(0, wind - 25) / 30)) * (1 - warm));
   treeU.uWind.value = Math.min(1.5, wind / 30);
+  // weather-driven surface: fresh 72 h, wind scouring (measured direction), melt-freeze crust
+  snowU.uFresh72.value = Math.min(1, f72 / 25);
+  const wdir = s && s.windDir != null ? s.windDir : 270; const wa = (wdir + 180) * Math.PI / 180;
+  snowU.uWindV.value.set(Math.sin(wa), -Math.cos(wa)); snowU.uWindK.value = smooth(12, 45, wind);
+  snowU.uIce.value = p.ok ? Math.min(1, Math.max(p.warmB, p.warmS) * 1.5) * (s && s.tempC != null && s.tempC < 0 ? 1 : 0.3) : 0;
 
   const now = new Date();
   let hour = preset ? (preset.hour ?? sunriseHour() + 0.45) : null;
@@ -485,6 +490,9 @@ if (qs.get('mock')) document.body.classList.add(`mock-${qs.get('mock')}`);
 $('#loading').classList.add('gone');
 const stakeEl = $('#stake3d');
 const stakePos = (() => { const b0 = pos3(...data.base.at); const s0 = pos3(...data.summit.at); const p = b0.clone().lerp(s0, 0.35); p.y = groundY(p.x, p.z); return p; })();
+let lensT = 0; let lensK = 0;
+$('#lens').addEventListener('click', (e) => { lensT = lensT ? 0 : 1; e.currentTarget.setAttribute('aria-pressed', String(!!lensT)); document.body.classList.toggle('lens-on', !!lensT); labels.only = lensT ? ['resort', 'run', 'peak'] : null; });
+if (qs.get('lens') === '1') $('#lens').click();
 const clock = new THREE.Clock();
 let frames = 0; let fpsT = 0;
 function tick() {
@@ -516,6 +524,7 @@ function tick() {
   if (Math.abs(near - camera.near) / camera.near > 0.15) { camera.near = near; camera.updateProjectionMatrix(); }
   atmo.uCam.value.copy(camera.position);
   snowU.uTime.value = t; treeU.uTime.value = t;
+  lensK += (lensT - lensK) * Math.min(1, dt * (qs.has('frame') ? 60 : 3)); snowU.uLens.value = lensK; treeU.uLensT.value = lensK;
   nearGround.update(camera);
   if (qs.get('mock') === 'hud' && introT >= 1) { const sy = surfaceY(camera.position.x, camera.position.z) + 1.7; if (Math.abs(camera.position.y - sy) > 0.05 && !controls.__dragging) camera.position.y = sy; }
   trees.update(camera, performance.now());
@@ -541,4 +550,4 @@ function tick() {
   requestAnimationFrame(tick);
 }
 requestAnimationFrame(tick);
-window.__v2 = { nearGround, town, terr, sun, hemi, sky, skyU, atmo, snowU, treeU, renderer, scene, camera, controls, trees, post, profile: () => profile, treeMeta, applyLook };
+window.__v2 = { mtn, mtnPois, nearGround, town, terr, sun, hemi, sky, skyU, atmo, snowU, treeU, renderer, scene, camera, controls, trees, post, profile: () => profile, treeMeta, applyLook };

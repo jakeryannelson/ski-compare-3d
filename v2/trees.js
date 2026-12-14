@@ -3,9 +3,9 @@
 // data (real positions and heights) or, until that exists, by an approximation
 // from the aerial photo, which the UI labels as approximate.
 import { THREE, mergeGeometries } from './vendor.js';
-import { ATMO_GLSL, atmo, withAtmo } from './atmo.js?v=1797209961';
+import { ATMO_GLSL, atmo, withAtmo } from './atmo.js?v=1797210214';
 
-export const treeU = { uTime: { value: 0 }, uWind: { value: 0.3 }, uTreeSnow: { value: 0.5 }, uSunDirT: { value: new THREE.Vector3(0, 1, 0) }, uNightT: { value: 0 } };
+export const treeU = { uTime: { value: 0 }, uWind: { value: 0.3 }, uTreeSnow: { value: 0.5 }, uSunDirT: { value: new THREE.Vector3(0, 1, 0) }, uNightT: { value: 0 }, uLensT: { value: 0 } };
 const CONIFER = 0; const ASPEN = 1;
 
 function coniferGeometry() {
@@ -85,7 +85,7 @@ function meshMaterial(widthK, aspen) {
       .replace('#include <begin_vertex>', treeVertex(widthK))
       .replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvTN = normalize(objectNormal);');
     sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', '#include <common>\nuniform float uTreeSnow; varying vec3 vTN; varying float vTY; varying float vSd;')
+      .replace('#include <common>', '#include <common>\nuniform float uTreeSnow, uLensT; varying vec3 vTN; varying float vTY; varying float vSd;')
       .replace('#include <color_fragment>', `#include <color_fragment>
         float up = smoothstep(.15, .75, vTN.y);
         float speck = .5 + .5 * sin(vWPos.x * 1.7 + sin(vWPos.y * 2.3) * 2.) * sin(vWPos.z * 1.9 + vWPos.y * 1.1);
@@ -93,7 +93,8 @@ function meshMaterial(widthK, aspen) {
         float clump = .5 + .5 * sin(vWPos.x * 4.1 + vWPos.y * 3.3) * sin(vWPos.z * 3.7 - vWPos.y * 2.9);
         diffuseColor.rgb *= (.72 + .5 * clump) * mix(.5, 1., smoothstep(-.3, .5, vTN.y)) * (.85 + .3 * vSd);
         diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(.85, 1., 1.15), step(.5, fract(vSd * 7.)));
-        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.86, .89, .95), uTreeSnow * up * (.55 + .45 * speck) * step(.18, vTY));`);
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.86, .89, .95), uTreeSnow * up * (.55 + .45 * speck) * step(.18, vTY));
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(.3, .59, .11)) * 1.4 + .05), uLensT * .85);`);
   });
   m.customProgramCacheKey = () => `tree-mesh-${aspen ? 'a' : 'c'}`;
   return m;
@@ -119,7 +120,7 @@ function impostorMaterial(aspen) {
       }`,
     fragmentShader: /* glsl */`
       ${ATMO_GLSL}
-      uniform float uTreeSnow, uNightT; uniform vec3 uSunDirT;
+      uniform float uTreeSnow, uNightT, uLensT; uniform vec3 uSunDirT;
       varying vec2 vUv; varying vec3 vWPos; varying float vSeed; varying vec3 vRight;
       float h1(float n){ return fract(sin(n) * 43758.5453); }
       void main(){
@@ -140,6 +141,7 @@ function impostorMaterial(aspen) {
         float lit = .65 + .5 * x * dot(vRight, normalize(vec3(uSunDirT.x, 0., uSunDirT.z))) * 2. ;
         lit *= mix(1., .25, uNightT) * clamp(uSunDirT.y * 2. + .35, .25, 1.15);
         vec3 c = col * lit;
+        c = mix(c, vec3(dot(c, vec3(.3, .59, .11)) * 1.4 + .05), uLensT * .85);
         gl_FragColor = vec4(applyAtmo(c, vWPos), 1.);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
@@ -283,7 +285,7 @@ function heroMaterial(widthK) {
       .replace('#include <begin_vertex>', treeVertex(widthK))
       .replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvTN = normalize(objectNormal);');
     sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', '#include <common>\nuniform float uTreeSnow, uNightT; uniform vec3 uSunDirT; varying vec3 vTN; varying float vTY; varying float vSd;')
+      .replace('#include <common>', '#include <common>\nuniform float uTreeSnow, uNightT, uLensT; uniform vec3 uSunDirT; varying vec3 vTN; varying float vTY; varying float vSd;')
       .replace('#include <color_fragment>', `#include <color_fragment>
         diffuseColor.rgb *= .85 + .3 * vSd;
         // snow sits on the tops of boughs, in clumps, more on the lower, wider whorls
@@ -294,7 +296,8 @@ function heroMaterial(widthK) {
                            mix(mix(H3(vec3(0,0,1)), H3(vec3(1,0,1)), qf.x), mix(H3(vec3(0,1,1)), H3(vec3(1,1,1)), qf.x), qf.y), qf.z);
         float isBough = step(.7, vColor.r);
         float snowA = uTreeSnow * smoothstep(.3, .75, vTN.y) * smoothstep(.35, .7, clumpS + uTreeSnow * .35) * foliage * isBough * (gl_FrontFacing ? 1. : .5);
-        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.9, .93, .98), snowA);`)
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.9, .93, .98), snowA);
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(.3, .59, .11)) * 1.4 + .05), uLensT * .85);`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
         // light through the needles when the sun is behind the tree
         { vec3 V = normalize(uCam - vWPos); float back = pow(max(dot(-V, uSunDirT), 0.), 4.) * (1. - uNightT);
