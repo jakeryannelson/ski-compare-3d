@@ -3,7 +3,7 @@
 // on top of them (cars, people, chimney smoke, holiday lights, skiers on the runs)
 // is illustrative animation, labeled as such in the UI.
 import { THREE, mergeGeometries } from './vendor.js';
-import { withAtmo, atmo, ATMO_GLSL as ATMO } from './atmo.js?v=1797213904';
+import { withAtmo, atmo, ATMO_GLSL as ATMO } from './atmo.js?v=1797214164';
 
 const PALETTE = [0xf2c14e, 0xe76f51, 0x6cb4c7, 0xf4ede1, 0x8fc49a, 0xf4a259, 0x5b8bd9, 0xd96b6b, 0xfaf3e3, 0xb69ad6];
 const LODGE = [0x8a5a3c, 0x9c4f34, 0x6e4b33, 0xa86b45];

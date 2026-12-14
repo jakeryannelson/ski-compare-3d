@@ -2,8 +2,8 @@
 // shader, runs painted into the snow (edges, corduroy, moguls), micro detail and
 // sparkle, all inside the shared atmosphere.
 import { THREE } from './vendor.js';
-import { lightPatch } from './lightbake.js?v=1797213904';
-import { ATMO_GLSL, atmo } from './atmo.js?v=1797213904';
+import { lightPatch } from './lightbake.js?v=1797214164';
+import { ATMO_GLSL, atmo } from './atmo.js?v=1797214164';
 
 export const snowU = {
   uOk: { value: 0 }, uD0: { value: 0 }, uE0: { value: 3000 }, uGrad: { value: 0 }, uEb: { value: 2900 }, uEs: { value: 3900 },
@@ -95,8 +95,10 @@ export function buildTerrain({ frame, hf, seg, outerImg, innerImg, runMask, rend
     return t;
   };
   const box = (img) => new THREE.Vector4(frame.x(img.uMin), frame.z(img.vMin), frame.x(img.uMax), frame.z(img.vMax));
+  const ltex = (path, srgb) => { const t = new THREE.TextureLoader().load(path); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = renderer.capabilities.getMaxAnisotropy(); if (srgb) t.colorSpace = THREE.SRGBColorSpace; return t; };
   const U = {
     ...snowU,
+    uRockA: { value: ltex('tex/rock_albedo.jpg', true) }, uRockN: { value: ltex('tex/rock_normal.jpg', false) }, uSnowN: { value: ltex('tex/snow_normal.jpg', false) },
     uInner: { value: tex(innerImg.canvas) }, uInnerBox: { value: box(innerImg) },
     uRuns: { value: tex(runMask.canvas, false) }, uRunBox: { value: box(runMask) },
     uNearC: { value: new THREE.Vector2() }, uNearR: { value: 1 }, uNearOn: { value: 0 },
@@ -117,7 +119,7 @@ export function buildTerrain({ frame, hf, seg, outerImg, innerImg, runMask, rend
       .replace('#include <common>', `#include <common>
         varying vec3 vWPos; varying vec3 vWN;
         uniform float uOk, uD0, uE0, uGrad, uEb, uEs, uWarmB, uWarmS, uFresh, uTime, uNight, uFresh72, uWindK, uIce, uLens; uniform vec2 uWindV;
-        uniform sampler2D uInner, uRuns; uniform vec4 uInnerBox, uRunBox; uniform vec2 uNearC; uniform float uNearR, uNearOn; uniform vec4 uMidBox; uniform float uMidOn; uniform sampler2D uDet; uniform vec4 uDetBox; uniform float uDetOn;
+        uniform sampler2D uInner, uRuns; uniform vec4 uInnerBox, uRunBox; uniform vec2 uNearC; uniform float uNearR, uNearOn; uniform vec4 uMidBox; uniform float uMidOn; uniform sampler2D uDet; uniform vec4 uDetBox; uniform float uDetOn; uniform sampler2D uRockA, uRockN, uSnowN;
         ${ATMO_GLSL}
         float hash12(vec2 p){ vec3 p3 = fract(vec3(p.xyx) * .1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
         float vnoise(vec2 p){ vec2 i = floor(p), f = fract(p); vec2 u = f*f*(3.-2.*f);
@@ -213,7 +215,12 @@ export function buildTerrain({ frame, hf, seg, outerImg, innerImg, runMask, rend
         vec3 rock = mix(vec3(.14, .14, .145), vec3(.43, .42, .41), smoothstep(.2, .8, strata));
         rock = mix(rock, rock * vec3(1.12, .98, .86), smoothstep(.55, .8, fbm(vWPos.xz * .03 + 3.)));
         rock *= .8 + .35 * vnoise(vWPos.xz * .9 + vWPos.y * .3);
-        rock = mix(rock, img * 1.1, .25);
+        // triplanar granite: no stretching on vertical faces
+        vec3 tw = pow(abs(n), vec3(4.)); tw /= (tw.x + tw.y + tw.z);
+        vec3 rp3 = vWPos / 9.;
+        vec3 rTex = texture2D(uRockA, rp3.zy).rgb * tw.x + texture2D(uRockA, rp3.xz).rgb * tw.y + texture2D(uRockA, rp3.xy).rgb * tw.z;
+        rock = mix(rock, rTex * vec3(.95, .93, .9), .7);
+        rock = mix(rock, img * 1.1, .18);
         float ledge = smoothstep(.5, .72, fbm(vWPos.xz * .22 + vWPos.y * .05)) * c;
         vec3 cliff = mix(rock, snow * .96, ledge * .85);
         vec3 base = mix(img * 1.04, snow, max(c, gRun * uOk));
@@ -250,9 +257,21 @@ export function buildTerrain({ frame, hf, seg, outerImg, innerImg, runMask, rend
         vec2 sp2 = vWPos.xz * 7.;
         float maa2 = 1. - smoothstep(.25, .9, fwidth(sp2.x) + fwidth(sp2.y));
         gNPert.xz += (vec2(vnoise(sp2), vnoise(sp2 + 7.)) - .5) * .12 * maa2;
-        // rock: blocky fractured relief, strong at every scale that doesn't alias
-        vec2 rp = vWPos.xz * .6 + vWPos.y * .2; float raa = 1. - smoothstep(.3, 1., fwidth(rp.x) + fwidth(rp.y));
-        gNPert.xz += ((vec2(vnoise(rp), vnoise(rp + 13.)) - .5) * 1.1 * raa + (vec2(vnoise(rp * .25), vnoise(rp * .25 + 5.)) - .5) * .8) * gRockK;
+        // rock: triplanar fractured-granite normal map at two scales
+        {
+          vec3 tw2 = pow(abs(gBaseN), vec3(4.)); tw2 /= (tw2.x + tw2.y + tw2.z);
+          vec3 q1 = vWPos / 9.; vec3 q2 = vWPos / 2.6;
+          vec3 ax = texture2D(uRockN, q1.zy).xyz * 2. - 1. + (texture2D(uRockN, q2.zy).xyz * 2. - 1.) * .5;
+          vec3 ay = texture2D(uRockN, q1.xz).xyz * 2. - 1. + (texture2D(uRockN, q2.xz).xyz * 2. - 1.) * .5;
+          vec3 az = texture2D(uRockN, q1.xy).xyz * 2. - 1. + (texture2D(uRockN, q2.xy).xyz * 2. - 1.) * .5;
+          vec3 dN = vec3(0., ax.y, ax.x) * tw2.x + vec3(ay.x, 0., ay.y) * tw2.y + vec3(az.x, az.y, 0.) * tw2.z;
+          gNPert += dN * 1.1 * gRockK;
+          // snow: wind-packed grain and ripples from the snow normal map, oriented across the wind
+          vec2 wv = uWindV; mat2 wr = mat2(wv.y, -wv.x, wv.x, wv.y);
+          vec2 s1 = wr * vWPos.xz / 7.; vec2 s2 = wr * vWPos.xz / 1.9;
+          vec2 sn = (texture2D(uSnowN, s1).xy * 2. - 1.) * .55 + (texture2D(uSnowN, s2).xy * 2. - 1.) * .3;
+          gNPert.xz += (transpose(wr) * sn) * (1. - gRockK) * mix(1., .4, smoothstep(.5, .9, gRun)) * c;
+        }
       }`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
         { vec3 wn = normalize(gBaseN + gNPert); normal = normalize((viewMatrix * vec4(wn, 0.)).xyz); }`)

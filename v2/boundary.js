@@ -2,7 +2,7 @@
 // rope line draped on the terrain that stays readable from far away, real-looking
 // poles with rope when you're close, and "Ski area boundary" tags along it.
 import { THREE } from './vendor.js';
-import { withAtmo } from './atmo.js?v=1797213904';
+import { withAtmo } from './atmo.js?v=1797214164';
 
 export function buildBoundary({ scene, data, frame, groundY, labels, shadows }) {
   const rings = (data.boundaryRings || []).filter((r) => r.length > 3);
@@ -61,7 +61,7 @@ export function buildBoundary({ scene, data, frame, groundY, labels, shadows }) 
   const rope = new THREE.LineSegments(ropeGeo, new THREE.LineBasicMaterial({ color: 0xff6a14 })); rope.frustumCulled = false; group.add(rope);
 
   // tags along the line, about every 1.5 km
-  for (const ln of lines) { let acc = 1e9; for (let i = 1; i < ln.length; i++) { acc += Math.hypot(ln[i][0] - ln[i - 1][0], ln[i][2] - ln[i - 1][2]); if (acc > 1500) { acc = 0; labels.add({ text: 'Ski area boundary', kind: 'boundary', pos: new THREE.Vector3(ln[i][0], ln[i][1] + 14, ln[i][2]), maxD: 9000 }); } } }
+  for (const ln of lines) { let acc = 1e9; for (let i = 1; i < ln.length; i++) { acc += Math.hypot(ln[i][0] - ln[i - 1][0], ln[i][2] - ln[i - 1][2]); if (acc > 2500) { acc = 0; labels.add({ text: 'Ski area boundary', kind: 'boundary', pos: new THREE.Vector3(ln[i][0], ln[i][1] + 14, ln[i][2]), maxD: 3500 }); } } }
 
   const m4 = new THREE.Matrix4(); let lastC = new THREE.Vector3(1e9, 0, 0);
   function update(camera) {
