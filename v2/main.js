@@ -1,15 +1,15 @@
 // Ski Compare 3D, renderer v2: Breckenridge style frames and the base for the full build.
 import { THREE, MapControls, SunCalc } from './vendor.js';
-import { Frame, loadHeightfield, loadImagery, loadOsm } from './geo.js?v=1797210214';
-import { atmo, withAtmo } from './atmo.js?v=1797210214';
-import { buildTerrain, buildRunMask, snowU } from './terrain.js?v=1797210214';
-import { Trees, treeU, treesFromImagery } from './trees.js?v=1797210214';
-import { buildLifts } from './lifts.js?v=1797210214';
-import { Labels } from './labels.js?v=1797210214';
-import { NearGround } from './near.js?v=1797210214';
-import { fetch3dep, toMerc } from './dem3dep.js?v=1797210214';
-import { buildTown } from './town.js?v=1797210214';
-import { buildPost } from './post.js?v=1797210214';
+import { Frame, loadHeightfield, loadImagery, loadOsm } from './geo.js?v=1797210368';
+import { atmo, withAtmo } from './atmo.js?v=1797210368';
+import { buildTerrain, buildRunMask, snowU } from './terrain.js?v=1797210368';
+import { Trees, treeU, treesFromImagery } from './trees.js?v=1797210368';
+import { buildLifts } from './lifts.js?v=1797210368';
+import { Labels } from './labels.js?v=1797210368';
+import { NearGround } from './near.js?v=1797210368';
+import { fetch3dep, toMerc } from './dem3dep.js?v=1797210368';
+import { buildTown } from './town.js?v=1797210368';
+import { buildPost } from './post.js?v=1797210368';
 import { refreshWeather, getWeather, snowingNow, freshSnow } from '../js/weather.js';
 import { snowProfile, runCoverage } from '../js/snowmodel.js';
 
@@ -54,7 +54,7 @@ const inner = new Frame([b[0] - 0.04, b[1] - 0.03, b[2] + 0.04, b[3] + 0.03]);
 const frame = new Frame([b[0] - 0.13, b[1] - 0.1, b[2] + 0.13, b[3] + 0.1]);
 refreshWeather([meta]).catch(() => {});
 let treeMeta = null;
-const treeMetaP = fetch(`../data/trees/${RESORT}.json?v=1797210214`).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+const treeMetaP = fetch(`../data/trees/${RESORT}.json?v=1797210368`).then((r) => (r.ok ? r.json() : null)).catch(() => null);
 status('Terrain');
 const hf = await loadHeightfield(frame, TIER.demZ, (d, n) => status(`Terrain ${d}/${n}`));
 status('Aerial imagery');
@@ -68,7 +68,7 @@ let treesLL = null;
 if (treeMeta && treeMeta.count) {
   try {
     status('Trees');
-    const buf = await (await fetch(`../data/trees/${RESORT}.bin?v=1797210214`)).arrayBuffer();
+    const buf = await (await fetch(`../data/trees/${RESORT}.bin?v=1797210368`)).arrayBuffer();
     const dv = new DataView(buf); const n = buf.byteLength / 6; const bb = treeMeta.bbox;
     treesLL = { n, lon: new Float64Array(n), lat: new Float64Array(n), h: new Float32Array(n), t: new Uint8Array(n) };
     for (let i = 0; i < n; i++) { const o = i * 6; treesLL.lon[i] = bb[0] + dv.getUint16(o, true) / 65535 * (bb[2] - bb[0]); treesLL.lat[i] = bb[1] + dv.getUint16(o + 2, true) / 65535 * (bb[3] - bb[1]); treesLL.h[i] = dv.getUint8(o + 4) / 4; treesLL.t[i] = dv.getUint8(o + 5); }
@@ -209,12 +209,15 @@ const toXZ = (uv) => [frame.x(uv[0]), frame.z(uv[1])];
 status('Lodges and restaurants');
 let mtn = { buildings: [], pois: [] };
 try { mtn = await loadOsm(inner); } catch (e) { console.warn(e); }
+// only places on this resort's terrain: within 350 m of one of its runs or lifts (keeps the neighbor resort out)
+const resortPts = [...data.runs, ...data.lifts].flatMap((r) => r.c.map(([lo, la]) => frame.fromLonLat(lo, la)));
+const nearResort = (x, z) => resortPts.some(([a, b]) => (a - x) * (a - x) + (b - z) * (b - z) < 350 * 350);
 const DINING = ['restaurant', 'fast_food', 'cafe', 'food_court', 'ice_cream']; const BAR = ['bar', 'pub', 'beer', 'biergarten'];
 const LODGE = ['lodging', 'alpine_hut', 'shelter', 'hotel', 'chalet', 'wilderness_hut']; const SHOP = ['shop', 'sports', 'ski_rental', 'ski'];
 const poiKind = (q) => (DINING.includes(q.sub) || DINING.includes(q.cls) ? 'dining' : BAR.includes(q.sub) || BAR.includes(q.cls) ? 'bar'
   : LODGE.includes(q.sub) || LODGE.includes(q.cls) ? 'lodge' : (SHOP.includes(q.sub) || /ski|sport|rental/i.test(q.sub)) ? 'shop' : null);
 const mtnPois = mtn.pois.map((q) => { const [x, z] = toXZ(q.uv); return { ...q, x, z, kind: poiKind(q) }; })
-  .filter((q) => q.kind && Math.hypot(q.x - townCenter.x, q.z - townCenter.z) > TOWN_R * 0.42 && groundY(q.x, q.z) > townCenter.y + 30);
+  .filter((q) => q.kind && Math.hypot(q.x - townCenter.x, q.z - townCenter.z) > TOWN_R * 0.42 && groundY(q.x, q.z) > townCenter.y + 30 && nearResort(q.x, q.z));
 const town = buildTown({ scene, frame, osm, groundY, heightAt: surfaceY, center: townCenter, radius: TOWN_R, tier: TIER, data,
   mountain: { buildings: mtn.buildings, spots: mtnPois.map((q) => [q.x, q.z]) } });
 

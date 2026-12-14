@@ -2,7 +2,7 @@
 // shader, runs painted into the snow (edges, corduroy, moguls), micro detail and
 // sparkle, all inside the shared atmosphere.
 import { THREE } from './vendor.js';
-import { ATMO_GLSL, atmo } from './atmo.js?v=1797210214';
+import { ATMO_GLSL, atmo } from './atmo.js?v=1797210368';
 
 export const snowU = {
   uOk: { value: 0 }, uD0: { value: 0 }, uE0: { value: 3000 }, uGrad: { value: 0 }, uEb: { value: 2900 }, uEs: { value: 3900 },
@@ -201,9 +201,10 @@ export function buildTerrain({ frame, hf, seg, outerImg, innerImg, runMask, rend
         if (uLens > .001) {
           float lumL = dot(base, vec3(.299, .587, .114)); vec3 grey = vec3(lumL * .7 + .12);
           float eff = effDepth(vWPos, n) * uOk;
-          vec3 lc = eff >= 50. ? vec3(.16, .7, .42) : eff >= 20. ? vec3(.96, .7, .18) : vec3(.92, .32, .22);
+          // continuous: bare (red) to thin (amber) at 20 cm, to good (green) by 50 cm, so aspect and elevation show
+          vec3 lc = eff < 20. ? mix(vec3(.9, .2, .14), vec3(1., .66, .1), eff / 20.) : mix(vec3(1., .66, .1), vec3(.1, .78, .4), clamp((eff - 20.) / 30., 0., 1.));
           gLensC = lc;
-          base = mix(base, mix(grey, lc, gRunK * .9), uLens);
+          base = mix(base, mix(grey, lc * .55, gRunK), uLens);
         }
         diffuseColor.rgb = base;
         // normal detail: corduroy along groomers, moguls on blacks, ripples elsewhere
@@ -240,7 +241,7 @@ export function buildTerrain({ frame, hf, seg, outerImg, innerImg, runMask, rend
           float facing = pow(max(dot(reflect(-uSunDir, normalize(vWN)), v), 0.), 12.);
           totalEmissiveRadiance += vec3(1.) * sp * facing * 1.4 * (1. - smoothstep(200., 1500., length(vWPos - uCam)));
           // lens: runs glow softly so they read at any distance; fresh snow glows brighter
-          totalEmissiveRadiance += gLensC * gRunK * uLens * (.18 + .25 * uFresh72);
+          totalEmissiveRadiance += gLensC * gRunK * uLens * (.75 + .5 * uFresh72);
         }`)
       .replace('#include <fog_fragment>', 'gl_FragColor.rgb = applyAtmo(gl_FragColor.rgb, vWPos);');
   };
@@ -313,7 +314,7 @@ export function buildRunMask(frame, data, metresPerPx = 4, treesLL = null) {
     const [wcv, wctx] = mk(); const [gcv, gctx] = mk();
     for (const r of data.runs) {
       const d = DIFF[r.d] || 0; const pts = r.c.map(([lon, lat]) => px(lon, lat)); if (pts.length < 2) continue;
-      wctx.lineWidth = 70 * sx;
+      wctx.lineWidth = 56 * sx;
       for (let i = 1; i < pts.length; i++) {
         const [ax, ay] = pts[i - 1]; const [bx, by] = pts[i];
         let ang = Math.atan2(by - ay, bx - ax); if (ang < 0) ang += Math.PI; if (ang >= Math.PI) ang -= Math.PI;
