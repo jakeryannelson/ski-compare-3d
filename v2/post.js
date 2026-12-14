@@ -58,7 +58,7 @@ export function buildPost(renderer, scene, camera, tier) {
       const mix = (k) => {
         const looks = {
           day: { lift: [0.0, 0.004, 0.012], gamma: [1, 1, 1.01], gain: [1.0, 1.0, 1.01], sat: 1.08, con: 1.05, bloom: 0.18 },
-          golden: { lift: [0.02, 0.008, 0.0], gamma: [1.04, 0.99, 0.94], gain: [1.06, 0.98, 0.9], sat: 1.12, con: 1.06, bloom: 0.35 },
+          golden: { lift: [0.0, 0.0, 0.012], gamma: [1.02, 1.0, 0.98], gain: [1.03, 0.99, 0.97], sat: 1.1, con: 1.07, bloom: 0.3 },
           night: { lift: [0.0, 0.012, 0.035], gamma: [0.92, 0.97, 1.08], gain: [0.85, 0.92, 1.12], sat: 0.8, con: 1.1, bloom: 0.75 },
           storm: { lift: [0.03, 0.035, 0.045], gamma: [0.98, 1.0, 1.03], gain: [0.96, 0.98, 1.02], sat: 0.72, con: 0.94, bloom: 0.12 },
         };

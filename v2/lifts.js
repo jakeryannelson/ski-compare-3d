@@ -1,7 +1,7 @@
 // Lifts: towers with crossarms, terminals at both ends, two cables with sag, and
 // chairs or cabins moving at believable speeds (illustrative positions).
 import { THREE, mergeGeometries } from './vendor.js';
-import { withAtmo } from './atmo.js?v=1797206989';
+import { withAtmo } from './atmo.js?v=1797207188';
 
 const SURFACE = ['magic_carpet', 'rope_tow', 'platter', 'drag_lift', 't-bar', 'j-bar'];
 const colored = (g, rgb) => { const n = g.attributes.position.count; const c = new Float32Array(n * 3); for (let i = 0; i < n; i++) c.set(rgb, i * 3); g.setAttribute('color', new THREE.BufferAttribute(c, 3)); if (g.attributes.uv) g.deleteAttribute('uv'); return g.index ? g.toNonIndexed() : g; };
@@ -69,7 +69,11 @@ export function buildLifts({ data, frame, groundY, group }) {
     for (const end of [0, path.length - 1]) { const p = path[end]; const [dx, dz] = dirAt(end); terms.push({ x: p.x, y: groundY(p.x, p.z) - 0.5, z: p.z, yaw: Math.atan2(dx, dz) }); }
   }
   const lg = new THREE.BufferGeometry(); lg.setAttribute('position', new THREE.Float32BufferAttribute(linePos, 3));
-  group.add(new THREE.LineSegments(lg, new THREE.LineBasicMaterial({ color: 0x1f2226, transparent: true, opacity: 0.9 })));
+  // cables: hazed like everything else, and faded out with distance so 1 px lines don't draw scratches across the map
+  group.add(new THREE.LineSegments(lg, withAtmo(new THREE.LineBasicMaterial({ color: 0x1f2226, transparent: true, opacity: 0.9 }), (sh) => {
+    sh.fragmentShader = sh.fragmentShader.replace('gl_FragColor.rgb = applyAtmo(gl_FragColor.rgb, vWPos);',
+      'gl_FragColor.rgb = applyAtmo(gl_FragColor.rgb, vWPos); gl_FragColor.a *= 1. - smoothstep(1800., 5200., distance(vWPos, uCam));');
+  })));
   const m4 = new THREE.Matrix4(); const q = new THREE.Quaternion(); const up = new THREE.Vector3(0, 1, 0); const v = new THREE.Vector3(); const s = new THREE.Vector3();
   const std = () => withAtmo(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.55, metalness: 0.35 }));
   const tm = new THREE.InstancedMesh(poleGeo(), std(), Math.max(1, towers.length));
