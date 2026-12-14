@@ -431,7 +431,7 @@ def build(resort, snotel):
              "glades": sum(1 for r in runs + areas if r.get("gl")), "parks": sum(1 for r in runs + areas if r["k"] == "snow_park"),
              "skippedOutsideBoundary": skipped_outside, "topRun": max(tops) if tops else None}
     out = {"id": rid, "name": resort["name"], "osmTime": doc.get("osm3s", {}).get("timestamp_osm_base"),
-           "boundary": boundary_src, "bounds": [round(b, 5) for b in bounds], "base": meta_base, "summit": meta_summit,
+           "boundary": boundary_src, "boundaryRings": [[[round(q[0], 5), round(q[1], 5)] for q in r] for r in rings], "bounds": [round(b, 5) for b in bounds], "base": meta_base, "summit": meta_summit,
            "snotel": station, "stats": stats, "runs": runs, "areas": areas, "lifts": lifts, "points": points, "ridges": ridges}
     os.makedirs(os.path.join(OUT, "resorts"), exist_ok=True)
     json.dump(out, open(os.path.join(OUT, "resorts", rid + ".json"), "w"), separators=(",", ":"), ensure_ascii=False)

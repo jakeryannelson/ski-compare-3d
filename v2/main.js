@@ -1,15 +1,17 @@
 // Ski Compare 3D, renderer v2: Breckenridge style frames and the base for the full build.
 import { THREE, MapControls, SunCalc } from './vendor.js';
-import { Frame, loadHeightfield, loadImagery, loadOsm } from './geo.js?v=1797210969';
-import { atmo, withAtmo } from './atmo.js?v=1797210969';
-import { buildTerrain, buildRunMask, snowU } from './terrain.js?v=1797210969';
-import { Trees, treeU, treesFromImagery } from './trees.js?v=1797210969';
-import { buildLifts } from './lifts.js?v=1797210969';
-import { Labels } from './labels.js?v=1797210969';
-import { NearGround } from './near.js?v=1797210969';
-import { fetch3dep, toMerc } from './dem3dep.js?v=1797210969';
-import { buildTown } from './town.js?v=1797210969';
-import { buildPost } from './post.js?v=1797210969';
+import { Frame, loadHeightfield, loadImagery, loadOsm } from './geo.js?v=1797211951';
+import { atmo, withAtmo } from './atmo.js?v=1797211951';
+import { buildTerrain, buildRunMask, snowU } from './terrain.js?v=1797211951';
+import { Trees, treeU, treesFromImagery } from './trees.js?v=1797211951';
+import { buildLifts } from './lifts.js?v=1797211951';
+import { Labels } from './labels.js?v=1797211951';
+import { NearGround } from './near.js?v=1797211951';
+import { fetch3dep, toMerc } from './dem3dep.js?v=1797211951';
+import { buildBoundary } from './boundary.js?v=1797211951';
+import { buildRocks, rockU } from './rocks.js?v=1797211951';
+import { buildTown } from './town.js?v=1797211951';
+import { buildPost } from './post.js?v=1797211951';
 import { refreshWeather, getWeather, snowingNow, freshSnow } from '../js/weather.js';
 import { snowProfile, runCoverage } from '../js/snowmodel.js';
 
@@ -22,9 +24,9 @@ const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a
 const coarse = matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 820;
 const QI = { low: 0, med: 1, high: 2 }[qs.get('q')] ?? (coarse ? 1 : 2);
 const TIER = [
-  { name: 'Low', demZ: 12, seg: 260, innerZ: 14, outerZ: 12, shadows: false, dpr: 1, ao: false, bloom: false, msaa: 0, treesMax: 120000, treesNear: 6000, treesMid: 25000, treeNearR: 350, treeMidR: 2200, treesHero: 0, treeHeroR: 0, nearN: 0, nearStep: 2, demTiles: 0, demPx: 0, cars: 40, people: 60, skiers: 80, chimneys: 30 },
-  { name: 'Medium', demZ: 13, seg: 420, innerZ: 14, outerZ: 13, shadows: false, dpr: 1.5, ao: false, bloom: true, msaa: 0, treesMax: 350000, treesNear: 15000, treesMid: 80000, treeNearR: 600, treeMidR: 3500, treesHero: 1200, treeHeroR: 130, nearN: 200, nearStep: 2, demTiles: 1, demPx: 1000, cars: 110, people: 180, skiers: 200, chimneys: 80 },
-  { name: 'High', demZ: 13, seg: 820, innerZ: 15, outerZ: 13, shadows: true, dpr: 2, ao: true, bloom: true, msaa: 4, treesMax: 1500000, treesNear: 60000, treesMid: 320000, treeNearR: 1100, treeMidR: 6500, treesHero: 2600, treeHeroR: 200, nearN: 320, nearStep: 1.5, demTiles: 2, demPx: 760, cars: 240, people: 420, skiers: 420, chimneys: 160 },
+  { name: 'Low', demZ: 12, seg: 260, innerZ: 14, outerZ: 12, shadows: false, dpr: 1, ao: false, bloom: false, msaa: 0, treesMax: 120000, treesNear: 6000, treesMid: 25000, treeNearR: 350, treeMidR: 2200, treesHero: 0, treeHeroR: 0, nearN: 0, nearStep: 2, demTiles: 0, demPx: 0, rocks: 0, rockStep: 30, cars: 40, people: 60, skiers: 80, chimneys: 30 },
+  { name: 'Medium', demZ: 13, seg: 420, innerZ: 14, outerZ: 13, shadows: false, dpr: 1.5, ao: false, bloom: true, msaa: 0, treesMax: 350000, treesNear: 15000, treesMid: 80000, treeNearR: 600, treeMidR: 3500, treesHero: 1200, treeHeroR: 130, nearN: 200, nearStep: 2, demTiles: 1, demPx: 1000, rocks: 9000, rockStep: 22, cars: 110, people: 180, skiers: 200, chimneys: 80 },
+  { name: 'High', demZ: 13, seg: 820, innerZ: 15, outerZ: 13, shadows: true, dpr: 2, ao: true, bloom: true, msaa: 4, treesMax: 1500000, treesNear: 60000, treesMid: 320000, treeNearR: 1100, treeMidR: 6500, treesHero: 2600, treeHeroR: 200, nearN: 320, nearStep: 1.5, demTiles: 2, demPx: 760, rocks: 26000, rockStep: 14, cars: 240, people: 420, skiers: 420, chimneys: 160 },
 ][QI];
 
 // ---------------------------------------------------------------- renderer
@@ -54,7 +56,7 @@ const inner = new Frame([b[0] - 0.04, b[1] - 0.03, b[2] + 0.04, b[3] + 0.03]);
 const frame = new Frame([b[0] - 0.13, b[1] - 0.1, b[2] + 0.13, b[3] + 0.1]);
 refreshWeather([meta]).catch(() => {});
 let treeMeta = null;
-const treeMetaP = fetch(`../data/trees/${RESORT}.json?v=1797210969`).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+const treeMetaP = fetch(`../data/trees/${RESORT}.json?v=1797211951`).then((r) => (r.ok ? r.json() : null)).catch(() => null);
 status('Terrain');
 const hf = await loadHeightfield(frame, TIER.demZ, (d, n) => status(`Terrain ${d}/${n}`));
 status('Aerial imagery');
@@ -68,7 +70,7 @@ let treesLL = null;
 if (treeMeta && treeMeta.count) {
   try {
     status('Trees');
-    const buf = await (await fetch(`../data/trees/${RESORT}.bin?v=1797210969`)).arrayBuffer();
+    const buf = await (await fetch(`../data/trees/${RESORT}.bin?v=1797211951`)).arrayBuffer();
     const dv = new DataView(buf); const n = buf.byteLength / 6; const bb = treeMeta.bbox;
     treesLL = { n, lon: new Float64Array(n), lat: new Float64Array(n), h: new Float32Array(n), t: new Uint8Array(n) };
     for (let i = 0; i < n; i++) { const o = i * 6; treesLL.lon[i] = bb[0] + dv.getUint16(o, true) / 65535 * (bb[2] - bb[0]); treesLL.lat[i] = bb[1] + dv.getUint16(o + 2, true) / 65535 * (bb[3] - bb[1]); treesLL.h[i] = dv.getUint8(o + 4) / 4; treesLL.t[i] = dv.getUint8(o + 5); }
@@ -173,6 +175,10 @@ function updateShadow() {
 const liftGroup = new THREE.Group(); scene.add(liftGroup);
 const lifts = buildLifts({ data, frame, groundY, group: liftGroup });
 
+// ------------------------------------------------------------ rugged ground
+status('Rocks and cliffs');
+const rocks = buildRocks({ scene, terr, inner, frame, runMask, tier: TIER, shadows: TIER.shadows });
+
 // --------------------------------------------------------------------- trees
 status('Trees');
 const trees = new Trees(scene, TIER);
@@ -228,6 +234,7 @@ labels.add({ text: 'Breckenridge', kind: 'resort', pos: pos3(...data.summit.at, 
 for (const p of data.points.filter((q) => q.k === 'peak')) labels.add({ text: p.n, kind: 'peak', pos: pos3(...p.at, 25), maxD: 26000 });
 for (const p of osm.places.filter((q) => ['town', 'village', 'city'].includes(q.cls))) { const [x, z] = toXZ(p.uv); if (Math.hypot(x - townCenter.x, z - townCenter.z) < TOWN_R) labels.add({ text: p.name, kind: 'town', pos: new THREE.Vector3(x, groundY(x, z) + 60, z), maxD: 22000 }); }
 for (const l of data.lifts) { if (!l.n || l.c.length < 2) continue; const m = l.c[Math.floor(l.c.length / 2)]; const e = l.c[l.c.length - 1]; labels.add({ text: l.n, kind: 'lift', pos: pos3(m[0], m[1], 24), dirTo: pos3(e[0], e[1], 24), maxD: 7000 }); }
+const boundary = buildBoundary({ scene, data, frame, groundY, labels, shadows: TIER.shadows });
 for (const q of mtnPois) labels.add({ text: q.name, kind: 'poi', cls: `poi-${q.kind}`, pos: new THREE.Vector3(q.x, groundY(q.x, q.z) + 22, q.z), maxD: 6500 });
 const seenRun = new Set();
 for (const r of data.runs) {
@@ -276,6 +283,7 @@ function applyLook() {
   const s = wx && wx.summit;
   const wind = s && s.windKmh != null ? s.windKmh : 10;
   const warm = p.ok ? Math.max(p.warmB, p.warmS) : 0;
+  rockU.uRockSnow.value = p.ok ? Math.min(0.9, 0.35 + p.d0 / 120) : 0.3;
   treeU.uTreeSnow.value = Math.max(0.15, Math.min(1, f72 / 15) * (1 - Math.min(1, Math.max(0, wind - 25) / 30)) * (1 - warm));
   treeU.uWind.value = Math.min(1.5, wind / 30);
   // weather-driven surface: fresh 72 h, wind scouring (measured direction), melt-freeze crust
@@ -533,6 +541,7 @@ function tick() {
   trees.update(camera, performance.now());
   lifts.update(dt);
   town.update(dt, t, camera, lookNight);
+  boundary.update(camera);
   updateShadow();
   if (flakes.visible) {
     flakes.position.set(camera.position.x, camera.position.y - 250, camera.position.z);
@@ -553,4 +562,4 @@ function tick() {
   requestAnimationFrame(tick);
 }
 requestAnimationFrame(tick);
-window.__v2 = { mtn, mtnPois, nearGround, town, terr, sun, hemi, sky, skyU, atmo, snowU, treeU, renderer, scene, camera, controls, trees, post, profile: () => profile, treeMeta, applyLook };
+window.__v2 = { rocks, boundary, mtn, mtnPois, nearGround, town, terr, sun, hemi, sky, skyU, atmo, snowU, treeU, renderer, scene, camera, controls, trees, post, profile: () => profile, treeMeta, applyLook };

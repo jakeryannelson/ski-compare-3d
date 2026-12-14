@@ -2,7 +2,7 @@
 // shader, runs painted into the snow (edges, corduroy, moguls), micro detail and
 // sparkle, all inside the shared atmosphere.
 import { THREE } from './vendor.js';
-import { ATMO_GLSL, atmo } from './atmo.js?v=1797210969';
+import { ATMO_GLSL, atmo } from './atmo.js?v=1797211951';
 
 export const snowU = {
   uOk: { value: 0 }, uD0: { value: 0 }, uE0: { value: 3000 }, uGrad: { value: 0 }, uEb: { value: 2900 }, uEs: { value: 3900 },
@@ -142,7 +142,7 @@ export function buildTerrain({ frame, hf, seg, outerImg, innerImg, runMask, rend
           float warm = mix(uWarmB, uWarmS, f); float a = south > 0. ? south : south * .25; float sf = clamp(slope / 20., 0., 1.);
           return depth * (1. - a * sf * (.12 + .5 * warm));
         }
-        float gIce = 0.; float gScour = 0.; float gRunK = 0.; vec3 gLensC = vec3(0.);
+        float gIce = 0.; float gScour = 0.; float gRunK = 0.; vec3 gLensC = vec3(0.); float gRockK = 0.;
         vec2 boxUv(vec3 wp, vec4 b){ return vec2((wp.x - b.x) / (b.z - b.x), 1. - (wp.z - b.y) / (b.w - b.y)); }
         float inBox(vec2 uv, float e){ return smoothstep(0., e, uv.x) * smoothstep(1., 1. - e, uv.x) * smoothstep(0., e, uv.y) * smoothstep(1., 1. - e, uv.y); }
         vec3 diffColor(float d){ return d < 1.5 ? vec3(.10, .55, .25) : d < 2.5 ? vec3(.08, .36, .85) : vec3(.04, .045, .06); }
@@ -193,8 +193,20 @@ export function buildTerrain({ frame, hf, seg, outerImg, innerImg, runMask, rend
         // melt-freeze crust: sunny aspects glaze after warm days that refreeze
         float southF = clamp(nd.y * 1.4, 0., 1.) * steep;
         gIce = uIce * southF * (1. - uFresh72);
+        float gRunK0 = smoothstep(.3, .7, gRun);
         snow = mix(snow, snow * vec3(.9, .93, .98), gIce * .4);
+        // rugged rock: cliffs and steep faces show layered granite with snow caught on the ledges
+        float slopeD = degrees(acos(clamp(n.y, 0., 1.)));
+        float rockK = smoothstep(33., 46., slopeD + (fbm(vWPos.xz * .05) - .5) * 10.) * (1. - gRunK0);
+        float strata = fbm(vec2(vWPos.y * .42 + fbm(vWPos.xz * .015) * 7., dot(vWPos.xz, vec2(.004, .003))));
+        vec3 rock = mix(vec3(.16, .155, .15), vec3(.46, .44, .41), smoothstep(.25, .75, strata));
+        rock *= .8 + .35 * vnoise(vWPos.xz * .9 + vWPos.y * .3);
+        rock = mix(rock, img * 1.1, .25);
+        float ledge = smoothstep(.5, .72, fbm(vWPos.xz * .22 + vWPos.y * .05)) * c;
+        vec3 cliff = mix(rock, snow * .96, ledge * .85);
         vec3 base = mix(img * 1.04, snow, max(c, gRun * uOk));
+        base = mix(base, cliff, rockK);
+        gRockK = rockK * (1. - ledge);
         base = mix(base, diffColor(gDiff), edge * .85 * step(.5, gDiff) * (1. - uLens));
         // --- Snow lens: everything grey except runs, colored by estimated cover ---
         gRunK = smoothstep(.3, .7, gRun);
@@ -226,12 +238,16 @@ export function buildTerrain({ frame, hf, seg, outerImg, innerImg, runMask, rend
         vec2 sp2 = vWPos.xz * 7.;
         float maa2 = 1. - smoothstep(.25, .9, fwidth(sp2.x) + fwidth(sp2.y));
         gNPert.xz += (vec2(vnoise(sp2), vnoise(sp2 + 7.)) - .5) * .12 * maa2;
+        // rock: blocky fractured relief, strong at every scale that doesn't alias
+        vec2 rp = vWPos.xz * .6 + vWPos.y * .2; float raa = 1. - smoothstep(.3, 1., fwidth(rp.x) + fwidth(rp.y));
+        gNPert.xz += ((vec2(vnoise(rp), vnoise(rp + 13.)) - .5) * 1.1 * raa + (vec2(vnoise(rp * .25), vnoise(rp * .25 + 5.)) - .5) * .8) * gRockK;
       }`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
         { vec3 wn = normalize(vWN + gNPert); normal = normalize((viewMatrix * vec4(wn, 0.)).xyz); }`)
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
         roughnessFactor = mix(.95, mix(.62, .5, uFresh), smoothstep(.3, .9, gRun + .0));
         roughnessFactor = mix(roughnessFactor, .32, max(gIce * .8, gScour * .45));
+        roughnessFactor = mix(roughnessFactor, .85, gRockK);
         roughnessFactor = mix(roughnessFactor, 1., uLens * .6);`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
         {
