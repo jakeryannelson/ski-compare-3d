@@ -3,7 +3,7 @@
 // on top of them (cars, people, chimney smoke, holiday lights, skiers on the runs)
 // is illustrative animation, labeled as such in the UI.
 import { THREE, mergeGeometries } from './vendor.js';
-import { withAtmo, atmo, ATMO_GLSL as ATMO } from './atmo.js?v=1797211951';
+import { withAtmo, atmo, ATMO_GLSL as ATMO } from './atmo.js?v=1797212113';
 
 const PALETTE = [0xf2c14e, 0xe76f51, 0x6cb4c7, 0xf4ede1, 0x8fc49a, 0xf4a259, 0x5b8bd9, 0xd96b6b, 0xfaf3e3, 0xb69ad6];
 const LODGE = [0x8a5a3c, 0x9c4f34, 0x6e4b33, 0xa86b45];
@@ -268,12 +268,14 @@ export function buildTown({ scene, frame, osm, groundY, heightAt, center, radius
         .replace('#include <map_fragment>', `
           vec2 cell = (vKind < .5 && vT.y < 1.) ? vCell.zw : vCell.xy;
           vec2 tf = fract(vT); vec2 px = floor(tf * 32.);
-          vec4 tex = texture2D(uAtlas, (cell + (px + .5) / 32.) / 8.);
+          // canvas textures are flipped: atlas row r (from the top) sits at v = (7 - r) / 8
+          #define ATL(c, p) texture2D(uAtlas, vec2((c).x + ((p).x + .5) / 32., 7. - (c).y + ((p).y + .5) / 32.) / 8.)
+          vec4 tex = ATL(cell, px);
           vec3 col = tex.rgb;
           float glass = step(distance(tex.rgb, vec3(42., 60., 90.) / 255.), .06);
           if (vKind > .5 && vKind < 1.5) { // roofs: dithered pixel snow
             float sn = uRoofSnow * smoothstep(.2, .6, abs(vBN.y));
-            vec4 snowT = texture2D(uAtlas, (vec2(4. + mod(floor(vT.x), 2.), 2.) + (px + .5) / 32.) / 8.);
+            vec4 snowT = ATL(vec2(4. + mod(floor(vT.x), 2.), 2.), px);
             col = mix(col, snowT.rgb, step(bayer4(px), sn));
           }
           diffuseColor.rgb = col;`)
