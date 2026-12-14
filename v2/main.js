@@ -1,12 +1,12 @@
 // Ski Compare 3D, renderer v2: Breckenridge style frames and the base for the full build.
 import { THREE, MapControls, Sky, SunCalc } from './vendor.js';
-import { Frame, loadHeightfield, loadImagery, loadOsm } from './geo.js?v=1797206261';
-import { atmo, withAtmo } from './atmo.js?v=1797206261';
-import { buildTerrain, buildRunMask, snowU } from './terrain.js?v=1797206261';
-import { Trees, treeU, treesFromImagery } from './trees.js?v=1797206261';
-import { buildLifts } from './lifts.js?v=1797206261';
-import { Labels } from './labels.js?v=1797206261';
-import { buildPost } from './post.js?v=1797206261';
+import { Frame, loadHeightfield, loadImagery, loadOsm } from './geo.js?v=1797206752';
+import { atmo, withAtmo } from './atmo.js?v=1797206752';
+import { buildTerrain, buildRunMask, snowU } from './terrain.js?v=1797206752';
+import { Trees, treeU, treesFromImagery } from './trees.js?v=1797206752';
+import { buildLifts } from './lifts.js?v=1797206752';
+import { Labels } from './labels.js?v=1797206752';
+import { buildPost } from './post.js?v=1797206752';
 import { refreshWeather, getWeather, snowingNow, freshSnow } from '../js/weather.js';
 import { snowProfile, runCoverage } from '../js/snowmodel.js';
 
@@ -29,8 +29,8 @@ const canvas = $('#c');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', preserveDrawingBuffer: qs.has('frame') });
 renderer.setPixelRatio(Math.min(devicePixelRatio || 1, TIER.dpr));
 renderer.setSize(innerWidth, innerHeight, false);
-renderer.toneMapping = THREE.AgXToneMapping;
-renderer.toneMappingExposure = 1.0;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 0.66;
 renderer.shadowMap.enabled = TIER.shadows;
 renderer.shadowMap.type = THREE.PCFShadowMap;
 const scene = new THREE.Scene();
@@ -51,7 +51,7 @@ const inner = new Frame([b[0] - 0.04, b[1] - 0.03, b[2] + 0.04, b[3] + 0.03]);
 const frame = new Frame([b[0] - 0.13, b[1] - 0.1, b[2] + 0.13, b[3] + 0.1]);
 refreshWeather([meta]).catch(() => {});
 let treeMeta = null;
-const treeMetaP = fetch(`../data/trees/${RESORT}.json?v=1797206261`).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+const treeMetaP = fetch(`../data/trees/${RESORT}.json?v=1797206752`).then((r) => (r.ok ? r.json() : null)).catch(() => null);
 status('Terrain');
 const hf = await loadHeightfield(frame, TIER.demZ, (d, n) => status(`Terrain ${d}/${n}`));
 status('Aerial imagery');
@@ -77,7 +77,9 @@ if (TIER.shadows) {
   sun.shadow.bias = -0.0003; sun.shadow.normalBias = 25;
 }
 const sky = new Sky(); sky.scale.setScalar(250000); scene.add(sky);
-sky.material.uniforms.showSunDisc && (sky.material.uniforms.showSunDisc.value = true);
+// three's Sky outputs raw radiance; scale it into the same range as the lit scene
+sky.material.uniforms.uSkyGain = { value: 0.06 };
+sky.material.fragmentShader = sky.material.fragmentShader.replace('void main', 'uniform float uSkyGain;\nvoid main').replace('gl_FragColor = vec4( texColor, 1.0 );', 'gl_FragColor = vec4( texColor * uSkyGain, 1.0 );');
 
 // --------------------------------------------------------------------- lifts
 const liftGroup = new THREE.Group(); scene.add(liftGroup);
@@ -89,7 +91,7 @@ const trees = new Trees(scene, TIER);
 treeMeta = await treeMetaP;
 let treeNote = '';
 async function loadBakedTrees() {
-  const buf = await (await fetch(`../data/trees/${RESORT}.bin?v=1797206261`)).arrayBuffer();
+  const buf = await (await fetch(`../data/trees/${RESORT}.bin?v=1797206752`)).arrayBuffer();
   const dv = new DataView(buf); const n = buf.byteLength / 6; const bb = treeMeta.bbox;
   const stride = Math.max(1, Math.ceil(n / TIER.treesMax));
   const out = new Float32Array(Math.ceil(n / stride) * 5); let k = 0;
@@ -254,26 +256,30 @@ function applyLook() {
   const golden = smooth(-0.04, 0.05, alt) * (1 - smooth(0.12, 0.32, alt));
   const storm = smooth(0.6, 1, cloud) * day;
   sky.material.uniforms.sunPosition.value.copy(dir);
-  sky.material.uniforms.turbidity.value = 1.6 + cloud * 9;
-  sky.material.uniforms.rayleigh.value = 0.9 + cloud * 1.5 + golden * 1.2;
-  sky.material.uniforms.mieCoefficient.value = 0.003 + cloud * 0.02;
+  const SU = sky.material.uniforms;
+  SU.turbidity.value = 1.2 + cloud * 9;
+  SU.rayleigh.value = 3 - cloud * 1.8 + golden * 0.6;
+  SU.mieCoefficient.value = 0.002 + cloud * 0.02;
+  SU.cloudCoverage.value = Math.min(1, cloud * 1.1);
+  SU.cloudDensity.value = 0.35 + cloud * 0.6;
   sky.material.uniforms.mieDirectionalG.value = 0.82;
   const warmth = smooth(0.0, 0.4, alt);
   sun.color.setRGB(1, 0.58 + 0.42 * warmth, 0.36 + 0.64 * warmth);
-  sun.intensity = 4.2 * smooth(-0.02, 0.2, alt) * (1 - cloud * 0.82);
+  sun.intensity = 3.4 * smooth(-0.02, 0.2, alt) * (1 - cloud * 0.82);
   // moonlight keeps snow readable at night
-  hemi.intensity = 0.25 + 1.0 * day + (1 - day) * 0.35;
-  hemi.color.setRGB(0.42 + 0.33 * day, 0.5 + 0.33 * day, 0.78 + 0.2 * day);
-  hemi.groundColor.setRGB(0.18 + 0.2 * day, 0.18 + 0.18 * day, 0.2 + 0.14 * day);
-  renderer.toneMappingExposure = 0.9 + 0.35 * (1 - day) + storm * 0.25;
+  // blue sky fill keeps shadows cold and blue; storms flatten the light
+  hemi.intensity = 0.2 + 0.35 * day + storm * 0.5 + (1 - day) * 0.4;
+  hemi.color.setRGB(0.42 + 0.13 * day + storm * 0.3, 0.52 + 0.16 * day + storm * 0.25, 0.85 + 0.1 * day);
+  hemi.groundColor.setRGB(0.12 + 0.13 * day, 0.13 + 0.11 * day, 0.18 + 0.06 * day);
+  renderer.toneMappingExposure = 0.66 + 0.55 * (1 - day) + storm * 0.2;
   const mid = new THREE.Vector3((terr.x0 + terr.x1) / 2, 3200, (terr.z0 + terr.z1) / 2);
   sun.target.position.copy(mid); sun.position.copy(mid).addScaledVector(alt > 0.02 ? dir : new THREE.Vector3(0.3, 0.8, 0.2), 70000);
   // atmosphere: blue distance haze, warm toward the sun at golden hour, grey in storms
   atmo.uSunDir.value.copy(dir);
-  const haze = new THREE.Color().setRGB(0.55 + 0.12 * day, 0.66 + 0.1 * day, 0.82 + 0.06 * day).lerp(new THREE.Color(0.78, 0.8, 0.83), storm).lerp(new THREE.Color(0.05, 0.07, 0.13), night);
+  const haze = new THREE.Color().setRGB(0.42 + 0.08 * day, 0.55 + 0.09 * day, 0.82 + 0.08 * day).lerp(new THREE.Color(0.78, 0.8, 0.83), storm).lerp(new THREE.Color(0.05, 0.07, 0.13), night);
   atmo.uHaze.value.copy(haze);
   atmo.uSunTint.value.setRGB(1, 0.72 + 0.2 * warmth, 0.5 + 0.35 * warmth);
-  atmo.uDensity.value = Math.min(0.0012, 0.000035 + 1.4 / Math.max(1500, vis) * 0.06 + storm * 0.00015);
+  atmo.uDensity.value = Math.min(0.0012, 0.000011 + 0.06 / Math.max(1500, vis) + storm * 0.00015);
   atmo.uFalloff.value = 0.00035 + storm * 0.0003;
   atmo.uBase.value = 2700;
   treeU.uSunDirT.value.copy(dir); treeU.uNightT.value = night;

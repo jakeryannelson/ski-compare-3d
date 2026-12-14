@@ -3,7 +3,7 @@
 // data (real positions and heights) or, until that exists, by an approximation
 // from the aerial photo, which the UI labels as approximate.
 import { THREE, mergeGeometries } from './vendor.js';
-import { ATMO_GLSL, atmo, withAtmo } from './atmo.js?v=1797206261';
+import { ATMO_GLSL, atmo, withAtmo } from './atmo.js?v=1797206752';
 
 export const treeU = { uTime: { value: 0 }, uWind: { value: 0.3 }, uTreeSnow: { value: 0.5 }, uSunDirT: { value: new THREE.Vector3(0, 1, 0) }, uNightT: { value: 0 } };
 const CONIFER = 0; const ASPEN = 1;
@@ -17,7 +17,7 @@ function coniferGeometry() {
   tiers.forEach(([y0, h, r], i) => {
     const c = new THREE.ConeGeometry(r * 1.0, h, 8, 1, false); c.translate(0, y0 + h / 2, 0);
     const g = 0.10 + i * 0.012;
-    parts.push([c, [0.05, g + 0.08, 0.07]]);
+    parts.push([c, [0.07, g + 0.12, 0.08]]);
   });
   const geos = parts.map(([g, col]) => {
     const n = g.attributes.position.count;
@@ -117,7 +117,7 @@ function impostorMaterial(aspen) {
         float tier = fract(y * 4.2 + vSeed);
         float wdt = (1. - y) * .48 * (.72 + .28 * (1. - tier));
         if (abs(x) > wdt || y < .06) { if (!(abs(x) < .03 && y < .12)) discard; }
-        vec3 col = vec3(.05, .13, .07) * (.85 + .3 * h1(vSeed * 13.));
+        vec3 col = vec3(.07, .17, .09) * (.85 + .3 * h1(vSeed * 13.));
         float snowy = uTreeSnow * smoothstep(.55, .95, 1. - tier) * step(.12, y);
         col = mix(col, vec3(.86, .89, .95), snowy * .8);
         `}
