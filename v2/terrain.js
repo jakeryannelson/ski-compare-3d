@@ -2,7 +2,7 @@
 // shader, runs painted into the snow (edges, corduroy, moguls), micro detail and
 // sparkle, all inside the shared atmosphere.
 import { THREE } from './vendor.js';
-import { ATMO_GLSL, atmo } from './atmo.js?v=1797209164';
+import { ATMO_GLSL, atmo } from './atmo.js?v=1797209961';
 
 export const snowU = {
   uOk: { value: 0 }, uD0: { value: 0 }, uE0: { value: 3000 }, uGrad: { value: 0 }, uEb: { value: 2900 }, uEs: { value: 3900 },
@@ -19,7 +19,29 @@ export function buildTerrain({ frame, hf, seg, outerImg, innerImg, runMask, rend
   for (let j = 0; j <= segZ; j++) for (let i = 0; i <= segX; i++) {
     grid[j * (segX + 1) + i] = hf.sample(frame.uMin + (frame.uMax - frame.uMin) * i / segX, frame.vMin + (frame.vMax - frame.vMin) * j / segZ);
   }
+  const cr = (p0, p1, p2, p3, t) => p1 + 0.5 * t * (p2 - p0 + t * (2 * p0 - 5 * p1 + 4 * p2 - p3 + t * (3 * (p1 - p2) + p3 - p0)));
+  // optional measured fine grid (USGS 3DEP) over the resort; blends into the coarse grid at its edge
+  let F = null; const RAMP = 250;
+  function fineW(x, z) { if (!F) return 0; const d = Math.min(x - F.x0, F.x1 - x, z - F.z0, F.z1 - z); return d <= 0 ? 0 : d >= RAMP ? 1 : d / RAMP; }
+  function fineBil(x, z) {
+    const fx = Math.min(F.W - 1.0001, Math.max(0, (x - F.x0) / (F.x1 - F.x0) * F.W - 0.5)); const fz = Math.min(F.H - 1.0001, Math.max(0, (z - F.z0) / (F.z1 - F.z0) * F.H - 0.5));
+    const i = fx | 0; const j = fz | 0; const a = fx - i; const c = fz - j; const k = j * F.W + i; const D = F.data;
+    return (D[k] * (1 - a) + D[k + 1] * a) * (1 - c) + (D[k + F.W] * (1 - a) + D[k + F.W + 1] * a) * c;
+  }
+  function fineCubic(x, z) {
+    const fx = Math.min(F.W - 1.0001, Math.max(0, (x - F.x0) / (F.x1 - F.x0) * F.W - 0.5)); const fz = Math.min(F.H - 1.0001, Math.max(0, (z - F.z0) / (F.z1 - F.z0) * F.H - 0.5));
+    const i = fx | 0; const j = fz | 0; const a = fx - i; const c = fz - j; const D = F.data;
+    const g = (ii, jj) => D[Math.min(F.H - 1, Math.max(0, jj)) * F.W + Math.min(F.W - 1, Math.max(0, ii))];
+    const r = [-1, 0, 1, 2].map((dj) => cr(g(i - 1, j + dj), g(i, j + dj), g(i + 1, j + dj), g(i + 2, j + dj), a));
+    return cr(r[0], r[1], r[2], r[3], c);
+  }
   function groundY(x, z) {
+    const w = fineW(x, z);
+    if (w >= 1) return fineBil(x, z);
+    const cy = coarseY(x, z);
+    return w > 0 ? cy + (fineBil(x, z) - cy) * w : cy;
+  }
+  function coarseY(x, z) {
     let fx = (x - x0) / (x1 - x0) * segX; let fz = (z - z0) / (z1 - z0) * segZ;
     fx = Math.min(segX - 1e-4, Math.max(0, fx)); fz = Math.min(segZ - 1e-4, Math.max(0, fz));
     const i = fx | 0; const j = fz | 0; const a = fx - i; const c = fz - j;
@@ -28,9 +50,14 @@ export function buildTerrain({ frame, hf, seg, outerImg, innerImg, runMask, rend
     return a + c <= 1 ? h00 + (h10 - h00) * a + (h01 - h00) * c : h11 + (h01 - h11) * (1 - a) + (h10 - h11) * (1 - c);
   }
   // Catmull-Rom bicubic over the same grid: smooth ground for the eye-level patch
-  const cr = (p0, p1, p2, p3, t) => p1 + 0.5 * t * (p2 - p0 + t * (2 * p0 - 5 * p1 + 4 * p2 - p3 + t * (3 * (p1 - p2) + p3 - p0)));
   const G = (i, j) => grid[Math.min(segZ, Math.max(0, j)) * (segX + 1) + Math.min(segX, Math.max(0, i))];
   function smoothY(x, z) {
+    const w = fineW(x, z);
+    if (w >= 1) return fineCubic(x, z);
+    const cy = coarseCubic(x, z);
+    return w > 0 ? cy + (fineCubic(x, z) - cy) * w : cy;
+  }
+  function coarseCubic(x, z) {
     const fx = Math.min(segX - 1e-4, Math.max(0, (x - x0) / (x1 - x0) * segX)); const fz = Math.min(segZ - 1e-4, Math.max(0, (z - z0) / (z1 - z0) * segZ));
     const i = fx | 0; const j = fz | 0; const a = fx - i; const c = fz - j;
     const r = [-1, 0, 1, 2].map((dj) => cr(G(i - 1, j + dj), G(i, j + dj), G(i + 1, j + dj), G(i + 2, j + dj), a));
@@ -72,6 +99,7 @@ export function buildTerrain({ frame, hf, seg, outerImg, innerImg, runMask, rend
     uInner: { value: tex(innerImg.canvas) }, uInnerBox: { value: box(innerImg) },
     uRuns: { value: tex(runMask.canvas, false) }, uRunBox: { value: box(runMask) },
     uNearC: { value: new THREE.Vector2() }, uNearR: { value: 1 }, uNearOn: { value: 0 },
+    uMidBox: { value: new THREE.Vector4() }, uMidOn: { value: 0 },
   };
   U.uRuns.value.generateMipmaps = false;
   U.uRuns.value.minFilter = THREE.LinearFilter;
@@ -87,7 +115,7 @@ export function buildTerrain({ frame, hf, seg, outerImg, innerImg, runMask, rend
       .replace('#include <common>', `#include <common>
         varying vec3 vWPos; varying vec3 vWN;
         uniform float uOk, uD0, uE0, uGrad, uEb, uEs, uWarmB, uWarmS, uFresh, uTime, uNight;
-        uniform sampler2D uInner, uRuns; uniform vec4 uInnerBox, uRunBox; uniform vec2 uNearC; uniform float uNearR, uNearOn;
+        uniform sampler2D uInner, uRuns; uniform vec4 uInnerBox, uRunBox; uniform vec2 uNearC; uniform float uNearR, uNearOn; uniform vec4 uMidBox; uniform float uMidOn;
         ${ATMO_GLSL}
         float hash12(vec2 p){ vec3 p3 = fract(vec3(p.xyx) * .1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
         float vnoise(vec2 p){ vec2 i = floor(p), f = fract(p); vec2 u = f*f*(3.-2.*f);
@@ -113,7 +141,8 @@ export function buildTerrain({ frame, hf, seg, outerImg, innerImg, runMask, rend
         float gRun = 0.; float gDiff = 0.; vec3 gNPert = vec3(0.);`)
       .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
         { float nr = distance(vWPos.xz, uNearC);
-          ${near ? 'if (nr > uNearR * .97) discard;' : 'if (uNearOn > .5 && nr < uNearR * .9) discard;'} }`)
+          ${near === 'near' ? 'if (nr > uNearR * .97) discard;' : 'if (uNearOn > .5 && nr < uNearR * .9) discard;'}
+          ${near === 'base' ? 'if (uMidOn > .5 && vWPos.x > uMidBox.x + 120. && vWPos.x < uMidBox.z - 120. && vWPos.z > uMidBox.y + 120. && vWPos.z < uMidBox.w - 120.) discard;' : ''} }`)
       .replace('#include <map_fragment>', `#include <map_fragment>
       {
         vec2 iuv = boxUv(vWPos, uInnerBox);
@@ -178,16 +207,34 @@ export function buildTerrain({ frame, hf, seg, outerImg, innerImg, runMask, rend
         }`)
       .replace('#include <fog_fragment>', 'gl_FragColor.rgb = applyAtmo(gl_FragColor.rgb, vWPos);');
   };
-  mat.customProgramCacheKey = () => `terrain-v3-${near ? 'near' : 'base'}`;
+  mat.customProgramCacheKey = () => `terrain-v4-${near}`;
   return mat; };
-  const mat = makeMat(false);
+  const mat = makeMat('base');
   const mesh = new THREE.Mesh(geo, mat);
   mesh.receiveShadow = true;
-  return { mesh, groundY, smoothY, outerUv, makeMat, grid, segX, segZ, x0, x1, z0, z1, uniforms: U };
+  /** Install the measured fine grid and build the resort-scale mesh from it (stride in samples). */
+  function setFine(fine, stride = 1) {
+    F = fine;
+    const W = Math.floor((fine.W - 1) / stride) + 1; const H = Math.floor((fine.H - 1) / stride) + 1;
+    const n2 = W * H; const p2 = new Float32Array(n2 * 3); const uv2 = new Float32Array(n2 * 2);
+    for (let j = 0, k = 0; j < H; j++) for (let i = 0; i < W; i++, k++) {
+      const x = F.x0 + (i * stride + 0.5) / F.W * (F.x1 - F.x0); const z = F.z0 + (j * stride + 0.5) / F.H * (F.z1 - F.z0);
+      p2[k * 3] = x; p2[k * 3 + 1] = groundY(x, z); p2[k * 3 + 2] = z;
+      const [u, v] = outerUv(x, z); uv2[k * 2] = u; uv2[k * 2 + 1] = v;
+    }
+    const id2 = new Uint32Array((W - 1) * (H - 1) * 6);
+    for (let j = 0, t = 0; j < H - 1; j++) for (let i = 0; i < W - 1; i++) { const a = j * W + i; const b = a + 1; const c = a + W; const d = c + 1; id2[t++] = a; id2[t++] = c; id2[t++] = b; id2[t++] = c; id2[t++] = d; id2[t++] = b; }
+    const g2 = new THREE.BufferGeometry(); g2.setAttribute('position', new THREE.BufferAttribute(p2, 3)); g2.setAttribute('uv', new THREE.BufferAttribute(uv2, 2)); g2.setIndex(new THREE.BufferAttribute(id2, 1)); g2.computeVertexNormals();
+    const m2 = makeMat('mid'); m2.polygonOffset = true; m2.polygonOffsetFactor = -1; m2.polygonOffsetUnits = -1;
+    const mid = new THREE.Mesh(g2, m2); mid.receiveShadow = true;
+    U.uMidBox.value.set(F.x0, F.z0, F.x1, F.z1); U.uMidOn.value = 1;
+    return mid;
+  }
+  return { mesh, groundY, smoothY, outerUv, makeMat, setFine, hasFine: () => !!F, grid, segX, segZ, x0, x1, z0, z1, uniforms: U };
 }
 
 /** Rasterize runs into a mask over the frame: coverage, difficulty, direction. */
-export function buildRunMask(frame, data, metresPerPx = 4) {
+export function buildRunMask(frame, data, metresPerPx = 4, treesLL = null) {
   const W = Math.min(4096, Math.ceil(frame.width / metresPerPx));
   const H = Math.min(4096, Math.ceil(frame.depth / metresPerPx));
   const cv = new OffscreenCanvas(W, H);
@@ -219,7 +266,44 @@ export function buildRunMask(frame, data, metresPerPx = 4) {
       ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.stroke();
     }
   }
+  // Trail edges from the real tree line: OSM gives a run's centerline but rarely its width,
+  // and the canopy data shows exactly where the forest was cut. Grow each run outward up
+  // to 35 m over open snow and stop at the trees. Groomed runs also get a tree-free core.
+  let groomedCore = null;
+  if (treesLL && treesLL.n) {
+    const core = ctx.getImageData(0, 0, W, H); const cd = core.data;
+    const mk = () => { const c = new OffscreenCanvas(W, H); const g = c.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, W, H); g.lineCap = 'round'; g.lineJoin = 'round'; return [c, g]; };
+    const [wcv, wctx] = mk(); const [gcv, gctx] = mk();
+    for (const r of data.runs) {
+      const d = DIFF[r.d] || 0; const pts = r.c.map(([lon, lat]) => px(lon, lat)); if (pts.length < 2) continue;
+      wctx.lineWidth = 70 * sx;
+      for (let i = 1; i < pts.length; i++) {
+        const [ax, ay] = pts[i - 1]; const [bx, by] = pts[i];
+        let ang = Math.atan2(by - ay, bx - ax); if (ang < 0) ang += Math.PI; if (ang >= Math.PI) ang -= Math.PI;
+        wctx.strokeStyle = `rgb(255,${d * 60},${Math.round(ang / Math.PI * 255)})`; wctx.beginPath(); wctx.moveTo(ax, ay); wctx.lineTo(bx, by); wctx.stroke();
+      }
+      const groomed = r.gr === 'classic' || (!r.gr && (r.d === 'easy' || r.d === 'intermediate' || r.d === 'novice'));
+      if (groomed) { gctx.lineWidth = 16 * sx; gctx.strokeStyle = '#fff'; gctx.beginPath(); pts.forEach(([x, y], i) => (i ? gctx.lineTo(x, y) : gctx.moveTo(x, y))); gctx.stroke(); }
+    }
+    const wd = wctx.getImageData(0, 0, W, H).data; const gd = gctx.getImageData(0, 0, W, H).data;
+    groomedCore = new Uint8Array(W * H); for (let i = 0; i < W * H; i++) groomedCore[i] = gd[i * 4] > 127 ? 1 : 0;
+    const occ = new Uint8Array(W * H);
+    for (let t = 0; t < treesLL.n; t++) {
+      const [x, z] = frame.fromLonLat(treesLL.lon[t], treesLL.lat[t]);
+      const cx = (x - X0) * sx; const cy = (z - Z0) * sz; const ci = cx | 0; const cj = cy | 0;
+      if (ci < 0 || cj < 0 || ci >= W || cj >= H || !wd[(cj * W + ci) * 4]) continue;
+      if (groomedCore[cj * W + ci]) continue; // a tree in a groomed core is canopy bleed, not forest edge
+      const rr = (1.3 + treesLL.h[t] * 0.1) * sx; const R2 = rr * rr; const rI = Math.ceil(rr);
+      for (let j = -rI; j <= rI; j++) for (let i = -rI; i <= rI; i++) if (i * i + j * j <= R2) { const a = ci + i; const b = cj + j; if (a >= 0 && b >= 0 && a < W && b < H) occ[b * W + a] = 1; }
+    }
+    for (let i = 0; i < W * H; i++) {
+      if (cd[i * 4] > 0 || !wd[i * 4] || occ[i]) continue;
+      cd[i * 4] = 255; cd[i * 4 + 1] = wd[i * 4 + 1]; cd[i * 4 + 2] = wd[i * 4 + 2]; cd[i * 4 + 3] = 255;
+    }
+    ctx.putImageData(core, 0, 0);
+  }
   return { canvas: cv, uMin: frame.uMin, uMax: frame.uMax, vMin: frame.vMin, vMax: frame.vMax, W, H,
+    inGroomedCore(x, z) { if (!groomedCore) return false; const i = Math.floor((x - X0) * sx); const j = Math.floor((z - Z0) * sz); return i >= 0 && j >= 0 && i < W && j < H && groomedCore[j * W + i] === 1; },
     sample(x, z) { // coverage 0..1 at a world point (CPU, for tree placement)
       if (!this._px) this._px = ctx.getImageData(0, 0, W, H).data;
       const i = Math.floor((x - X0) * sx); const j = Math.floor((z - Z0) * sz);

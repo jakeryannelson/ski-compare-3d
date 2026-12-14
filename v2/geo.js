@@ -113,7 +113,7 @@ export async function loadOsm(frame, onProgress) {
   }
   const z = 14;
   const r = tileRange(frame, z);
-  const roads = []; const buildings = []; const places = []; const shields = []; const streets = [];
+  const roads = []; const buildings = []; const places = []; const shields = []; const streets = []; const pois = [];
   const seenBuilding = new Set();
   const jobs = [];
   for (let y = r.y0; y <= r.y1; y++) for (let x = r.x0; x <= r.x1; x++) jobs.push(async () => {
@@ -162,6 +162,13 @@ export async function loadOsm(frame, onProgress) {
         buildings.push({ ring: outer, h: f.properties.render_height || 6, h0: f.properties.render_min_height || 0, id: (f.id || i) * 31 + k++ });
       }
     }
+    const po = vt.layers.poi;
+    if (po) for (let i = 0; i < po.length; i++) {
+      const f = po.feature(i);
+      if (f.type !== 1 || !f.properties.name) continue;
+      const p = f.loadGeometry()[0][0];
+      pois.push({ name: f.properties.name, cls: f.properties.class || '', sub: f.properties.subclass || '', uv: toUV(po.extent)(p) });
+    }
     const pl = vt.layers.place;
     if (pl) for (let i = 0; i < pl.length; i++) {
       const f = pl.feature(i);
@@ -177,5 +184,7 @@ export async function loadOsm(frame, onProgress) {
   for (const p of places) if (!byName.has(p.name)) byName.set(p.name, p);
   const shieldSeen = new Set();
   const uniqShields = shields.filter((s) => { const k = `${s.ref}|${Math.round(s.uv[0] * 2 ** 12)}|${Math.round(s.uv[1] * 2 ** 12)}`; if (shieldSeen.has(k)) return false; shieldSeen.add(k); return true; });
-  return { roads, buildings, places: [...byName.values()], shields: uniqShields, streets };
+  const poiSeen = new Set();
+  const uniqPois = pois.filter((q) => { const k = `${q.name}|${Math.round(q.uv[0] * 2 ** 16)}|${Math.round(q.uv[1] * 2 ** 16)}`; if (poiSeen.has(k)) return false; poiSeen.add(k); return true; });
+  return { roads, buildings, places: [...byName.values()], shields: uniqShields, streets, pois: uniqPois };
 }

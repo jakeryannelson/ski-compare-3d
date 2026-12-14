@@ -70,7 +70,31 @@ button, select, input { font: inherit; color: inherit; }
 #name { padding: var(--s3) var(--s4); }
 #name h1 { font: 700 40px/.92 var(--disp); letter-spacing: -.02em; }
 #name p { color: var(--text-2); font-size: 13px; margin-top: var(--s1); }
-#cond { display: grid; grid-template-columns: repeat(4, auto); gap: 0; padding: var(--s3) var(--s2); }
+#snow { display: flex; align-items: stretch; gap: var(--s4); padding: var(--s3) var(--s4); }
+#snow .stake { position: relative; width: 14px; border-radius: 7px; background: rgba(244, 247, 251, .12); overflow: hidden; display: flex; flex-direction: column-reverse; }
+#snow .stake i { display: block; width: 100%; transition: height .8s var(--ease-out); }
+#snow .s-base { background: linear-gradient(#b9c9db, #8fa6bf); }
+#snow .s-fresh { background: #fff; box-shadow: 0 0 10px rgba(255, 255, 255, .9); }
+#snow b { display: block; font: 700 40px/.95 var(--disp); font-variant-numeric: tabular-nums; }
+#snow .fresh b { color: #fff; }
+#snow span { display: block; color: var(--text-2); font-size: 12px; }
+#snow small { display: block; color: var(--text-3); font-size: 11px; margin-top: 2px; }
+#snow .base { padding-left: var(--s4); border-left: 1px solid var(--glass-edge); }
+.stake3d { position: fixed; left: 0; top: 0; z-index: 3; pointer-events: none; display: flex; align-items: flex-end; gap: 6px; transform: translate(-50%, -100%); will-change: transform; transition: opacity .4s; }
+.stake3d .pole { position: relative; width: 10px; height: 120px; border-radius: 5px; background: repeating-linear-gradient(#f06a24 0 12px, #fff 12px 24px); box-shadow: 0 2px 8px rgba(0,0,0,.35); overflow: hidden; display: flex; flex-direction: column-reverse; }
+.stake3d .pole i { display: block; width: 100%; }
+.stake3d .s-base { background: rgba(185, 201, 219, .95); }
+.stake3d .s-fresh { background: #fff; }
+.stake3d .txt { margin-bottom: 4px; padding: 6px 9px; border-radius: 10px; background: rgba(18, 38, 58, .78); color: #fff; backdrop-filter: blur(8px); }
+.stake3d .txt b { display: block; font: 700 20px/1 var(--disp); }
+.stake3d .txt span { display: block; font-size: 12px; opacity: .85; }
+.lbl-poi { font: 600 12px/1 var(--body); color: #fff; padding: 3px 8px 3px 5px; border-radius: 99px; background: rgba(18, 38, 58, .82); text-shadow: none; display: inline-flex; gap: 5px; align-items: center; }
+.lbl-poi::before { content: ''; width: 14px; height: 14px; border-radius: 50%; flex: none; background: var(--c, #f06a24) center / 9px no-repeat var(--i, none); }
+.poi-dining { --c: #f06a24; --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M2 1v3.5c0 .6.4 1 1 1V9h1V5.5c.6 0 1-.4 1-1V1H4.4v3H4V1h-.6v3H3V1zM7 1c-.8 0-1.2 1.2-1.2 2.6 0 .9.4 1.4.8 1.6V9h1V1z' fill='white'/%3E%3C/svg%3E"); }
+.poi-bar { --c: #8e44ad; --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M2 1h6L5.5 5v3H7v1H3V8h1.5V5z' fill='white'/%3E%3C/svg%3E"); }
+.poi-lodge { --c: #8a5a3c; --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M5 1 1 5h1.2v4h2.3V6.5h1V9h2.3V5H9z' fill='white'/%3E%3C/svg%3E"); }
+.poi-shop { --c: #2a6fdb; --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M2 3h6l-.6 6H2.6zM3.5 3a1.5 1.5 0 0 1 3 0' stroke='white' fill='none'/%3E%3C/svg%3E"); }
+#cond { display: grid; grid-template-columns: repeat(2, auto); gap: 0; padding: var(--s3) var(--s2); }
 #cond div { padding: 0 var(--s3); border-left: 1px solid var(--glass-edge); }
 #cond div:first-child { border-left: 0; }
 #cond b { display: block; font: 600 30px/1 var(--disp); font-variant-numeric: tabular-nums; }
@@ -118,7 +142,7 @@ button, select, input { font: inherit; color: inherit; }
 /* Ride HUD: speed is the one big number; the profile strip shows where you are */
 #hud { position: fixed; inset: 0; z-index: 6; pointer-events: none; display: none; }
 .mock-hud #hud { display: block; }
-.mock-hud #top, .mock-hud #look, .mock-hud #tod, .mock-hud #labels { display: none; }
+.mock-hud #top, .mock-hud #look, .mock-hud #tod, .mock-hud #labels, .mock-hud #stake3d { display: none; }
 #hud .speed { position: absolute; left: var(--s5); bottom: calc(96px + var(--safe-b)); color: #fff; text-shadow: 0 2px 12px rgba(0, 0, 0, .45); }
 #hud .speed b { font: 700 112px/.8 var(--disp); font-variant-numeric: tabular-nums; letter-spacing: -.03em; }
 #hud .speed span { font: 600 22px var(--disp); margin-left: var(--s1); }
@@ -141,6 +165,8 @@ button, select, input { font: inherit; color: inherit; }
   #top { right: var(--s3); left: var(--s3); flex-direction: column; gap: var(--s2); }
   #name h1 { font-size: 32px; }
   #cond b { font-size: 24px; }
+  #snow b { font-size: 30px; }
+  #cond { display: none; }
   #cond div { padding: 0 var(--s2); }
   #side { top: auto; bottom: calc(76px + var(--safe-b)); right: var(--s3); }
   #look { left: var(--s3); right: var(--s3); transform: none; overflow-x: auto; }
@@ -173,9 +199,12 @@ button, select, input { font: inherit; color: inherit; }
 
 <header id="top">
   <div id="name" class="glass"><h1>Breckenridge</h1><p>Epic pass, Colorado</p></div>
-  <div id="cond" class="glass" aria-label="Summit conditions">
-    <div><b id="m-depth">—</b><span>Base depth</span></div>
-    <div><b id="m-new">—</b><span>New, 24 h</span></div>
+  <div id="snow" class="glass" aria-label="Snow: fresh and base depth">
+    <div class="stake" aria-hidden="true"><i class="s-base"></i><i class="s-fresh"></i></div>
+    <div class="fresh"><b id="s-fresh">—</b><span>Fresh, last 24 h</span><small id="s-72">72 h —</small></div>
+    <div class="base"><b id="s-base">—</b><span>Base depth</span><small id="s-src"></small></div>
+  </div>
+  <div id="cond" class="glass" aria-label="Summit weather">
     <div><b id="m-temp">—</b><span>Summit °F</span></div>
     <div><b id="m-wind">—</b><span>Wind mph</span></div>
   </div>
@@ -198,6 +227,7 @@ button, select, input { font: inherit; color: inherit; }
 </nav>
 
 <aside id="card" class="glass" aria-label="Run details"></aside>
+<div id="stake3d" class="stake3d" aria-hidden="true"><div class="pole"><i class="s-base"></i><i class="s-fresh"></i></div><div class="txt"><b id="k-fresh">—</b><span id="k-base">—</span></div></div>
 
 <div id="hud" aria-hidden="true">
   <div class="mocktag glass">Layout mock. Ride mode is build step 3.</div>
@@ -210,11 +240,11 @@ button, select, input { font: inherit; color: inherit; }
 
 <footer id="foot">
   <span id="tree-note"></span>
-  <span id="life-note">Cars, people, skiers and chimney smoke are illustrative animation, not live.</span>
+  <span id="life-note">Cars, people, skiers and chimney smoke are illustrative animation, not live. Lodges and restaurants: OpenStreetMap.</span>
   Terrain: AWS Terrain Tiles (USGS 3DEP and others). Imagery: USGS National Map. Trees: Meta and WRI canopy height (CC BY 4.0, imagery © Maxar).
   Runs, lifts and buildings: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, via OpenFreeMap. Weather: Open-Meteo, NRCS SNOTEL.
 </footer>
 
-<script type="module" src="main.js?v=1797209164"></script>
+<script type="module" src="main.js?v=1797209961"></script>
 </body>
 </html>

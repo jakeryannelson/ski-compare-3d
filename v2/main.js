@@ -1,14 +1,15 @@
 // Ski Compare 3D, renderer v2: Breckenridge style frames and the base for the full build.
 import { THREE, MapControls, SunCalc } from './vendor.js';
-import { Frame, loadHeightfield, loadImagery, loadOsm } from './geo.js?v=1797209164';
-import { atmo, withAtmo } from './atmo.js?v=1797209164';
-import { buildTerrain, buildRunMask, snowU } from './terrain.js?v=1797209164';
-import { Trees, treeU, treesFromImagery } from './trees.js?v=1797209164';
-import { buildLifts } from './lifts.js?v=1797209164';
-import { Labels } from './labels.js?v=1797209164';
-import { NearGround } from './near.js?v=1797209164';
-import { buildTown } from './town.js?v=1797209164';
-import { buildPost } from './post.js?v=1797209164';
+import { Frame, loadHeightfield, loadImagery, loadOsm } from './geo.js?v=1797209961';
+import { atmo, withAtmo } from './atmo.js?v=1797209961';
+import { buildTerrain, buildRunMask, snowU } from './terrain.js?v=1797209961';
+import { Trees, treeU, treesFromImagery } from './trees.js?v=1797209961';
+import { buildLifts } from './lifts.js?v=1797209961';
+import { Labels } from './labels.js?v=1797209961';
+import { NearGround } from './near.js?v=1797209961';
+import { fetch3dep, toMerc } from './dem3dep.js?v=1797209961';
+import { buildTown } from './town.js?v=1797209961';
+import { buildPost } from './post.js?v=1797209961';
 import { refreshWeather, getWeather, snowingNow, freshSnow } from '../js/weather.js';
 import { snowProfile, runCoverage } from '../js/snowmodel.js';
 
@@ -21,9 +22,9 @@ const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a
 const coarse = matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 820;
 const QI = { low: 0, med: 1, high: 2 }[qs.get('q')] ?? (coarse ? 1 : 2);
 const TIER = [
-  { name: 'Low', demZ: 12, seg: 260, innerZ: 14, outerZ: 12, shadows: false, dpr: 1, ao: false, bloom: false, msaa: 0, treesMax: 120000, treesNear: 6000, treesMid: 25000, treeNearR: 350, treeMidR: 2200, treesHero: 0, treeHeroR: 0, nearN: 0, nearStep: 2, cars: 40, people: 60, skiers: 80, chimneys: 30 },
-  { name: 'Medium', demZ: 13, seg: 420, innerZ: 14, outerZ: 13, shadows: false, dpr: 1.5, ao: false, bloom: true, msaa: 0, treesMax: 350000, treesNear: 15000, treesMid: 80000, treeNearR: 600, treeMidR: 3500, treesHero: 1200, treeHeroR: 130, nearN: 200, nearStep: 2, cars: 110, people: 180, skiers: 200, chimneys: 80 },
-  { name: 'High', demZ: 13, seg: 820, innerZ: 15, outerZ: 13, shadows: true, dpr: 2, ao: true, bloom: true, msaa: 4, treesMax: 1500000, treesNear: 60000, treesMid: 320000, treeNearR: 1100, treeMidR: 6500, treesHero: 2600, treeHeroR: 200, nearN: 320, nearStep: 1.5, cars: 240, people: 420, skiers: 420, chimneys: 160 },
+  { name: 'Low', demZ: 12, seg: 260, innerZ: 14, outerZ: 12, shadows: false, dpr: 1, ao: false, bloom: false, msaa: 0, treesMax: 120000, treesNear: 6000, treesMid: 25000, treeNearR: 350, treeMidR: 2200, treesHero: 0, treeHeroR: 0, nearN: 0, nearStep: 2, demTiles: 0, demPx: 0, cars: 40, people: 60, skiers: 80, chimneys: 30 },
+  { name: 'Medium', demZ: 13, seg: 420, innerZ: 14, outerZ: 13, shadows: false, dpr: 1.5, ao: false, bloom: true, msaa: 0, treesMax: 350000, treesNear: 15000, treesMid: 80000, treeNearR: 600, treeMidR: 3500, treesHero: 1200, treeHeroR: 130, nearN: 200, nearStep: 2, demTiles: 1, demPx: 1000, cars: 110, people: 180, skiers: 200, chimneys: 80 },
+  { name: 'High', demZ: 13, seg: 820, innerZ: 15, outerZ: 13, shadows: true, dpr: 2, ao: true, bloom: true, msaa: 4, treesMax: 1500000, treesNear: 60000, treesMid: 320000, treeNearR: 1100, treeMidR: 6500, treesHero: 2600, treeHeroR: 200, nearN: 320, nearStep: 1.5, demTiles: 2, demPx: 760, cars: 240, people: 420, skiers: 420, chimneys: 160 },
 ][QI];
 
 // ---------------------------------------------------------------- renderer
@@ -53,7 +54,7 @@ const inner = new Frame([b[0] - 0.04, b[1] - 0.03, b[2] + 0.04, b[3] + 0.03]);
 const frame = new Frame([b[0] - 0.13, b[1] - 0.1, b[2] + 0.13, b[3] + 0.1]);
 refreshWeather([meta]).catch(() => {});
 let treeMeta = null;
-const treeMetaP = fetch(`../data/trees/${RESORT}.json?v=1797209164`).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+const treeMetaP = fetch(`../data/trees/${RESORT}.json?v=1797209961`).then((r) => (r.ok ? r.json() : null)).catch(() => null);
 status('Terrain');
 const hf = await loadHeightfield(frame, TIER.demZ, (d, n) => status(`Terrain ${d}/${n}`));
 status('Aerial imagery');
@@ -61,13 +62,49 @@ const [outerImg, innerImg] = await Promise.all([
   loadImagery(frame, TIER.outerZ, (d, n) => status(`Aerial imagery ${d}/${n}`)),
   loadImagery(inner, TIER.innerZ, (d, n) => status(`Close-up imagery ${d}/${n}`)),
 ]);
-const runMask = buildRunMask(inner, data, QI === 2 ? 3 : 5);
+// real trees first: their positions also trace the trail edges in the run mask
+treeMeta = await treeMetaP;
+let treesLL = null;
+if (treeMeta && treeMeta.count) {
+  try {
+    status('Trees');
+    const buf = await (await fetch(`../data/trees/${RESORT}.bin?v=1797209961`)).arrayBuffer();
+    const dv = new DataView(buf); const n = buf.byteLength / 6; const bb = treeMeta.bbox;
+    treesLL = { n, lon: new Float64Array(n), lat: new Float64Array(n), h: new Float32Array(n), t: new Uint8Array(n) };
+    for (let i = 0; i < n; i++) { const o = i * 6; treesLL.lon[i] = bb[0] + dv.getUint16(o, true) / 65535 * (bb[2] - bb[0]); treesLL.lat[i] = bb[1] + dv.getUint16(o + 2, true) / 65535 * (bb[3] - bb[1]); treesLL.h[i] = dv.getUint8(o + 4) / 4; treesLL.t[i] = dv.getUint8(o + 5); }
+  } catch (e) { console.warn(e); treesLL = null; }
+}
+status('Trail edges');
+const runMask = buildRunMask(inner, data, QI === 2 ? 3 : 5, treesLL);
 
 // ------------------------------------------------------------------ terrain
 const terr = buildTerrain({ frame, hf, seg: TIER.seg, outerImg, innerImg, runMask, renderer });
 const { groundY } = terr;
 scene.add(terr.mesh);
-const nearGround = new NearGround({ terr, runMask, tier: TIER, scene });
+// measured terrain over the resort: USGS 3DEP, fetched in tiles and cached
+let demNote = '';
+if (TIER.demTiles) {
+  status('Measured terrain (USGS 3DEP)');
+  const n = TIER.demTiles; const px = TIER.demPx;
+  const aspect = inner.depth / inner.width; const w = px; const h = Math.round(px * aspect);
+  const jobs = []; let got = 0;
+  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+    const u0 = inner.uMin + (inner.uMax - inner.uMin) * i / n; const u1 = inner.uMin + (inner.uMax - inner.uMin) * (i + 1) / n;
+    const v0 = inner.vMin + (inner.vMax - inner.vMin) * j / n; const v1 = inner.vMin + (inner.vMax - inner.vMin) * (j + 1) / n;
+    const [mx0, my1] = toMerc(u0, v0); const [mx1, my0] = toMerc(u1, v1);
+    jobs.push(fetch3dep(mx0, my0, mx1, my1, w, h, { timeoutMs: 70000 }).then((d) => { got++; status(`Measured terrain (USGS 3DEP) ${got}/${n * n}`); return d; }));
+  }
+  const parts = await Promise.all(jobs);
+  if (parts.every(Boolean)) {
+    const W = w * n; const H = h * n; const data = new Float32Array(W * H);
+    parts.forEach((d, k) => { const ti = k % n; const tj = Math.floor(k / n); for (let y = 0; y < h; y++) data.set(d.subarray(y * w, y * w + w), (tj * h + y) * W + ti * w); });
+    const mid = terr.setFine({ x0: frame.x(inner.uMin), x1: frame.x(inner.uMax), z0: frame.z(inner.vMin), z1: frame.z(inner.vMax), W, H, data }, 1);
+    scene.add(mid);
+    demNote = `Terrain: USGS 3DEP at about ${Math.round(inner.width / W)} m over the resort.`;
+  } else demNote = 'USGS 3DEP did not answer in time; terrain is the coarser AWS model.';
+}
+const localToMerc = (x, z) => toMerc(frame.uMin + (x - terr.x0) / (terr.x1 - terr.x0) * (frame.uMax - frame.uMin), frame.vMin + (z - terr.z0) / (terr.z1 - terr.z0) * (frame.vMax - frame.vMin));
+const nearGround = new NearGround({ terr, runMask, tier: TIER, scene, localToMerc, fetch3dep });
 const surfaceY = (x, z) => nearGround.heightAt(x, z);
 
 // ---------------------------------------------------------------- lighting
@@ -139,25 +176,22 @@ const lifts = buildLifts({ data, frame, groundY, group: liftGroup });
 // --------------------------------------------------------------------- trees
 status('Trees');
 const trees = new Trees(scene, TIER);
-treeMeta = await treeMetaP;
 let treeNote = '';
-async function loadBakedTrees() {
-  const buf = await (await fetch(`../data/trees/${RESORT}.bin?v=1797209164`)).arrayBuffer();
-  const dv = new DataView(buf); const n = buf.byteLength / 6; const bb = treeMeta.bbox;
-  const stride = Math.max(1, Math.ceil(n / TIER.treesMax));
-  const out = new Float32Array(Math.ceil(n / stride) * 5); let k = 0;
+function placeBakedTrees() {
+  const n = treesLL.n; const stride = Math.max(1, Math.ceil(n / TIER.treesMax));
+  const out = new Float32Array(Math.ceil(n / stride) * 5); let k = 0; let dropped = 0;
   for (let i = 0; i < n; i += stride) {
-    const o = i * 6;
-    const lon = bb[0] + dv.getUint16(o, true) / 65535 * (bb[2] - bb[0]);
-    const lat = bb[1] + dv.getUint16(o + 2, true) / 65535 * (bb[3] - bb[1]);
-    const [x, z] = frame.fromLonLat(lon, lat);
-    out[k++] = x; out[k++] = groundY(x, z); out[k++] = z; out[k++] = Math.max(2.5, dv.getUint8(o + 4) / 4); out[k++] = dv.getUint8(o + 5);
+    const [x, z] = frame.fromLonLat(treesLL.lon[i], treesLL.lat[i]);
+    if (runMask.inGroomedCore(x, z)) { dropped++; continue; }
+    out[k++] = x; out[k++] = groundY(x, z); out[k++] = z; out[k++] = Math.max(2.5, treesLL.h[i]); out[k++] = treesLL.t[i];
   }
+  console.info('trees placed', k / 5, 'dropped from groomed cores', dropped);
   return out.subarray(0, k);
 }
 try {
   if (treeMeta && treeMeta.count) {
-    trees.setTrees(await loadBakedTrees(), 'canopy');
+    if (!treesLL) throw new Error('no baked trees');
+    trees.setTrees(placeBakedTrees(), 'canopy');
     treeNote = `Trees: ${treeMeta.count.toLocaleString()} from Meta/WRI canopy height${treeMeta.sources.type !== 'none' ? ', types from NLCD' : ''}`;
   } else throw new Error('no baked trees yet');
 } catch {
@@ -172,7 +206,17 @@ const townCenter = (() => { const [x, z] = frame.fromLonLat(...data.base.at); re
 const TOWN_R = 2600;
 try { osm = await loadOsm(new Frame([data.base.at[0] - 0.04, data.base.at[1] - 0.03, data.base.at[0] + 0.04, data.base.at[1] + 0.03])); } catch (e) { console.warn(e); }
 const toXZ = (uv) => [frame.x(uv[0]), frame.z(uv[1])];
-const town = buildTown({ scene, frame, osm, groundY, heightAt: surfaceY, center: townCenter, radius: TOWN_R, tier: TIER, data });
+status('Lodges and restaurants');
+let mtn = { buildings: [], pois: [] };
+try { mtn = await loadOsm(inner); } catch (e) { console.warn(e); }
+const DINING = ['restaurant', 'fast_food', 'cafe', 'food_court', 'ice_cream']; const BAR = ['bar', 'pub', 'beer', 'biergarten'];
+const LODGE = ['lodging', 'alpine_hut', 'shelter', 'hotel', 'chalet', 'wilderness_hut']; const SHOP = ['shop', 'sports', 'ski_rental', 'ski'];
+const poiKind = (q) => (DINING.includes(q.sub) || DINING.includes(q.cls) ? 'dining' : BAR.includes(q.sub) || BAR.includes(q.cls) ? 'bar'
+  : LODGE.includes(q.sub) || LODGE.includes(q.cls) ? 'lodge' : (SHOP.includes(q.sub) || /ski|sport|rental/i.test(q.sub)) ? 'shop' : null);
+const mtnPois = mtn.pois.map((q) => { const [x, z] = toXZ(q.uv); return { ...q, x, z, kind: poiKind(q) }; })
+  .filter((q) => q.kind && Math.hypot(q.x - townCenter.x, q.z - townCenter.z) > TOWN_R * 0.42 && groundY(q.x, q.z) > townCenter.y + 30);
+const town = buildTown({ scene, frame, osm, groundY, heightAt: surfaceY, center: townCenter, radius: TOWN_R, tier: TIER, data,
+  mountain: { buildings: mtn.buildings, spots: mtnPois.map((q) => [q.x, q.z]) } });
 
 // -------------------------------------------------------------------- labels
 const labels = new Labels($('#labels'));
@@ -181,6 +225,7 @@ labels.add({ text: 'Breckenridge', kind: 'resort', pos: pos3(...data.summit.at, 
 for (const p of data.points.filter((q) => q.k === 'peak')) labels.add({ text: p.n, kind: 'peak', pos: pos3(...p.at, 25), maxD: 26000 });
 for (const p of osm.places.filter((q) => ['town', 'village', 'city'].includes(q.cls))) { const [x, z] = toXZ(p.uv); if (Math.hypot(x - townCenter.x, z - townCenter.z) < TOWN_R) labels.add({ text: p.name, kind: 'town', pos: new THREE.Vector3(x, groundY(x, z) + 60, z), maxD: 22000 }); }
 for (const l of data.lifts) { if (!l.n || l.c.length < 2) continue; const m = l.c[Math.floor(l.c.length / 2)]; const e = l.c[l.c.length - 1]; labels.add({ text: l.n, kind: 'lift', pos: pos3(m[0], m[1], 24), dirTo: pos3(e[0], e[1], 24), maxD: 7000 }); }
+for (const q of mtnPois) labels.add({ text: q.name, kind: 'poi', cls: `poi-${q.kind}`, pos: new THREE.Vector3(q.x, groundY(q.x, q.z) + 22, q.z), maxD: 6500 });
 const seenRun = new Set();
 for (const r of data.runs) {
   if (!r.n || seenRun.has(r.n) || r.c.length < 2) continue; seenRun.add(r.n);
@@ -295,11 +340,22 @@ function updatePanel(wx) {
   const s = wx && wx.summit; const sn = wx && wx.snotel;
   const f = (cm) => (cm == null ? '—' : `${Math.round(cm / 2.54)}″`);
   const t = (c) => (c == null ? '—' : `${Math.round(c * 9 / 5 + 32)}°`);
-  $('#m-depth').textContent = sn && sn.depthIn != null ? `${sn.depthIn}″` : f(s && s.depthCm);
-  $('#m-new').textContent = f(freshSnow(wx, 'snow24').cm);
+  // fresh vs base, in inches; measured station numbers first, labeled with where they come from
+  const baseIn = sn && sn.depthIn != null && sn.km <= 10 ? sn.depthIn : (s && s.depthCm != null ? Math.round(s.depthCm / 2.54) : null);
+  const f24 = freshSnow(wx, 'snow24'); const f72 = freshSnow(wx, 'snow72');
+  const inch = (cm) => (cm == null ? null : Math.round(cm / 2.54 * 10) / 10);
+  const fr = inch(f24.cm); const fr72 = inch(f72.cm);
+  const fmtIn = (v) => (v == null ? '—' : `${v % 1 ? v.toFixed(1) : v}″`);
+  $('#s-fresh').textContent = fmtIn(fr); $('#s-72').textContent = `72 h ${fmtIn(fr72)}${f24.src === 'snotel' ? ', measured' : f24.src === 'model' ? ', model' : ''}`;
+  $('#s-base').textContent = fmtIn(baseIn);
+  $('#s-src').textContent = sn && sn.depthIn != null && sn.km <= 10 ? `SNOTEL ${sn.name}, ${Math.round(sn.elevM * 3.28084 / 10) * 10} ft` : (baseIn != null ? 'Weather model' : 'No reading');
+  const scale = Math.max(48, (baseIn || 0) + (fr || 0));
+  document.querySelectorAll('.s-base').forEach((e) => { e.style.height = `${((baseIn || 0) / scale) * 100}%`; });
+  document.querySelectorAll('.s-fresh').forEach((e) => { e.style.height = `${((fr || 0) / scale) * 100}%`; e.style.minHeight = fr ? '3px' : '0'; });
+  $('#k-fresh').textContent = `${fmtIn(fr)} fresh`; $('#k-base').textContent = `${fmtIn(baseIn)} base`;
   $('#m-temp').textContent = t(s && s.tempC);
   $('#m-wind').textContent = s && s.windKmh != null ? `${Math.round(s.windKmh / 1.609)}` : '—';
-  $('#tree-note').textContent = treeNote;
+  $('#tree-note').textContent = [demNote, treeNote].filter(Boolean).join(' ');
 }
 applyLook();
 refreshWeather([meta]).then(applyLook).catch(() => {});
@@ -392,7 +448,7 @@ if (mockRun) {
 
 // ----------------------------------------------------------------- camera
 const controls = new MapControls(camera, canvas);
-controls.enableDamping = true; controls.dampingFactor = 0.07; controls.maxPolarAngle = 1.45; controls.minDistance = qs.get('mock') === 'hud' ? 1 : 80; controls.maxDistance = 50000; controls.zoomToCursor = true;
+controls.enableDamping = true; controls.dampingFactor = 0.08; controls.maxPolarAngle = 1.42; controls.minDistance = qs.get('mock') === 'hud' ? 1 : 120; controls.maxDistance = 26000; controls.zoomToCursor = true; controls.rotateSpeed = 0.55; controls.zoomSpeed = 0.9; controls.panSpeed = 0.8;
 const base = pos3(...data.base.at); const summit = pos3(...data.summit.at);
 const look = base.clone().lerp(summit, 0.42);
 const bearing = Math.atan2(summit.x - base.x, summit.z - base.z);
@@ -427,6 +483,8 @@ if (qs.get('mock')) document.body.classList.add(`mock-${qs.get('mock')}`);
 
 // ------------------------------------------------------------------ loop
 $('#loading').classList.add('gone');
+const stakeEl = $('#stake3d');
+const stakePos = (() => { const b0 = pos3(...data.base.at); const s0 = pos3(...data.summit.at); const p = b0.clone().lerp(s0, 0.35); p.y = groundY(p.x, p.z); return p; })();
 const clock = new THREE.Clock();
 let frames = 0; let fpsT = 0;
 function tick() {
@@ -437,7 +495,18 @@ function tick() {
     camera.position.lerpVectors(startPos, shot.pos, e); camera.lookAt(shot.target);
     if (introT >= 1) { controls.enabled = true; controls.update(); }
   } else {
+    // guided flyover: pitch opens toward the horizon only as you get close, the pivot stays
+    // on the terrain inside the resort, and zoom is capped
+    const dist = camera.position.distanceTo(controls.target);
+    const k = smooth(1200, 18000, dist);
+    controls.maxPolarAngle = qs.get('mock') === 'hud' ? 1.62 : 1.42 - 0.42 * k;
     controls.update();
+    const tb = controls.target; const pad = 1500;
+    const cxl = Math.min(terr.x1, Math.max(terr.x0, tb.x)); const czl = Math.min(terr.z1, Math.max(terr.z0, tb.z));
+    const ix0 = frame.x(inner.uMin) - pad; const ix1 = frame.x(inner.uMax) + pad; const iz0 = frame.z(inner.vMin) - pad; const iz1 = frame.z(inner.vMax) + pad;
+    const nx = Math.min(ix1, Math.max(ix0, cxl)); const nz = Math.min(iz1, Math.max(iz0, czl));
+    if (nx !== tb.x || nz !== tb.z) { camera.position.x += nx - tb.x; camera.position.z += nz - tb.z; tb.x = nx; tb.z = nz; }
+    if (qs.get('mock') !== 'hud') { const gy = groundY(tb.x, tb.z); tb.y += (gy - tb.y) * Math.min(1, dt * 4); }
     const g = groundY(camera.position.x, camera.position.z);
     const minUp = qs.get('mock') === 'hud' ? 1.2 : 30;
     if (camera.position.y < g + minUp) camera.position.y = g + minUp;
@@ -461,6 +530,12 @@ function tick() {
   }
   post.composer.render(dt);
   labels.update(camera, innerWidth, innerHeight, dt);
+  { // the snow stake stands near mid-mountain above the base area
+    const v = stakePos.clone().project(camera); const d = camera.position.distanceTo(stakePos);
+    const on = v.z < 1 && Math.abs(v.x) < 1 && Math.abs(v.y) < 1 && d < 16000 && d > 150;
+    stakeEl.style.opacity = on ? '1' : '0';
+    if (on) stakeEl.style.transform = `translate(${((v.x * 0.5 + 0.5) * innerWidth).toFixed(1)}px, ${((-v.y * 0.5 + 0.5) * innerHeight).toFixed(1)}px) translate(-5px, -100%)`;
+  }
   frames++; fpsT += dt;
   if (fpsT > 1) { $('#fps').textContent = `${Math.round(frames / fpsT)} fps`; frames = 0; fpsT = 0; }
   requestAnimationFrame(tick);

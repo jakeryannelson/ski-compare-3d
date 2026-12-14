@@ -3,9 +3,10 @@
 // on top of them (cars, people, chimney smoke, holiday lights, skiers on the runs)
 // is illustrative animation, labeled as such in the UI.
 import { THREE, mergeGeometries } from './vendor.js';
-import { withAtmo } from './atmo.js?v=1797209164';
+import { withAtmo } from './atmo.js?v=1797209961';
 
-const PALETTE = [0xc9b79c, 0x8e5b4f, 0x5f7a83, 0xd8d2c4, 0x6f7f5c, 0xb8894f, 0x3f4e5c, 0xa65f3e, 0xe2ddd2, 0x7d6a8a];
+const PALETTE = [0xf2c14e, 0xe76f51, 0x6cb4c7, 0xf4ede1, 0x8fc49a, 0xf4a259, 0x5b8bd9, 0xd96b6b, 0xfaf3e3, 0xb69ad6];
+const LODGE = [0x8a5a3c, 0x9c4f34, 0x6e4b33, 0xa86b45];
 const CARS = [0xf4f4f2, 0x1d1f22, 0xb8bcc2, 0x9a1b1e, 0x1f4e8c, 0x2f5d3a, 0xd9a521, 0x5a5f66, 0xe8e4da, 0x7a2b3c];
 const JACKETS = [0xe53935, 0xfdd835, 0x1e88e5, 0x43a047, 0xfb8c00, 0x8e24aa, 0x00acc1, 0xf4f4f4, 0x263238, 0xd81b60];
 
@@ -37,7 +38,7 @@ function along(L, s, out) {
   return out;
 }
 
-export function buildTown({ scene, frame, osm, groundY, heightAt, center, radius, tier, data, illustrative = true }) {
+export function buildTown({ scene, frame, osm, groundY, heightAt, center, radius, tier, data, mountain = null }) {
   const U = { uNightB: { value: 0 }, uRoofSnow: { value: 1 }, uTownC: { value: new THREE.Vector3(center.x, 0, center.z) }, uTownR: { value: radius } };
   const toXZ = (uv) => [frame.x(uv[0]), frame.z(uv[1])];
   const inTown = (x, z, k = 1) => Math.hypot(x - center.x, z - center.z) < radius * k;
@@ -86,19 +87,20 @@ export function buildTown({ scene, frame, osm, groundY, heightAt, center, radius
     const tri = (a, b, c, col, roof, lit) => { for (const v of [a, b, c]) { P.push(...v); C.push(col.r, col.g, col.b); R.push(roof); L.push(lit); } };
     const quad = (a, b, c, d, col, roof, lit) => { tri(a, b, c, col, roof, lit); tri(a, c, d, col, roof, lit); };
     const shingle = new THREE.Color(0x3b4048);
-    for (const bd of osm.buildings) {
+    const all = [...((mountain && mountain.buildings) || []).map((b) => [b, true]), ...osm.buildings.map((b) => [b, false])];
+    for (const [bd, isMtn] of all) {
       const ring = bd.ring.map(toXZ);
       if (ring.length < 4) continue;
-      if (!inTown(ring[0][0], ring[0][1], 0.92)) continue;
+      if (isMtn ? (inTown(ring[0][0], ring[0][1], 0.92) || groundY(ring[0][0], ring[0][1]) < center.y + 30) : !inTown(ring[0][0], ring[0][1], 0.92)) continue;
       if (ring[0][0] === ring[ring.length - 1][0] && ring[0][1] === ring[ring.length - 1][1]) ring.pop();
       let area = 0; for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) area += (ring[j][0] - ring[i][0]) * (ring[j][1] + ring[i][1]);
       area = Math.abs(area) / 2;
       let gMin = Infinity; let gMax = -Infinity;
       for (const p of ring) { const y = groundY(p[0], p[1]); gMin = Math.min(gMin, y); gMax = Math.max(gMax, y); }
       const lit = ((bd.id * 40503) % 100) / 100;
-      const wall = new THREE.Color(PALETTE[(bd.id * 2654435761 >>> 0) % PALETTE.length]);
+      const wall = new THREE.Color(isMtn ? LODGE[(bd.id >>> 0) % LODGE.length] : PALETTE[(bd.id * 2654435761 >>> 0) % PALETTE.length]);
       const base = gMin - 1;
-      const gable = area < 700 && ring.length <= 14;
+      const gable = (area < 700 || (isMtn && area < 2500)) && ring.length <= 14;
       const eave = gMax + (gable ? Math.max(3.2, Math.min(7, (bd.h - bd.h0) * 0.7 || 5)) : Math.max(4, bd.h - bd.h0));
       // walls from the real footprint
       for (let i = 0; i < ring.length; i++) { const a = ring[i]; const c = ring[(i + 1) % ring.length]; quad([a[0], base, a[1]], [c[0], base, c[1]], [c[0], eave, c[1]], [a[0], eave, a[1]], wall, 0, lit); }
@@ -125,14 +127,14 @@ export function buildTown({ scene, frame, osm, groundY, heightAt, center, radius
       quad(W2(u1, v1, eave), W2(u0, v1, eave), W2(u0, vm, ridge), W2(u1, vm, ridge), roofTop, 1, lit);
       tri(W2(u0, v0 + ov, eave), W2(u0, vm, ridge - 0.2), W2(u0, v1 - ov, eave), wall, 0, lit);
       tri(W2(u1, v1 - ov, eave), W2(u1, vm, ridge - 0.2), W2(u1, v0 + ov, eave), wall, 0, lit);
-      if ((bd.id % 3) === 0) { const ch = W2(u0 + (u1 - u0) * 0.75, vm + (v1 - v0) * 0.18, ridge + 0.4); chimneys.push(ch); const s = 0.45;
+      if (isMtn || (bd.id % 3) === 0) { const ch = W2(u0 + (u1 - u0) * 0.75, vm + (v1 - v0) * 0.18, ridge + 0.4); chimneys.push(ch); const s = 0.45;
         for (const [a, b] of [[[-s, -s], [s, -s]], [[s, -s], [s, s]], [[s, s], [-s, s]], [[-s, s], [-s, -s]]]) quad([ch[0] + a[0], ridge - 1.5, ch[2] + a[1]], [ch[0] + b[0], ridge - 1.5, ch[2] + b[1]], [ch[0] + b[0], ch[1] + 0.8, ch[2] + b[1]], [ch[0] + a[0], ch[1] + 0.8, ch[2] + a[1]], new THREE.Color(0x6b4a3c), 0, 0); }
     }
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3));
     g.setAttribute('aRoof', new THREE.Float32BufferAttribute(R, 1)); g.setAttribute('aLit', new THREE.Float32BufferAttribute(L, 1));
     g.computeVertexNormals();
-    const m = withAtmo(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92, side: THREE.DoubleSide }), (sh) => {
+    const m = withAtmo(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, side: THREE.DoubleSide, envMapIntensity: 0.6 }), (sh) => {
       Object.assign(sh.uniforms, U);
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float aRoof, aLit; varying float vRoof, vLit; varying vec3 vBN;')
         .replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvRoof = aRoof; vLit = aLit; vBN = normalize(mat3(modelMatrix) * objectNormal);');
@@ -140,16 +142,13 @@ export function buildTown({ scene, frame, osm, groundY, heightAt, center, radius
         .replace('#include <color_fragment>', `#include <color_fragment>
           float sn = vRoof * uRoofSnow * smoothstep(.2, .6, abs(vBN.y)) * (.85 + .15 * fract(sin(dot(floor(vWPos.xz * .7), vec2(12.9898, 78.233))) * 43758.5453));
           diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.92, .94, .99), clamp(sn * 1.2, 0., 1.));
-          // trim and corner boards on walls
-          float trim = (1. - vRoof) * step(.92, fract(vWPos.y / 3.0)) ;
-          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.93, .91, .86), trim * .6);`)
+`)
         .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
           if (vRoof < .5 && abs(vBN.y) < .3) {
             vec2 w = vec2((vWPos.x + vWPos.z) / 2.4, vWPos.y / 3.0);
             float win = step(.32, fract(w.x)) * step(fract(w.x), .74) * step(.3, fract(w.y)) * step(fract(w.y), .78);
             float on = step(.36, fract(sin(dot(floor(w), vec2(12.9898, 78.233)) + vLit * 43.1) * 43758.5453));
             totalEmissiveRadiance += vec3(1., .48, .16) * 2.2 * win * on * uNightB;
-            diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.25, .3, .36), win * (1. - uNightB) * .45);
           }`);
     });
     const mesh = new THREE.Mesh(g, m); mesh.castShadow = tier.shadows; mesh.receiveShadow = tier.shadows; group.add(mesh);
@@ -207,6 +206,14 @@ export function buildTown({ scene, frame, osm, groundY, heightAt, center, radius
     people.setColorAt(i, new THREE.Color(JACKETS[(Math.random() * JACKETS.length) | 0]));
   }
   if (NP) people.instanceColor.needsUpdate = true;
+
+  // a few people milling around each on-mountain lodge or restaurant (illustrative)
+  const spots = (mountain && mountain.spots) || [];
+  const PER = 9; const NCr = Math.min(spots.length * PER, tier.people);
+  const crowd = new THREE.InstancedMesh(personGeo, people.material, Math.max(1, NCr)); crowd.count = NCr; crowd.frustumCulled = false; group.add(crowd);
+  const cState = [];
+  for (let i = 0; i < NCr; i++) { const sp = spots[Math.floor(i / PER) % spots.length]; cState.push({ cx: sp[0], cz: sp[1], a: Math.random() * 6.28, r: 6 + Math.random() * 14, w: (Math.random() - 0.5) * 0.25, ph: Math.random() * 6 }); crowd.setColorAt(i, new THREE.Color(JACKETS[(Math.random() * JACKETS.length) | 0])); }
+  if (NCr) crowd.instanceColor.needsUpdate = true;
 
   // skiers on real runs (illustrative): carve S-turns top to bottom, then start again
   const runs = data.runs.filter((r) => r.c.length > 2 && r.len > 250 && r.k !== 'nordic').map((r) => {
@@ -267,7 +274,7 @@ export function buildTown({ scene, frame, osm, groundY, heightAt, center, radius
   let wind = [1, 0];
   function update(dt, t, camera, night) {
     const cam = camera.position;
-    const camFar = Math.hypot(cam.x - center.x, cam.z - center.z) > radius * 5 && cam.y - center.y > 6000;
+    const camFar = cam.y - center.y > 14000;
     group.visible = !camFar;
     if (camFar) return;
     // cars
@@ -304,6 +311,13 @@ export function buildTown({ scene, frame, osm, groundY, heightAt, center, radius
       m4.compose(p3, q, sc); people.setMatrixAt(i, m4);
     }
     if (NP) people.instanceMatrix.needsUpdate = true;
+    for (let i = 0; i < NCr; i++) {
+      const c = cState[i]; c.a += c.w * dt; const x = c.cx + Math.cos(c.a) * c.r; const z = c.cz + Math.sin(c.a) * c.r; const y = groundY(x, z) + 0.9;
+      const k = lodScale(x, y, z, cam, 140, 6);
+      e.set(0, c.a + (c.w > 0 ? 0 : Math.PI), 0); q.setFromEuler(e); sc.set(k, k, k); p3.set(x, y + Math.abs(Math.sin(t * 5 + c.ph)) * 0.05 * k, z);
+      m4.compose(p3, q, sc); crowd.setMatrixAt(i, m4);
+    }
+    if (NCr) crowd.instanceMatrix.needsUpdate = true;
     // skiers
     for (let i = 0; i < NS; i++) {
       const sk = sState[i]; const r = runs[sk.ri];
@@ -337,5 +351,5 @@ export function buildTown({ scene, frame, osm, groundY, heightAt, center, radius
     U.uNightB.value = night; U.uRoofSnow.value = roofSnow;
     if (windDirDeg != null) { const a = (windDirDeg + 180) * Math.PI / 180; wind = [Math.sin(a), -Math.cos(a)]; }
   }
-  return { update, setLook, group, counts: { cars: NC, people: NP, skiers: NS, chimneys: NSm, holidayLights: HL.length / 3 } };
+  return { update, setLook, group, counts: { cars: NC, people: NP, crowd: NCr, skiers: NS, chimneys: NSm, holidayLights: HL.length / 3 } };
 }
