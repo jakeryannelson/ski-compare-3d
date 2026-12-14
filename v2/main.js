@@ -1,12 +1,12 @@
 // Ski Compare 3D, renderer v2: Breckenridge style frames and the base for the full build.
 import { THREE, MapControls, SunCalc } from './vendor.js';
-import { Frame, loadHeightfield, loadImagery, loadOsm } from './geo.js?v=1797207353';
-import { atmo, withAtmo } from './atmo.js?v=1797207353';
-import { buildTerrain, buildRunMask, snowU } from './terrain.js?v=1797207353';
-import { Trees, treeU, treesFromImagery } from './trees.js?v=1797207353';
-import { buildLifts } from './lifts.js?v=1797207353';
-import { Labels } from './labels.js?v=1797207353';
-import { buildPost } from './post.js?v=1797207353';
+import { Frame, loadHeightfield, loadImagery, loadOsm } from './geo.js?v=1797207443';
+import { atmo, withAtmo } from './atmo.js?v=1797207443';
+import { buildTerrain, buildRunMask, snowU } from './terrain.js?v=1797207443';
+import { Trees, treeU, treesFromImagery } from './trees.js?v=1797207443';
+import { buildLifts } from './lifts.js?v=1797207443';
+import { Labels } from './labels.js?v=1797207443';
+import { buildPost } from './post.js?v=1797207443';
 import { refreshWeather, getWeather, snowingNow, freshSnow } from '../js/weather.js';
 import { snowProfile, runCoverage } from '../js/snowmodel.js';
 
@@ -51,7 +51,7 @@ const inner = new Frame([b[0] - 0.04, b[1] - 0.03, b[2] + 0.04, b[3] + 0.03]);
 const frame = new Frame([b[0] - 0.13, b[1] - 0.1, b[2] + 0.13, b[3] + 0.1]);
 refreshWeather([meta]).catch(() => {});
 let treeMeta = null;
-const treeMetaP = fetch(`../data/trees/${RESORT}.json?v=1797207353`).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+const treeMetaP = fetch(`../data/trees/${RESORT}.json?v=1797207443`).then((r) => (r.ok ? r.json() : null)).catch(() => null);
 status('Terrain');
 const hf = await loadHeightfield(frame, TIER.demZ, (d, n) => status(`Terrain ${d}/${n}`));
 status('Aerial imagery');
@@ -108,7 +108,7 @@ const trees = new Trees(scene, TIER);
 treeMeta = await treeMetaP;
 let treeNote = '';
 async function loadBakedTrees() {
-  const buf = await (await fetch(`../data/trees/${RESORT}.bin?v=1797207353`)).arrayBuffer();
+  const buf = await (await fetch(`../data/trees/${RESORT}.bin?v=1797207443`)).arrayBuffer();
   const dv = new DataView(buf); const n = buf.byteLength / 6; const bb = treeMeta.bbox;
   const stride = Math.max(1, Math.ceil(n / TIER.treesMax));
   const out = new Float32Array(Math.ceil(n / stride) * 5); let k = 0;

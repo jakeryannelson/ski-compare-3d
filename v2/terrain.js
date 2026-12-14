@@ -2,7 +2,7 @@
 // shader, runs painted into the snow (edges, corduroy, moguls), micro detail and
 // sparkle, all inside the shared atmosphere.
 import { THREE } from './vendor.js';
-import { ATMO_GLSL, atmo } from './atmo.js?v=1797207353';
+import { ATMO_GLSL, atmo } from './atmo.js?v=1797207443';
 
 export const snowU = {
   uOk: { value: 0 }, uD0: { value: 0 }, uE0: { value: 3000 }, uGrad: { value: 0 }, uEb: { value: 2900 }, uEs: { value: 3900 },
@@ -118,7 +118,8 @@ export function buildTerrain({ frame, hf, seg, outerImg, innerImg, runMask, rend
         float rip = fbm(vec2(dot(vWPos.xz, vec2(.8, .6)) * .35, dot(vWPos.xz, vec2(-.6, .8)) * 1.6));
         snow *= .97 + .05 * rip * (1. - gRun);
         // runs read as groomed, brighter corridors; difficulty color at the edges
-        float edge = smoothstep(.12, .45, gRun) * (1. - smoothstep(.45, .9, gRun));
+        // difficulty color at run edges is a map cue: it fades out up close so eye level reads as plain snow
+        float edge = smoothstep(.12, .45, gRun) * (1. - smoothstep(.45, .9, gRun)) * smoothstep(120., 500., length(vWPos - uCam));
         snow = mix(snow, snow * 1.05 + .02, smoothstep(.4, .9, gRun) * step(gDiff, 2.5));
         vec3 base = mix(img * 1.04, snow, max(c, gRun * uOk));
         base = mix(base, diffColor(gDiff), edge * .85 * step(.5, gDiff));
