@@ -2,7 +2,7 @@
 // shader, runs painted into the snow (edges, corduroy, moguls), micro detail and
 // sparkle, all inside the shared atmosphere.
 import { THREE } from './vendor.js';
-import { ATMO_GLSL, atmo } from './atmo.js?v=1797207188';
+import { ATMO_GLSL, atmo } from './atmo.js?v=1797207353';
 
 export const snowU = {
   uOk: { value: 0 }, uD0: { value: 0 }, uE0: { value: 3000 }, uGrad: { value: 0 }, uEb: { value: 2900 }, uEs: { value: 3900 },
@@ -109,7 +109,8 @@ export function buildTerrain({ frame, hf, seg, outerImg, innerImg, runMask, rend
         float lum = dot(img, vec3(.2126, .7152, .0722));
         float tree = smoothstep(.085, .035, lum) * smoothstep(-.004, .012, img.g - img.r * .95) * (1. - gRun);
         float grain = fbm(vWPos.xz * .8);
-        float c = mix(cover, cover * .3 * smoothstep(.35, .8, grain), tree);
+        // real 3D trees stand on top now, so the forest floor is snow in shade, not the dark canopy photo
+        float c = mix(cover, cover * (.7 + .2 * grain), tree);
         img = mix(img, img * vec3(.82, 1.06, .9) * 1.2, tree);
         // snow: soft, cold, faintly blue; fresh snow brighter
         vec3 snow = mix(vec3(.80, .84, .91), vec3(.88, .91, .96), uFresh) * (.95 + .05 * vnoise(vWPos.xz * .12));
@@ -127,7 +128,9 @@ export function buildTerrain({ frame, hf, seg, outerImg, innerImg, runMask, rend
         vec2 dir = vec2(cos(ang), sin(ang));
         vec2 across = vec2(-dir.y, dir.x);
         float fade = 1. - smoothstep(150., 900., length(vWPos - uCam));
-        float cord = sin(dot(vWPos.xz, across) * 10.47) * smoothstep(.5, .9, gRun) * step(gDiff, 2.5);
+        float cph = dot(vWPos.xz, across) * 10.47;
+        float caa = 1. - smoothstep(.6, 1.8, fwidth(cph)); // fade before the 0.6 m ridges alias into moire
+        float cord = sin(cph) * caa * smoothstep(.5, .9, gRun) * step(gDiff, 2.5);
         vec2 mg = vec2(vnoise(vWPos.xz * .18), vnoise(vWPos.xz * .18 + 17.)) - .5;
         float mog = smoothstep(.5, .9, gRun) * step(2.5, gDiff);
         gNPert = vec3(across.x * cord * .25 + mg.x * mog * 1.1, 0., across.y * cord * .25 + mg.y * mog * 1.1) * fade;

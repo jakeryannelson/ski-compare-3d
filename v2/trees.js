@@ -3,7 +3,7 @@
 // data (real positions and heights) or, until that exists, by an approximation
 // from the aerial photo, which the UI labels as approximate.
 import { THREE, mergeGeometries } from './vendor.js';
-import { ATMO_GLSL, atmo, withAtmo } from './atmo.js?v=1797207188';
+import { ATMO_GLSL, atmo, withAtmo } from './atmo.js?v=1797207353';
 
 export const treeU = { uTime: { value: 0 }, uWind: { value: 0.3 }, uTreeSnow: { value: 0.5 }, uSunDirT: { value: new THREE.Vector3(0, 1, 0) }, uNightT: { value: 0 } };
 const CONIFER = 0; const ASPEN = 1;
@@ -15,9 +15,13 @@ function coniferGeometry() {
   parts.push([trunk, [0.25, 0.17, 0.11]]);
   const tiers = [[0.14, 0.5, 0.36], [0.32, 0.42, 0.29], [0.5, 0.33, 0.21], [0.68, 0.3, 0.12]];
   tiers.forEach(([y0, h, r], i) => {
-    const c = new THREE.ConeGeometry(r * 1.0, h, 8, 1, false); c.translate(0, y0 + h / 2, 0);
-    const g = 0.10 + i * 0.012;
-    parts.push([c, [0.07, g + 0.12, 0.08]]);
+    const c = new THREE.ConeGeometry(r * 1.0, h, 10, 2, false); c.translate(0, y0 + h / 2, 0);
+    // ragged bough edges: push rim vertices in and out so tiers don't read as perfect cones
+    const P = c.attributes.position;
+    for (let k = 0; k < P.count; k++) { const yy = P.getY(k); const rr = Math.hypot(P.getX(k), P.getZ(k)); if (rr > 0.01) { const a = Math.atan2(P.getZ(k), P.getX(k)); const f = 1 + 0.18 * Math.sin(a * 5 + i * 1.7) * Math.cos(a * 3 + i) ; P.setX(k, P.getX(k) * f); P.setZ(k, P.getZ(k) * f); P.setY(k, yy - (f - 1) * 0.05); } }
+    c.computeVertexNormals();
+    const g = 0.07 + i * 0.01;
+    parts.push([c, [0.035, g, 0.05]]);
   });
   const geos = parts.map(([g, col]) => {
     const n = g.attributes.position.count;
@@ -60,7 +64,7 @@ function meshMaterial(widthK, aspen) {
   withAtmo(m, (sh) => {
     Object.assign(sh.uniforms, treeU);
     sh.vertexShader = sh.vertexShader
-      .replace('#include <common>', '#include <common>\nattribute vec4 aTree; attribute float aSeed; uniform float uTime, uWind; varying vec3 vTN; varying float vTY;')
+      .replace('#include <common>', '#include <common>\nattribute vec4 aTree; attribute float aSeed; uniform float uTime, uWind; varying vec3 vTN; varying float vTY; varying float vSd;')
       .replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>
         float rot = aSeed * 6.2832; mat2 R = mat2(cos(rot), -sin(rot), sin(rot), cos(rot));
         objectNormal.xz = R * objectNormal.xz;`)
@@ -70,13 +74,17 @@ function meshMaterial(widthK, aspen) {
         vec3 transformed = vec3(p.x * wT, p.y * hT, p.z * wT);
         transformed.x += sin(uTime * 1.2 + aSeed * 40.) * uWind * .015 * p.y * p.y * hT;
         transformed += aTree.xyz;
-        vTY = p.y;`)
+        vTY = p.y; vSd = aSeed;`)
       .replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvTN = normalize(objectNormal);');
     sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', '#include <common>\nuniform float uTreeSnow; varying vec3 vTN; varying float vTY;')
+      .replace('#include <common>', '#include <common>\nuniform float uTreeSnow; varying vec3 vTN; varying float vTY; varying float vSd;')
       .replace('#include <color_fragment>', `#include <color_fragment>
         float up = smoothstep(.15, .75, vTN.y);
         float speck = fract(sin(dot(floor(vWPos.xz * 2.) + floor(vWPos.y * 2.), vec2(12.9898, 78.233))) * 43758.5453);
+        // needle clumps, darker undersides, a little hue variety per tree
+        float clump = fract(sin(dot(floor(vWPos * 5.), vec3(12.9898, 78.233, 37.719))) * 43758.5453);
+        diffuseColor.rgb *= (.72 + .5 * clump) * mix(.5, 1., smoothstep(-.3, .5, vTN.y)) * (.85 + .3 * vSd);
+        diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(.85, 1., 1.15), step(.5, fract(vSd * 7.)));
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.86, .89, .95), uTreeSnow * up * (.55 + .45 * speck) * step(.18, vTY));`);
   });
   m.customProgramCacheKey = () => `tree-mesh-${aspen ? 'a' : 'c'}`;
@@ -117,7 +125,7 @@ function impostorMaterial(aspen) {
         float tier = fract(y * 4.2 + vSeed);
         float wdt = (1. - y) * .48 * (.72 + .28 * (1. - tier));
         if (abs(x) > wdt || y < .06) { if (!(abs(x) < .03 && y < .12)) discard; }
-        vec3 col = vec3(.07, .17, .09) * (.85 + .3 * h1(vSeed * 13.));
+        vec3 col = vec3(.04, .1, .06) * (.85 + .3 * h1(vSeed * 13.));
         float snowy = uTreeSnow * smoothstep(.55, .95, 1. - tier) * step(.12, y);
         col = mix(col, vec3(.86, .89, .95), snowy * .8);
         `}
