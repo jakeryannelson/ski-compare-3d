@@ -1,0 +1,112 @@
+{
+    "@context": [
+        "https://geojson.org/geojson-ld/geojson-context.jsonld",
+        {
+            "@version": "1.1",
+            "wx": "https://api.weather.gov/ontology#",
+            "s": "https://schema.org/",
+            "geo": "http://www.opengis.net/ont/geosparql#",
+            "unit": "http://codes.wmo.int/common/unit/",
+            "@vocab": "https://api.weather.gov/ontology#",
+            "geometry": {
+                "@id": "s:GeoCoordinates",
+                "@type": "geo:wktLiteral"
+            },
+            "city": "s:addressLocality",
+            "state": "s:addressRegion",
+            "distance": {
+                "@id": "s:Distance",
+                "@type": "s:QuantitativeValue"
+            },
+            "bearing": {
+                "@type": "s:QuantitativeValue"
+            },
+            "value": {
+                "@id": "s:value"
+            },
+            "unitCode": {
+                "@id": "s:unitCode",
+                "@type": "@id"
+            },
+            "forecastOffice": {
+                "@type": "@id"
+            },
+            "forecastGridData": {
+                "@type": "@id"
+            },
+            "publicZone": {
+                "@type": "@id"
+            },
+            "county": {
+                "@type": "@id"
+            }
+        }
+    ],
+    "id": "https://api.weather.gov/points/40.4551,-106.7441",
+    "type": "Feature",
+    "geometry": {
+        "type": "Point",
+        "coordinates": [
+            -106.7441,
+            40.4551
+        ]
+    },
+    "properties": {
+        "@id": "https://api.weather.gov/points/40.4551,-106.7441",
+        "@type": "wx:Point",
+        "cwa": "GJT",
+        "type": "land",
+        "forecastOffice": "https://api.weather.gov/offices/GJT",
+        "gridId": "GJT",
+        "gridX": 164,
+        "gridY": 159,
+        "forecast": "https://api.weather.gov/gridpoints/GJT/164,159/forecast",
+        "forecastHourly": "https://api.weather.gov/gridpoints/GJT/164,159/forecast/hourly",
+        "forecastGridData": "https://api.weather.gov/gridpoints/GJT/164,159",
+        "observationStations": "https://api.weather.gov/gridpoints/GJT/164,159/stations",
+        "relativeLocation": {
+            "type": "Feature",
+            "geometry": {
+                "type": "Point",
+                "coordinates": [
+                    -106.8229188,
+                    40.4755779
+                ]
+            },
+            "properties": {
+                "city": "Steamboat Springs",
+                "state": "CO",
+                "distance": {
+                    "unitCode": "wmoUnit:m",
+                    "value": 3641.0600280745
+                },
+                "bearing": {
+                    "unitCode": "wmoUnit:degree_(angle)",
+                    "value": 108
+                }
+            }
+        },
+        "forecastZone": "https://api.weather.gov/zones/forecast/COZ004",
+        "county": "https://api.weather.gov/zones/county/COC107",
+        "fireWeatherZone": "https://api.weather.gov/zones/fire/COZ201",
+        "timeZone": "America/Denver",
+        "radarStation": "KCYS",
+        "astronomicalData": {
+            "sunrise": "2026-12-15T07:23:09-07:00",
+            "sunset": "2026-12-15T16:41:19-07:00",
+            "transit": "2026-12-15T12:02:14-07:00",
+            "civilTwilightBegin": "2026-12-15T06:52:29-07:00",
+            "civilTwilightEnd": "2026-12-15T17:11:58-07:00",
+            "nauticalTwilightBegin": "2026-12-15T06:18:12-07:00",
+            "nauticalTwilightEnd": "2026-12-15T17:46:16-07:00",
+            "astronomicalTwilightBegin": "2026-12-15T05:45:01-07:00",
+            "astronomicalTwilightEnd": "2026-12-15T18:19:27-07:00"
+        },
+        "nwr": {
+            "transmitter": "KWN56",
+            "sameCode": "008107",
+            "areaBroadcast": "https://api.weather.gov/radio/KWN56/broadcast",
+            "pointBroadcast": "https://api.weather.gov/points/40.4551,-106.7441/radio"
+        }
+    }
+}
